@@ -411,6 +411,9 @@ function render() {
       setDisabled("buy-" + g.id, locked || S.money < cost);
     }
     const qNow = bulkQuote(g);
+    const bxEl = $("buyx-" + g.id) as HTMLElement;
+    const showBx = !building && qNow.n >= 2;
+    if (bxEl.dataset.show !== String(showBx)) { bxEl.dataset.show = String(showBx); bxEl.style.display = showBx ? "" : "none"; }
     setText("buyx-" + g.id, "x" + qNow.n);
     setDisabled("buyx-" + g.id, building || qNow.n < 1);
     const mTarget = (Math.floor(own / 10) + 1) * 10;
