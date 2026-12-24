@@ -137,8 +137,54 @@ function earn(amount: number) {
   }
 }
 
+// ---------- Sonido de moneda (WebAudio, sintetizado) ----------
+let audioCtx: AudioContext | null = null;
+let soundOn = (() => { try { return localStorage.getItem("maldito-elon-sound") !== "off"; } catch (e) { return true; } })();
+function playCoin() {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (audioCtx.state === "suspended") void audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    const base = 1900 + Math.random() * 500;
+    [1, 1.335].forEach((f, i) => {
+      const o = audioCtx!.createOscillator(), g = audioCtx!.createGain();
+      o.type = "triangle"; o.frequency.value = base * f;
+      const t = t0 + i * 0.07;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(audioCtx!.destination);
+      o.start(t); o.stop(t + 0.25);
+    });
+  } catch (e) {}
+}
+function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; }
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("maldito-elon-sound", soundOn ? "on" : "off"); } catch (e) {}
+  renderSoundBtn(); if (soundOn) playCoin();
+});
+renderSoundBtn();
+
+// ---------- Cajita: el dinero que cae se apila ----------
+const pileEl = $("pile");
+const pileCoins: HTMLElement[] = [];
+const PILE_COLS = 14, PILE_MAX = PILE_COLS * 3;
+function settleCoin() {
+  const c = document.createElement("div");
+  c.className = "settled";
+  c.textContent = ["🪙", "💵", "🪙", "💸"][Math.floor(Math.random() * 4)];
+  const n = pileCoins.length;
+  const col = n % PILE_COLS, row = Math.floor(n / PILE_COLS) % 3;
+  c.style.left = (col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1)) + "%";
+  c.style.bottom = (3 + row * 18) + "px";
+  pileEl.appendChild(c); pileCoins.push(c);
+  if (pileCoins.length > PILE_MAX) { const old = pileCoins.shift(); if (old) old.remove(); }
+}
+
 $("coin").addEventListener("click", (e: MouseEvent) => {
-  S.clicks++; earn(S.clickPower);
+  S.clicks++; earn(S.clickPower); playCoin();
   const zone = $("clickZone"), r = zone.getBoundingClientRect();
   const x = (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20);
   const y = e.clientY ? e.clientY - r.top : 200;
@@ -146,13 +192,13 @@ $("coin").addEventListener("click", (e: MouseEvent) => {
   f.className = "floater"; f.textContent = "+" + fmt(S.clickPower);
   f.style.left = x + "px"; f.style.top = y + "px"; f.style.setProperty("--rot", (Math.random() * 24 - 12) + "deg");
   zone.appendChild(f); setTimeout(() => f.remove(), 1000);
-  if (Math.random() < 0.55) {
-    const b = document.createElement("div");
-    b.className = "bill"; b.textContent = ["💵", "💸", "🪙"][Math.floor(Math.random() * 3)];
-    b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
-    b.style.animationDuration = (0.9 + Math.random() * 0.7) + "s";
-    zone.appendChild(b); setTimeout(() => b.remove(), 1800);
-  }
+  const b = document.createElement("div");
+  b.className = "bill"; b.textContent = ["💵", "💸", "🪙"][Math.floor(Math.random() * 3)];
+  b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
+  const dur = 0.9 + Math.random() * 0.7;
+  b.style.animationDuration = dur + "s";
+  zone.appendChild(b);
+  setTimeout(() => { b.remove(); settleCoin(); playCoin(); }, dur * 1000);
   render();
 });
 

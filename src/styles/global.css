@@ -23,6 +23,12 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1080px;margin
 .floater{position:absolute;font-weight:800;color:var(--green);pointer-events:none;animation:floatUp 1s ease-out forwards;text-shadow:0 2px 6px #000;z-index:5}
 @keyframes floatUp{to{transform:translateY(-90px) rotate(var(--rot,8deg));opacity:0}}
 .bill{position:absolute;font-size:30px;pointer-events:none;animation:billFall linear forwards;z-index:4}
+.settled{position:absolute;font-size:19px;line-height:1;pointer-events:none;animation:settleIn .18s ease-out}
+@keyframes settleIn{from{transform:translateY(-14px) scale(1.5);opacity:0}to{transform:none;opacity:1}}
+#tray{position:absolute;left:12px;right:12px;bottom:10px;height:62px;background:rgba(245,197,66,.07);border:2px dashed var(--gold2);border-radius:12px;overflow:hidden;pointer-events:none;z-index:3}
+#tray .trayLbl{position:absolute;top:3px;left:8px;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--gold2)}
+#pile{position:absolute;inset:0}
+#soundBtn{position:absolute;top:10px;right:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;font-size:18px;cursor:pointer;z-index:6}
 @keyframes billFall{to{transform:translateY(340px) rotate(300deg);opacity:0}}
 h2{font-size:17px;margin-bottom:12px}
 h2 span{color:var(--mut);font-weight:400;font-size:13px}
