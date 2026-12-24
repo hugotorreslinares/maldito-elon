@@ -17,6 +17,8 @@ const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
 const CHOP_COOLDOWN_MS: number = ((config as any).chopCooldownSec || 5) * 1000;
 const buildInfo: Record<string, { until: number; dur: number }> = {};
 let chopUntil = 0;
+let chopDurMs = CHOP_COOLDOWN_MS;
+let chopTimes: number[] = [];
 
 interface GeneratorDef { id: string; icon: string; nameKey: string; tab: string; baseCost: number; baseRate: number; evil: number; buildSecs: number; }
 interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
@@ -315,7 +317,7 @@ function render() {
   const chopOn = megaOwned > 0;
   if (chopEl2.dataset.on !== String(chopOn)) { chopEl2.dataset.on = String(chopOn); chopEl2.style.display = chopOn ? "flex" : "none"; }
   const chopRemain = Math.max(0, chopUntil - Date.now());
-  const chopPct = chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / CHOP_COOLDOWN_MS))) : "100";
+  const chopPct = chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / Math.max(1, chopDurMs)))) : "100";
   if (chopEl2.dataset.pct !== chopPct) { chopEl2.dataset.pct = chopPct; chopEl2.style.setProperty("--p", chopPct); }
   if (chopEl2.disabled !== chopRemain > 0) chopEl2.disabled = chopRemain > 0;
   if (chopOn) setText("chopGain", chopRemain > 0 ? tpl(t.chopCooldown, { secs: String(Math.ceil(chopRemain / 1000)) }) : tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }));
@@ -698,7 +700,11 @@ function doChopClick(e: MouseEvent) {
   if (Date.now() < chopUntil) return;
   if (!GENERATORS.some((g) => g.tab === "mega" && (S.owned[g.id] || 0) > 0)) return;
   lastClickAt = Date.now();
-  chopUntil = Date.now() + CHOP_COOLDOWN_MS;
+  const nowMs = Date.now();
+  chopTimes = chopTimes.filter((t) => nowMs - t < 120000);
+  chopDurMs = Math.min(60000, CHOP_COOLDOWN_MS + chopTimes.length * 1000);
+  chopTimes.push(nowMs);
+  chopUntil = nowMs + chopDurMs;
   const gain = effClickPow() * 2 + effPerSec() * 2;
   S.chops = (S.chops || 0) + 1;
   earn(gain); playCoin(); buzz(25);
@@ -1347,7 +1353,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; chopUntil = 0; Object.keys(buildInfo).forEach((k) => delete buildInfo[k]); debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; chopUntil = 0; chopDurMs = CHOP_COOLDOWN_MS; chopTimes = []; Object.keys(buildInfo).forEach((k) => delete buildInfo[k]); debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   nextPostAt = Date.now() + 90000 + Math.random() * 60000; currentPost = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
