@@ -1,0 +1,12 @@
+[
+  { "id": "pasante",   "icon": "🧑‍💻", "name": "Pasante que clickea solo",      "baseCost": 15,            "baseRate": 1 },
+  { "id": "limonada",  "icon": "🍋",   "name": "Puesto de limonada",            "baseCost": 100,           "baseRate": 5 },
+  { "id": "puesto",    "icon": "🏪",   "name": "Puesto en la calle",            "baseCost": 1100,          "baseRate": 40 },
+  { "id": "carro",     "icon": "🚗",   "name": "Carro tuneado (tipo Uber)",     "baseCost": 12000,         "baseRate": 235 },
+  { "id": "impres3d",  "icon": "🖨️",   "name": "Taller de impresiones 3D",      "baseCost": 130000,        "baseRate": 1300 },
+  { "id": "startup",   "icon": "🤖",   "name": "Startup de IA que no hace nada","baseCost": 1400000,       "baseRate": 7000 },
+  { "id": "fabrica",   "icon": "🚀",   "name": "Fábrica de cohetes",            "baseCost": 20000000,      "baseRate": 39000 },
+  { "id": "satelite",  "icon": "🛰️",   "name": "Cadena de satélites",           "baseCost": 330000000,     "baseRate": 2200000 },
+  { "id": "redsocial", "icon": "📱",   "name": "Red social comprada a dedo",    "baseCost": 5100000000,    "baseRate": 13000000 },
+  { "id": "marte",     "icon": "🔴",   "name": "Colonia en Marte",              "baseCost": 75000000000,   "baseRate": 80000000 }
+]

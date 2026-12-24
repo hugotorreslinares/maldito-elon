@@ -1,0 +1,14 @@
+{
+  "name": "maldito-elon",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@vite-pwa/astro": "^2.0.5",
+    "astro": "^7.5.3"
+  }
+}
