@@ -135,6 +135,7 @@
     "stageDiabolic": "😈 Welcome to the Forbes list. The devil is now your business partner.",
     "loanTaken": "🏦 Loan taken: +{amt}. Interest bites: you'll earn 40% less for 2 min.",
     "loanRefused": "🧍 Dignified poverty: the bank didn't break you today. Karma +1",
+    "mundanePrev": { "loanTake": "Income ×0.6 for 2 min · Karma −1", "loanRefuse": "Karma +1", "sickPay": "Karma +1", "sickWait": "Button locked 1 min", "familyTake": "Repaid ×1.5 in 90s · Karma +3", "familyRefuse": "Karma −2" },
     "mundane": {
       "enfermedad": { "title": "🤒 You got sick", "text": "The flu floored you. Pay for treatment and carry on, or stay in bed with the button locked for a minute.", "choices": ["Pay treatment ({amt}) and cure me", "Ride it out: button locked 1 min"] },
       "familiar": { "title": "🧑‍🤝‍🧑 A relative asks to borrow money", "text": "A relative urgently needs {amt}. They swear they'll repay in a few weeks, with gratitude interest.", "choices": ["Lend them the money ({amt})", "Refuse: I have goals"] },

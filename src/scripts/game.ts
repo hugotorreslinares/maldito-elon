@@ -61,11 +61,12 @@ interface SaveState {
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
   streakDays: number; lastVisitDay: string; achievements: string[];
   botScore: number; runInvalid: boolean; karma: number; chops: number;
+  pendingReturns: Array<{ dueAt: number; amt: number }>;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0 };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0, pendingReturns: [] };
 }
 
 let S: SaveState = fresh();
@@ -714,12 +715,13 @@ function buyUpgrade(u: UpgradeDef) {
   render(); save();
 }
 
-function save() { S.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { S.lastSeen = Date.now(); S.pendingReturns = pendingReturns; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) { S.lastVisitDay = dayStr(new Date()); S.streakDays = 1; save(); return; }
     const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer(); syncForbesPtr();
+    pendingReturns = Array.isArray(S.pendingReturns) ? S.pendingReturns : [];
     if (S.runInvalid && (S.botScore || 0) < 200) { S.runInvalid = false; S.botScore = 0; } // rescate: scores viejos venian de reglas mas estrictas
     const today = dayStr(new Date());
     if (S.lastVisitDay !== today) {
@@ -844,7 +846,7 @@ const MUNDANE = [
   { id: "luz", icon: "💡", kind: "auto" },
 ];
 let currentMundaneAmt = 0;
-const pendingReturns: Array<{ dueAt: number; amt: number }> = [];
+let pendingReturns: Array<{ dueAt: number; amt: number }> = [];
 let nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
 let currentMundane: string | null = null;
 function openMundane() {
@@ -868,8 +870,11 @@ function openMundane() {
   const btnB = $("mundaneB") as HTMLElement;
   if (ev.kind === "choice") {
     currentMundane = ev.id;
-    $("mundaneA").textContent = tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) });
-    btnB.style.display = ""; btnB.textContent = tpl(loc.choices[1], { amt: fmt(currentMundaneAmt) });
+    const mp = t.mundanePrev || {};
+    const prevA = ev.id === "prestamo" ? mp.loanTake : ev.id === "enfermedad" ? mp.sickPay : mp.familyTake;
+    const prevB = ev.id === "prestamo" ? mp.loanRefuse : ev.id === "enfermedad" ? mp.sickWait : mp.familyRefuse;
+    $("mundaneA").innerHTML = tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) }) + '<small class="effPrev">' + (prevA || "") + "</small>";
+    btnB.style.display = ""; btnB.innerHTML = tpl(loc.choices[1], { amt: fmt(currentMundaneAmt) }) + '<small class="effPrev">' + (prevB || "") + "</small>";
   } else {
     currentMundane = null;
     $("mundaneA").textContent = loc.btn || "OK";
@@ -946,6 +951,20 @@ const DILEMMAS: DilemmaDef[] = [
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;
+function effectiveChoice(rawEff: DilemmaChoice): DilemmaChoice {
+  const rich = S.totalEarned >= FORBES_MIN;
+  return rich && rawEff.karma > 0 ? { ...rawEff, karma: -1 } : rawEff;
+}
+function effPreview(rawEff: DilemmaChoice): string {
+  const eff = effectiveChoice(rawEff);
+  const parts: string[] = [];
+  const delta = Math.floor(S.money * eff.moneyPct);
+  if (delta !== 0) parts.push((delta > 0 ? "+" : "−") + fmt(Math.abs(delta)));
+  if (eff.karma !== 0) parts.push("Karma " + (eff.karma > 0 ? "+" : "") + eff.karma);
+  if (eff.debuffSecs) parts.push("×" + eff.factor + " · " + eff.debuffSecs + "s");
+  if (eff.buffSecs) parts.push("×" + eff.buffFactor + " · " + eff.buffSecs + "s");
+  return parts.join(" · ");
+}
 function openDilemma() {
   const pool = DILEMMAS.filter((x) => !x.richOnly || S.totalEarned >= 1000000);
   const d = pool[Math.floor(Math.random() * pool.length)];
@@ -954,15 +973,15 @@ function openDilemma() {
   $("dilemmaIcon").textContent = d.icon;
   $("dilemmaTitle").textContent = loc.title;
   $("dilemmaText").textContent = loc.text;
-  $("dChoiceA").textContent = loc.choices[0];
-  $("dChoiceB").textContent = loc.choices[1];
+  $("dChoiceA").innerHTML = loc.choices[0] + '<small class="effPrev">' + effPreview(d.choices[0]) + "</small>";
+  $("dChoiceB").innerHTML = loc.choices[1] + '<small class="effPrev">' + effPreview(d.choices[1]) + "</small>";
   $("dilemmaModal").classList.add("show");
 }
 function chooseDilemma(i: number) {
   if (!currentDilemma) return;
   const rich = S.totalEarned >= FORBES_MIN;
   const eff0 = currentDilemma.choices[i];
-  const eff = rich && eff0.karma > 0 ? { ...eff0, karma: -1 } : eff0;
+  const eff = effectiveChoice(eff0);
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
   if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.7; }
