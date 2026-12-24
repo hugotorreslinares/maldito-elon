@@ -158,16 +158,7 @@ let ladderHidden = (() => {
 })();
 let ladderSig = "";
 function evilBucket(evil: number): number {
-  if (evil <= -10) return 0;
-  if (evil <= 0) return 1;
-  if (evil <= 15) return 2;
-  if (evil <= 30) return 3;
-  if (evil <= 45) return 4;
-  if (evil <= 60) return 5;
-  if (evil <= 75) return 6;
-  if (evil <= 85) return 7;
-  if (evil <= 95) return 8;
-  return 9;
+  return Math.max(0, Math.min(29, Math.round(((evil + 15) / 110) * 29)));
 }
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
