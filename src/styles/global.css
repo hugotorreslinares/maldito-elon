@@ -296,6 +296,9 @@ body[data-stage="diabolic"] #miniCoin{background:#221008;border-color:rgba(240,1
   #coin{width:100%;height:152px;border-radius:14px}
   body[data-stage="elegant"] #coin{background:#e9e2cf;color:#6d5f35;border:1px solid #b3a888;border-radius:8px;box-shadow:inset 0 0 0 5px #e9e2cf,inset 0 0 0 6px rgba(109,95,53,.45)}
 }
+body[data-stage="napkin"] #forbesBox{display:none}
+body[data-stage="napkin"] #redeemBtn{display:none}
+body[data-stage="napkin"] #tray{display:none}
 button.buy{--p:0;background-image:linear-gradient(90deg,rgba(217,180,91,.38) calc(var(--p)*1%),transparent calc(var(--p)*1%))}
 button.buy:disabled{cursor:wait}
 #chopBtn{--p:0;background-image:linear-gradient(90deg,rgba(150,175,110,.50) calc(var(--p)*1%),rgba(34,48,29,.55) calc(var(--p)*1%))}
