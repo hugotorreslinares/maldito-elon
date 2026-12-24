@@ -130,7 +130,13 @@
       { "id": "guerraPrecios", "title": "📉 Price war", "text": "A rival copies your datacenters, your social network and even your laugh. The market panics into discount mode.", "choices": ["Slash prices everywhere", "Ignore it and lose market"] },
       { "id": "escandaloGlobal", "title": "📰 Global scandal against you", "text": "Your secret documents hit every front page. The whole world is watching you… and not with admiration.", "choices": ["Forced public apology", "Deny everything on national TV"] },
       { "id": "desastreCohete", "title": "🚀 Your favorite rocket explodes", "text": "Your flagship rocket disintegrates live over the ocean. The memes are already outrunning your fortune.", "choices": ["Rebuild the fleet now", "Leave the orbital junk"] },
-      { "id": "odioViral", "title": "🔥 The hatred goes viral", "text": "A video of you counting bills in the clear-cut jungle passes a billion views. People don't like you one bit.", "choices": ["Extremely expensive image campaign", "Ignore social media"] }
+      { "id": "odioViral", "title": "🔥 The hatred goes viral", "text": "A video of you counting bills in the clear-cut jungle passes a billion views. People don't like you one bit.", "choices": ["Extremely expensive image campaign", "Ignore social media"] },
+      { "id": "enfermedadGrave", "title": "🤒 You fell gravely ill", "text": "Doctors say your accumulated body demanded a vacation. The money button waits for you… in bed.", "choices": ["Experimental VIP treatment", "Ride it out in bed"] },
+      { "id": "divorcio", "title": "💔 Your spouse files for divorce", "text": "After years of mansions, they demand half of everything. Your lawyer smiles… purely from nerves.", "choices": ["Fair split: half of everything", "Fight to the bitter end"] },
+      { "id": "archivos", "title": "🗂️ Your hidden files leak", "text": "Documents of yours nobody should ever see have surfaced. They're so dangerous even your shadow won't sign them.", "choices": ["Buy everyone's silence", "Deny everything live"] },
+      { "id": "secuestro", "title": "🦹 Your heir is kidnapped", "text": "A gang demands an absurd ransom and asks you to announce it on your social network. The police have another plan.", "choices": ["Pay the ransom without hesitation", "Live police operation"] },
+      { "id": "rumorMuerte", "title": "⚰️ A rumor says you died", "text": "Social media confirms your death with wrong photos. Your shares crash before you can deny it.", "choices": ["Extremely expensive global denial", "Let them believe you're dead"] },
+      { "id": "embargo", "title": "🔒 Half your fortune is seized", "text": "A judge signs the seizure of your secret accounts. Either pay a historic fine or your businesses lose all liquidity.", "choices": ["Pay the historic fine", "Endure the seizure"] }
     ],
     "menuLadder": "📜 Ladder",
     "menuRedeem": "🕊️ Redeem",

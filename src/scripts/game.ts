@@ -1139,13 +1139,19 @@ $("dChoiceA").addEventListener("click", () => chooseDilemma(0));
 $("dChoiceB").addEventListener("click", () => chooseDilemma(1));
 
 // ---------- Postgame: solo eventos negativos (caer para tener que volver a subir) ----------
-interface PostChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; destroyPct?: number; }
+interface PostChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; destroyPct?: number; sickBlockSecs?: number; }
 const POST_EVENTS: Array<{ id: string; icon: string; choices: [PostChoice, PostChoice] }> = [
   { id: "demanda", icon: "⚖️", choices: [{ moneyPct: -0.15, karma: -2 }, { moneyPct: -0.05, karma: -1, debuffSecs: 120, factor: 0.6 }] },
   { id: "guerraPrecios", icon: "📉", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.5 }] },
   { id: "escandaloGlobal", icon: "📰", choices: [{ moneyPct: 0, karma: -3, debuffSecs: 90, factor: 0.7 }, { moneyPct: -0.10, karma: -6 }] },
   { id: "desastreCohete", icon: "🚀", choices: [{ moneyPct: -0.25, karma: -2 }, { moneyPct: 0, karma: -3, destroyPct: 0.1 }] },
   { id: "odioViral", icon: "🔥", choices: [{ moneyPct: -0.18, karma: -1 }, { moneyPct: 0, karma: -4, debuffSecs: 240, factor: 0.5 }] },
+  { id: "enfermedadGrave", icon: "🏥", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, sickBlockSecs: 120 }] },
+  { id: "divorcio", icon: "💔", choices: [{ moneyPct: -0.50, karma: -3 }, { moneyPct: -0.25, karma: -2, debuffSecs: 240, factor: 0.7 }] },
+  { id: "archivos", icon: "🗂️", choices: [{ moneyPct: -0.30, karma: -5 }, { moneyPct: 0, karma: -4, debuffSecs: 300, factor: 0.5 }] },
+  { id: "secuestro", icon: "🦹", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.6 }] },
+  { id: "rumorMuerte", icon: "⚰️", choices: [{ moneyPct: -0.15, karma: -2 }, { moneyPct: 0, karma: -3, debuffSecs: 240, factor: 0.5 }] },
+  { id: "embargo", icon: "🔒", choices: [{ moneyPct: -0.35, karma: -2 }, { moneyPct: 0, karma: -3, debuffSecs: 300, factor: 0.4 }] },
 ];
 let nextPostAt = Date.now() + 90000 + Math.random() * 60000;
 let currentPost: (typeof POST_EVENTS)[number] | null = null;
@@ -1156,6 +1162,7 @@ function postPreview(c: PostChoice): string {
   if (c.karma !== 0) parts.push("Karma " + c.karma);
   if (c.debuffSecs) parts.push("×" + c.factor + " · " + c.debuffSecs + "s");
   if (c.destroyPct) parts.push("−" + Math.round(c.destroyPct * 100) + "% " + t.postUnits);
+  if (c.sickBlockSecs) parts.push("🔒 " + c.sickBlockSecs + "s");
   return parts.join(" · ");
 }
 function openPostEvent() {
@@ -1176,6 +1183,7 @@ function applyPost(i: number) {
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
   if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.5; }
+  if (eff.sickBlockSecs) sickDisabledUntil = Date.now() + eff.sickBlockSecs * 1000;
   if (eff.destroyPct) {
     const cand = GENERATORS.filter((g) => (S.owned[g.id] || 0) > 0);
     if (cand.length) {

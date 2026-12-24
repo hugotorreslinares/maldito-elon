@@ -130,7 +130,13 @@
       { "id": "guerraPrecios", "title": "📉 Guerra de precios", "text": "Un rival copia tus datacenters, tu red social y hasta tu risa. El mercado entra en pánico de descuentos.", "choices": ["Bajar precios en todo", "Ignorar y perder mercado"] },
       { "id": "escandaloGlobal", "title": "📰 Escándalo global en tu contra", "text": "Tus documentos secretos llegan a todas las portadas. El mundo entero te está mirando… y no con admiración.", "choices": ["Disculpa pública forzada", "Negar todo en TV nacional"] },
       { "id": "desastreCohete", "title": "🚀 Explota tu cohete favorito", "text": "Tu cohete insignia se desintegra en vivo sobre el océano. Los memes ya superan a tu fortuna en velocidad.", "choices": ["Reconstruir la flota ya", "Dejar la chatarra orbital"] },
-      { "id": "odioViral", "title": "🔥 El odio se vuelve viral", "text": "Un video tuyo contando billetes en la selva talada supera mil millones de vistas. La gente no te quiere ni un poquito.", "choices": ["Campaña de imagen carísima", "Ignorar las redes"] }
+      { "id": "odioViral", "title": "🔥 El odio se vuelve viral", "text": "Un video tuyo contando billetes en la selva talada supera mil millones de vistas. La gente no te quiere ni un poquito.", "choices": ["Campaña de imagen carísima", "Ignorar las redes"] },
+      { "id": "enfermedadGrave", "title": "🤒 Caíste gravemente enfermo", "text": "Los médicos dicen que tu cuerpo acumulado pidió vacaciones. El botón de dinero te espera… en cama.", "choices": ["Tratamiento VIP experimental", "Aguantar enfermo en cama"] },
+      { "id": "divorcio", "title": "💔 Tu cónyuge pide el divorcio", "text": "Después de años de mansiones, pide la mitad de todo. Tu abogado sonríe… de puro nervio.", "choices": ["Reparto justo: la mitad", "Pelear hasta el final"] },
+      { "id": "archivos", "title": "🗂️ Filtran tus archivos ocultos", "text": "Aparecen documentos tuyos que nadie debería ver jamás. Son tan peligrosos que ni tu sombra los quiere firmar.", "choices": ["Comprar el silencio de todos", "Negarlo todo en vivo"] },
+      { "id": "secuestro", "title": "🦹 Secuestran a tu heredero", "text": "Una banda exige un rescate absurdo y pide anunciarlo en tu red social. La policía tiene otro plan.", "choices": ["Pagar el rescate sin dudar", "Operativo policial en vivo"] },
+      { "id": "rumorMuerte", "title": "⚰️ Corre el rumor de que moriste", "text": "Las redes confirman tu muerte con fotos equivocadas. Tus acciones caen antes de que puedas desmentirlo.", "choices": ["Desmentido global carísimo", "Dejar que crean que moriste"] },
+      { "id": "embargo", "title": "🔒 Te embargan media fortuna", "text": "Un juez firma el embargo de tus cuentas secretas. O pagas una multa histórica o tus negocios se quedan sin liquidez.", "choices": ["Pagar la multa histórica", "Aguantar el embargo"] }
     ],
     "menuLadder": "📜 Escalera",
     "menuRedeem": "🕊️ Redimir",
