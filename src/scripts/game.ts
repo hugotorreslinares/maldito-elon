@@ -798,14 +798,14 @@ $("hellBtn").addEventListener("click", () => {
   if (confirm(t.resetConfirm)) doReset();
 });
 function doReset() {
-  S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = ""; invalidateEcon(); textCache.clear(); renderedPct = "force";
+  S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
   frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; goldenActive = false;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
-  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now();
+  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
-  ["offlineModal", "hell"].forEach((id) => $(id).classList.remove("show"));
-  buildShop(); buildUpgrades(); render();
+  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal"].forEach((id) => $(id).classList.remove("show"));
+  buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
   toast(t.resetToast);
 }
 
