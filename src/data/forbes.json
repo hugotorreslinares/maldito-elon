@@ -1,33 +1,114 @@
 {
-  "asOf": "2025",
-  "note": "Foto aproximada de la lista Forbes de milmillonarios. Edita libremente: nombres y montos en USD, en cualquier orden (la app ordena).",
+  "asOf": "2026",
+  "note": "Top 10 actualizado al anuario Forbes 2026 (Elon Musk $839 mil M, valores bloqueados a marzo 2026). El resto conserva la selección anterior como referencia. Edita libremente.",
   "people": [
-    { "name": "Elon Musk", "worthUsd": 342000000000 },
-    { "name": "Mark Zuckerberg", "worthUsd": 216000000000 },
-    { "name": "Jeff Bezos", "worthUsd": 215000000000 },
-    { "name": "Larry Ellison", "worthUsd": 192000000000 },
-    { "name": "Bernard Arnault", "worthUsd": 178000000000 },
-    { "name": "Warren Buffett", "worthUsd": 154000000000 },
-    { "name": "Larry Page", "worthUsd": 144000000000 },
-    { "name": "Sergey Brin", "worthUsd": 138000000000 },
-    { "name": "Amancio Ortega", "worthUsd": 124000000000 },
-    { "name": "Steve Ballmer", "worthUsd": 118000000000 },
-    { "name": "Rob Walton", "worthUsd": 113000000000 },
-    { "name": "Alice Walton", "worthUsd": 111000000000 },
-    { "name": "Jim Walton", "worthUsd": 109000000000 },
-    { "name": "Jensen Huang", "worthUsd": 108000000000 },
-    { "name": "Michael Bloomberg", "worthUsd": 105000000000 },
-    { "name": "Mukesh Ambani", "worthUsd": 92000000000 },
-    { "name": "Michael Dell", "worthUsd": 81000000000 },
-    { "name": "Carlos Slim Helú", "worthUsd": 79000000000 },
-    { "name": "Françoise Bettencourt Meyers", "worthUsd": 75000000000 },
-    { "name": "Ma Huateng", "worthUsd": 74000000000 },
-    { "name": "Stephen Schwarzman", "worthUsd": 41000000000 },
-    { "name": "Donald Trump", "worthUsd": 5100000000 },
-    { "name": "Oprah Winfrey", "worthUsd": 3000000000 },
-    { "name": "Jay-Z", "worthUsd": 2500000000 },
-    { "name": "Kim Kardashian", "worthUsd": 1700000000 },
-    { "name": "Taylor Swift", "worthUsd": 1600000000 },
-    { "name": "Tiger Woods", "worthUsd": 1300000000 }
+    {
+      "name": "Elon Musk",
+      "worthUsd": 839000000000
+    },
+    {
+      "name": "Larry Page",
+      "worthUsd": 257000000000
+    },
+    {
+      "name": "Sergey Brin",
+      "worthUsd": 237000000000
+    },
+    {
+      "name": "Jeff Bezos",
+      "worthUsd": 224000000000
+    },
+    {
+      "name": "Mark Zuckerberg",
+      "worthUsd": 222000000000
+    },
+    {
+      "name": "Larry Ellison",
+      "worthUsd": 190000000000
+    },
+    {
+      "name": "Bernard Arnault",
+      "worthUsd": 171000000000
+    },
+    {
+      "name": "Jensen Huang",
+      "worthUsd": 154000000000
+    },
+    {
+      "name": "Warren Buffett",
+      "worthUsd": 149000000000
+    },
+    {
+      "name": "Amancio Ortega",
+      "worthUsd": 148000000000
+    },
+    {
+      "name": "Steve Ballmer",
+      "worthUsd": 118000000000
+    },
+    {
+      "name": "Rob Walton",
+      "worthUsd": 113000000000
+    },
+    {
+      "name": "Alice Walton",
+      "worthUsd": 111000000000
+    },
+    {
+      "name": "Jim Walton",
+      "worthUsd": 109000000000
+    },
+    {
+      "name": "Michael Bloomberg",
+      "worthUsd": 105000000000
+    },
+    {
+      "name": "Mukesh Ambani",
+      "worthUsd": 92000000000
+    },
+    {
+      "name": "Michael Dell",
+      "worthUsd": 81000000000
+    },
+    {
+      "name": "Carlos Slim Helú",
+      "worthUsd": 79000000000
+    },
+    {
+      "name": "Françoise Bettencourt Meyers",
+      "worthUsd": 75000000000
+    },
+    {
+      "name": "Ma Huateng",
+      "worthUsd": 74000000000
+    },
+    {
+      "name": "Stephen Schwarzman",
+      "worthUsd": 41000000000
+    },
+    {
+      "name": "Donald Trump",
+      "worthUsd": 5100000000
+    },
+    {
+      "name": "Oprah Winfrey",
+      "worthUsd": 3000000000
+    },
+    {
+      "name": "Jay-Z",
+      "worthUsd": 2500000000
+    },
+    {
+      "name": "Kim Kardashian",
+      "worthUsd": 1700000000
+    },
+    {
+      "name": "Taylor Swift",
+      "worthUsd": 1600000000
+    },
+    {
+      "name": "Tiger Woods",
+      "worthUsd": 1300000000
+    }
   ]
 }
