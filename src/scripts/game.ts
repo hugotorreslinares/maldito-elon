@@ -14,7 +14,7 @@ const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
 const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
 
-interface GeneratorDef { id: string; icon: string; nameKey: string; baseCost: number; baseRate: number; evil: number; }
+interface GeneratorDef { id: string; icon: string; nameKey: string; tab: string; baseCost: number; baseRate: number; evil: number; }
 interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
 
 // Para agregar un upgrade/negocio nuevo: SOLO agrega una entrada en
@@ -215,6 +215,22 @@ function buildShop() {
     '</div>').join("");
   GENERATORS.forEach((g) => $("buy-" + g.id).addEventListener("click", () => buyGen(g)));
 }
+const TAB_IDS = ["workers", "millionaires", "mega"];
+let activeTab = (() => {
+  try { const s = localStorage.getItem("maldito-elon-tab"); return TAB_IDS.includes(s || "") ? (s as string) : "workers"; }
+  catch (e) { return "workers"; }
+})();
+function setTab(tb: string) {
+  activeTab = tb;
+  try { localStorage.setItem("maldito-elon-tab", tb); } catch (e) {}
+  TAB_IDS.forEach((id) => {
+    const b = $("tab-" + id);
+    b.classList.toggle("active", id === tb);
+    b.setAttribute("aria-selected", String(id === tb));
+  });
+  render();
+}
+TAB_IDS.forEach((id) => $("tab-" + id).addEventListener("click", () => setTab(id)));
 function buildUpgrades() {
   upgEl.innerHTML = CLICK_UPGRADES.map((u) =>
     '<div class="upg" id="upg-' + u.id + '">' +
@@ -311,6 +327,7 @@ function render() {
     forbesSig = sig;
     setHTML("forbesList", passed.slice(-3).reverse().map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>").join(""));
   }
+  const affordableTabs: Record<string, boolean> = {};
   GENERATORS.forEach((g) => {
     const cost = genCost(g), own = S.owned[g.id] || 0;
     const key = g.id + ":" + own + ":" + lang;
@@ -327,6 +344,9 @@ function render() {
     const locked = own === 0 && g.baseCost > Math.max(10000, S.totalEarned * 10);
     const itemEl = $("item-" + g.id);
     if (itemEl.classList.contains("locked") !== locked) itemEl.classList.toggle("locked", locked);
+    const showItem = g.tab === activeTab;
+    if (itemEl.dataset.show !== String(showItem)) { itemEl.dataset.show = String(showItem); itemEl.style.display = showItem ? "" : "none"; }
+    if (!locked && S.money >= cost) affordableTabs[g.tab] = true;
     setText("name-" + g.id, locked ? "???" : genName(g));
     setText("ico-" + g.id, locked ? "🔒" : g.icon);
     setText("own-" + g.id, cached.own);
@@ -342,6 +362,10 @@ function render() {
       if (unlocksPrimed && !unlockedSeen.has(g.id)) { unlockedSeen.add(g.id); toast(tpl(t.unlockedToast, { name: genName(g) })); buzz(20); }
       else unlockedSeen.add(g.id);
     }
+  });
+  TAB_IDS.forEach((tb) => {
+    const btn = $("tab-" + tb) as HTMLElement, has = !!affordableTabs[tb];
+    if (btn.dataset.aff !== String(has)) { btn.dataset.aff = String(has); btn.classList.toggle("hasAffordable", has); }
   });
   if (!unlocksPrimed) unlocksPrimed = true;
   CLICK_UPGRADES.forEach((u) => {
@@ -970,6 +994,14 @@ function applyStaticTexts() {
   $("evilLadderTitle").textContent = t.evilLadderTitle;
   $("ladderHide").textContent = t.ladderHide;
   $("ladderShow").textContent = t.ladderShow;
+  $("tab-workers").textContent = t.tabWorkers;
+  $("tab-millionaires").textContent = t.tabMillionaires;
+  $("tab-mega").textContent = t.tabMega;
+  TAB_IDS.forEach((id) => {
+    const b = $("tab-" + id);
+    b.classList.toggle("active", id === activeTab);
+    b.setAttribute("aria-selected", String(id === activeTab));
+  });
   ladderSig = ""; renderLadder(evilBucket(evilScore()));
   const tickItems = (t.ticker || []).map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>').join("");
   $("tickerTrack").innerHTML = tickItems + tickItems;
