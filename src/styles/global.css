@@ -48,6 +48,8 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 #evilRung{margin-top:9px;font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.03em}
 #ladderHide{background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px;display:block;margin-left:auto}
 #ladderShow{display:none;background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px}
+#ladderZone{order:12;width:100%;max-width:430px;margin:20px auto 0;text-align:left}
+#evilLadderWrap{width:100%}
 #forbesBox{margin-top:26px}
 #clickZone{display:flex;flex-direction:column;align-items:center}
 #clickZone .clickSpacer{display:none}
