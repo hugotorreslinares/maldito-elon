@@ -1046,6 +1046,16 @@ const DILEMMAS: DilemmaDef[] = [
   { id: "museo", icon: "🗿", richOnly: true, choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.15, karma: -4, debuffSecs: 90, factor: 0.7 }] },
   { id: "entrevista", icon: "🌴", richOnly: true, choices: [{ moneyPct: -0.06, karma: 3 }, { moneyPct: 0.12, karma: -4, buffSecs: 180, buffFactor: 1.2 }] },
   { id: "luna", icon: "🌕", richOnly: true, choices: [{ moneyPct: 0, karma: 1 }, { moneyPct: -0.20, karma: -3, buffSecs: 300, buffFactor: 1.4 }] },
+  { id: "ceoNvidia", icon: "💻", choices: [{ moneyPct: -0.08, karma: 2, buffSecs: 180, buffFactor: 1.25 }, { moneyPct: 0.10, karma: -3 }] },
+  { id: "caidaBolsa", icon: "📉", choices: [{ moneyPct: -0.12, karma: 1, buffSecs: 300, buffFactor: 1.35 }, { moneyPct: 0.08, karma: -2 }] },
+  { id: "guerraOriente", icon: "🛢️", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.14, karma: -5, debuffSecs: 120, factor: 0.8 }] },
+  { id: "leyIA", icon: "⚖️", choices: [{ moneyPct: -0.06, karma: 2 }, { moneyPct: 0.06, karma: -3, buffSecs: 180, buffFactor: 1.2 }] },
+  { id: "criptoColapso", icon: "🪙", choices: [{ moneyPct: -0.15, karma: 4 }, { moneyPct: 0.07, karma: -4 }] },
+  { id: "jetPrivado", icon: "✈️", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.05, karma: -3, buffSecs: 180, buffFactor: 1.15 }] },
+  { id: "olaCalor", icon: "🌡️", choices: [{ moneyPct: -0.07, karma: 3 }, { moneyPct: 0.12, karma: -4, debuffSecs: 90, factor: 0.7 }] },
+  { id: "huelgaTech", icon: "🪧", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.10, karma: -4, buffSecs: 240, buffFactor: 1.25 }] },
+  { id: "rivalChino", icon: "🚗", choices: [{ moneyPct: -0.09, karma: 1, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: 0.06, karma: -3 }] },
+  { id: "memeViral", icon: "😂", choices: [{ moneyPct: -0.03, karma: 2, buffSecs: 180, buffFactor: 1.2 }, { moneyPct: 0.04, karma: -4 }] },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;
@@ -1186,7 +1196,7 @@ $("postA").addEventListener("click", () => applyPost(0));
 $("postB").addEventListener("click", () => applyPost(1));
 
 // ---------- Pacto con el diablo (evento aleatorio) ----------
-let nextPactAt = Date.now() + 90000 + Math.random() * 90000;
+let nextPactAt = Date.now() + 300000 + Math.random() * 180000;
 function openPact() {
   $("pactTitle").textContent = t.pactTitle;
   $("pactText").innerHTML = tpl(t.pactText, { sec: "60" });
@@ -1202,13 +1212,13 @@ $("pactYes").addEventListener("click", () => {
   playEvilLaugh();
   $("pactModal").classList.remove("show");
   toast(tpl(t.pactAcceptToast, { sec: "60" }));
-  nextPactAt = Date.now() + 180000 + Math.random() * 180000;
+  nextPactAt = Date.now() + 600000 + Math.random() * 600000;
   render();
 });
 $("pactNo").addEventListener("click", () => {
   $("pactModal").classList.remove("show");
   buzz(10);
-  nextPactAt = Date.now() + 180000 + Math.random() * 180000;
+  nextPactAt = Date.now() + 600000 + Math.random() * 600000;
 });
 
 // ---------- Textos estáticos + selector de idioma ----------
@@ -1368,8 +1378,8 @@ setInterval(() => {
   if (r > 0 && dt > 0) { earn(r * dt); render(); }
   checkAchievements();
   if (now >= nextPactAt) {
-    if (document.hidden || $("pactModal").classList.contains("show") || $("hell").classList.contains("show")) nextPactAt = now + 30000;
-    else { nextPactAt = now + 180000 + Math.random() * 180000; openPact(); }
+    if (document.hidden || now < pactUntil || $("pactModal").classList.contains("show") || $("hell").classList.contains("show")) nextPactAt = now + 30000;
+    else { nextPactAt = now + 600000 + Math.random() * 600000; openPact(); }
   }
   if (now >= nextDilemmaAt) {
     const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal", "postModal"].some((id) => $(id).classList.contains("show"));
