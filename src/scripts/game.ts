@@ -136,10 +136,10 @@ function checkAchievements() {
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0;
+let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
 function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
-function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
+function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < buffUntil ? buffFactor : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
 function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 let lastClickAt = Date.now();
@@ -770,7 +770,7 @@ $("mundaneA").addEventListener("click", () => {
 $("mundaneB").addEventListener("click", () => chooseMundane(false));
 
 // ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
-interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; }
+interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; buffSecs?: number; buffFactor?: number; }
 interface DilemmaDef { id: string; icon: string; choices: [DilemmaChoice, DilemmaChoice]; }
 const DILEMMAS: DilemmaDef[] = [
   { id: "tuit", icon: "🐦", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.10, karma: -2 }] },
@@ -779,6 +779,12 @@ const DILEMMAS: DilemmaDef[] = [
   { id: "ia", icon: "🤖", choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.08, karma: -2 }] },
   { id: "salarios", icon: "🧑‍🏭", choices: [{ moneyPct: -0.12, karma: 3 }, { moneyPct: 0.06, karma: -3 }] },
   { id: "cohete", icon: "🌍", choices: [{ moneyPct: -0.06, karma: 2 }, { moneyPct: 0.10, karma: -2, debuffSecs: 90, factor: 0.7 }] },
+  { id: "partido", icon: "🐘", choices: [{ moneyPct: 0, karma: -3, buffSecs: 300, buffFactor: 1.3 }, { moneyPct: 0, karma: 1 }] },
+  { id: "mansion", icon: "🌴", choices: [{ moneyPct: 0.15, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
+  { id: "paraiso", icon: "🧾", choices: [{ moneyPct: 0, karma: -3, buffSecs: 240, buffFactor: 1.25 }, { moneyPct: -0.05, karma: 2 }] },
+  { id": "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
+  { id": "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
+  { id: "agua", icon: "💧", choices: [{ moneyPct: 0.12, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;
@@ -801,6 +807,7 @@ function chooseDilemma(i: number) {
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
   if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.7; }
+  if (eff.buffSecs) { buffUntil = Date.now() + eff.buffSecs * 1000; buffFactor = eff.buffFactor || 1.3; }
   S.karma = (S.karma || 0) + eff.karma;
   const verdict = eff0.karma > 0 ? (rich ? t.verdictGrey : t.verdictGood) : t.verdictBad;
   const amtPart = delta !== 0 ? " (" + (delta > 0 ? "+" : "") + fmt(delta) + ")" : "";
@@ -900,7 +907,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);

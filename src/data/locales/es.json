@@ -152,7 +152,13 @@
       { "id": "soborno", "title": "💼 El sobre en efectivo", "text": "Un funcionario insinúa que tu licencia «podría acelerar» a cambio de un sobrecito.", "choices": ["Denunciarlo", "Pagar y callar"] },
       { "id": "ia", "title": "🤖 La IA que promete milagros", "text": "Tu IA promete curar, predecir y enamorar. En realidad no hace casi nada de eso.", "choices": ["Lanzar la versión honesta", "Vender humo como siempre"] },
       { "id": "salarios", "title": "🧑‍🏭 La fábrica sin ventanas", "text": "Tus trabajadores piden salarios dignos y algo de luz natural. Las ventanas cotizan aparte.", "choices": ["Pagar salarios dignos", "Las ventanas son un lujo"] },
-      { "id": "cohete", "title": "🌍 El cohete que contamina", "text": "Tu cohete favorito llena el cielo de humo. Los vecinos se quejan, y tienen razón.", "choices": ["Compensar y cambiar combustible", "El planeta se arregla solo"] }
+      { "id": "cohete", "title": "🌍 El cohete que contamina", "text": "Tu cohete favorito llena el cielo de humo. Los vecinos se quejan, y tienen razón.", "choices": ["Compensar y cambiar combustible", "El planeta se arregla solo"] },
+      { "id": "partido", "title": "🐘 Afiliarte al partido rojo", "text": "Si te afilias y apoyas al partido, te bajan los impuestos 5 min. El termómetro de maldad también lo nota.", "choices": ["Afiliarme: impuestos bajos", "Independiente y tranquilo"] },
+      { "id": "mansion", "title": "🌴 La mansión en la selva protegida", "text": "Ese lote en plena selva protegida es perfecto para tu mansión: plusvalía inmediata… y un ecosistema menos.", "choices": ["Construir en la selva", "Comprar lote normal"] },
+      { "id": "paraiso", "title": "🧾 Paraíso fiscal express", "text": "Una consultora te ofrece esconder tu plata en una isla con bandera bonita. Impuestos casi cero por 4 min.", "choices": ["Mover mi plata a la isla", "Pagar impuestos como adulto"] },
+      { "id": "medios", "title": "🎙️ Comprar un canal de TV", "text": "El canal critica tus negocios. Comprarlo cuesta una fortuna, pero sus noticias empezarían a adorarte (ventas +20 % por 5 min).", "choices": ["Comprar el canal", "Que la prensa critique libre"] },
+      { "id": "sindicatos", "title": "🏭 El sindicato molesta", "text": "Tus trabajadores quieren organizarse. Prohibirlo sube tu producción 4 min, pero no es exactamente un gesto noble.", "choices": ["Prohibir el sindicato", "Firmar contrato colectivo"] },
+      { "id": "agua", "title": "💧 ¿Privatizamos el agua del pueblo?", "text": "El pueblo vende su acueducto. Con tarifas nuevas, tu caja crece hoy mismo… y el pueblo paga más cada mes.", "choices": ["Privatizar el agua", "El agua es de todos"] }
     ],
     "forbesTitle": "📈 Lista Forbes (foto {year})",
     "forbesNext": "Siguiente: <b>{name}</b> ({amount}) — te faltan {left}",

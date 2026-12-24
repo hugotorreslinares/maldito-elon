@@ -152,7 +152,13 @@
       { "id": "soborno", "title": "💼 The envelope of cash", "text": "An official hints your license 'could move faster' in exchange for a little envelope.", "choices": ["Report it", "Pay and stay quiet"] },
       { "id": "ia", "title": "🤖 The miracle-making AI", "text": "Your AI promises to heal, predict and woo. It really does almost none of that.", "choices": ["Ship the honest version", "Sell the smoke as always"] },
       { "id": "salarios", "title": "🧑‍🏭 The windowless factory", "text": "Your workers ask for decent wages and some daylight. Windows are quoted separately.", "choices": ["Pay decent wages", "Windows are a luxury"] },
-      { "id": "cohete", "title": "🌍 The polluting rocket", "text": "Your favorite rocket fills the sky with smoke. The neighbors complain, and they're right.", "choices": ["Offset and switch fuel", "The planet will fix itself"] }
+      { "id": "cohete", "title": "🌍 The polluting rocket", "text": "Your favorite rocket fills the sky with smoke. The neighbors complain, and they're right.", "choices": ["Offset and switch fuel", "The planet will fix itself"] },
+      { "id": "partido", "title": "🐘 Join the red party", "text": "Affiliate and back the party and your taxes drop for 5 min. The evil thermometer notices too.", "choices": ["Join: lower taxes", "Independent and unbothered"] },
+      { "id": "mansion", "title": "🌴 The mansion in the protected jungle", "text": "That lot in the middle of a protected jungle is perfect for your mansion: instant land value… and one ecosystem less.", "choices": ["Build in the jungle", "Buy a normal lot"] },
+      { "id": "paraiso", "title": "🧾 Express tax haven", "text": "A consultancy offers to park your money on an island with a pretty flag. Near-zero taxes for 4 min.", "choices": ["Move my money to the island", "Pay taxes like an adult"] },
+      { "id": "medios", "title": "🎙️ Buy a TV channel", "text": "The channel criticizes your businesses. Buying it costs a fortune, but its news would start adoring you (sales +20% for 5 min).", "choices": ["Buy the channel", "Let the press criticize freely"] },
+      { "id": "sindicatos", "title": "🏭 The union is annoying", "text": "Your workers want to organize. Banning it boosts your output for 4 min, but it's not exactly noble.", "choices": ["Ban the union", "Sign a collective agreement"] },
+      { "id": "agua", "title": "💧 Privatize the town's water?", "text": "The town is selling its water utility. With new rates, your cash grows today… and the town pays more every month.", "choices": ["Privatize the water", "Water belongs to everyone"] }
     ],
     "forbesTitle": "📈 Forbes List (snapshot {year})",
     "forbesNext": "Next up: <b>{name}</b> ({amount}) — you're {left} short",
