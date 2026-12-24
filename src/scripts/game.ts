@@ -339,10 +339,10 @@ function render() {
     ? tpl(t.forbesNext, { name: nextForbes.name, amount: fmt(nextForbes.worthUsd), left: fmt(nextForbes.worthUsd - S.totalEarned) })
     : t.forbesNextAll);
   setHTML("forbesCount", tpl(t.forbesCount, { n: String(passed.length), total: String(FORBES.length) }));
-  const sig = passed.slice(-3).map((p) => p.name).join("|");
+  const sig = passed.slice(0, 3).map((p) => p.name).join("|");
   if (sig !== forbesSig) {
     forbesSig = sig;
-    setHTML("forbesList", passed.slice(-3).reverse().map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>").join(""));
+    setHTML("forbesList", passed.slice(0, 3).map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>").join(""));
   }
   const affordableTabs: Record<string, boolean> = {};
   GENERATORS.forEach((g) => {
