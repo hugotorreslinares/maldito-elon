@@ -142,8 +142,8 @@ function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma |
 // Hasta la cafeteria todo es 0 (inocente); el taller de impresiones 3D tambien 0: negocio legitimo.
 function evilFromBusiness(): number {
   let p = 0;
-  GENERATORS.forEach((g) => { p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10); });
-  return Math.min(115, p);
+  GENERATORS.forEach((g) => { p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10) * 0.35; });
+  return Math.min(70, p);
 }
 const LADDER_ENABLED = (config as any).evilLadderEnabled !== false;
 let ladderHidden = (() => {
@@ -158,7 +158,9 @@ let ladderHidden = (() => {
 })();
 let ladderSig = "";
 function evilBucket(evil: number): number {
-  return Math.max(0, Math.min(29, Math.round(((evil + 15) / 110) * 29)));
+  const raw = Math.max(0, Math.min(29, Math.round(((evil + 15) / 110) * 29)));
+  const cap = S.totalEarned < 1000000 ? 9 : S.totalEarned < 100000000 ? 16 : S.totalEarned < FORBES_MIN ? 22 : 29;
+  return Math.min(raw, cap);
 }
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
