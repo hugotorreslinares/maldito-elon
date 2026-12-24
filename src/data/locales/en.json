@@ -124,6 +124,14 @@
     "etaInfinite": "⏱ Can't estimate yet: buy your first business",
     "etaDone": "🚀 You've reached Elon's fortune!",
     "dayWord": "days",
+    "postUnits": "units",
+    "postEvents": [
+      { "id": "demanda", "title": "⚖️ Worldwide class-action lawsuit", "text": "Thousands of customers sue you at once. Your lawyers sweat: pay everything now, or fight in court while the press tears you apart.", "choices": ["Pay the settlement now", "Fight it in court"] },
+      { "id": "guerraPrecios", "title": "📉 Price war", "text": "A rival copies your datacenters, your social network and even your laugh. The market panics into discount mode.", "choices": ["Slash prices everywhere", "Ignore it and lose market"] },
+      { "id": "escandaloGlobal", "title": "📰 Global scandal against you", "text": "Your secret documents hit every front page. The whole world is watching you… and not with admiration.", "choices": ["Forced public apology", "Deny everything on national TV"] },
+      { "id": "desastreCohete", "title": "🚀 Your favorite rocket explodes", "text": "Your flagship rocket disintegrates live over the ocean. The memes are already outrunning your fortune.", "choices": ["Rebuild the fleet now", "Leave the orbital junk"] },
+      { "id": "odioViral", "title": "🔥 The hatred goes viral", "text": "A video of you counting bills in the clear-cut jungle passes a billion views. People don't like you one bit.", "choices": ["Extremely expensive image campaign", "Ignore social media"] }
+    ],
     "menuLadder": "📜 Ladder",
     "menuRedeem": "🕊️ Redeem",
     "menuUpgrades": "⬆️ Upgrades",

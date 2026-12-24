@@ -124,6 +124,14 @@
     "etaInfinite": "⏱ A este ritmo aún no se puede estimar: compra tu primer negocio",
     "etaDone": "🚀 ¡Ya llegaste a la fortuna de Elon!",
     "dayWord": "días",
+    "postUnits": "unidades",
+    "postEvents": [
+      { "id": "demanda", "title": "⚖️ Demanda colectiva mundial", "text": "Miles de clientes te demandan a la vez. Tus abogados sudan: pagar todo ahora, o pelear en tribunales mientras la prensa te destroza.", "choices": ["Pagar la indemnización ya", "Pelear en tribunales"] },
+      { "id": "guerraPrecios", "title": "📉 Guerra de precios", "text": "Un rival copia tus datacenters, tu red social y hasta tu risa. El mercado entra en pánico de descuentos.", "choices": ["Bajar precios en todo", "Ignorar y perder mercado"] },
+      { "id": "escandaloGlobal", "title": "📰 Escándalo global en tu contra", "text": "Tus documentos secretos llegan a todas las portadas. El mundo entero te está mirando… y no con admiración.", "choices": ["Disculpa pública forzada", "Negar todo en TV nacional"] },
+      { "id": "desastreCohete", "title": "🚀 Explota tu cohete favorito", "text": "Tu cohete insignia se desintegra en vivo sobre el océano. Los memes ya superan a tu fortuna en velocidad.", "choices": ["Reconstruir la flota ya", "Dejar la chatarra orbital"] },
+      { "id": "odioViral", "title": "🔥 El odio se vuelve viral", "text": "Un video tuyo contando billetes en la selva talada supera mil millones de vistas. La gente no te quiere ni un poquito.", "choices": ["Campaña de imagen carísima", "Ignorar las redes"] }
+    ],
     "menuLadder": "📜 Escalera",
     "menuRedeem": "🕊️ Redimir",
     "menuUpgrades": "⬆️ Mejoras",

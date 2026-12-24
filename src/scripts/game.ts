@@ -1128,6 +1128,63 @@ function chooseDilemma(i: number) {
 $("dChoiceA").addEventListener("click", () => chooseDilemma(0));
 $("dChoiceB").addEventListener("click", () => chooseDilemma(1));
 
+// ---------- Postgame: solo eventos negativos (caer para tener que volver a subir) ----------
+interface PostChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; destroyPct?: number; }
+const POST_EVENTS: Array<{ id: string; icon: string; choices: [PostChoice, PostChoice] }> = [
+  { id: "demanda", icon: "⚖️", choices: [{ moneyPct: -0.15, karma: -2 }, { moneyPct: -0.05, karma: -1, debuffSecs: 120, factor: 0.6 }] },
+  { id: "guerraPrecios", icon: "📉", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.5 }] },
+  { id: "escandaloGlobal", icon: "📰", choices: [{ moneyPct: 0, karma: -3, debuffSecs: 90, factor: 0.7 }, { moneyPct: -0.10, karma: -6 }] },
+  { id: "desastreCohete", icon: "🚀", choices: [{ moneyPct: -0.25, karma: -2 }, { moneyPct: 0, karma: -3, destroyPct: 0.1 }] },
+  { id: "odioViral", icon: "🔥", choices: [{ moneyPct: -0.18, karma: -1 }, { moneyPct: 0, karma: -4, debuffSecs: 240, factor: 0.5 }] },
+];
+let nextPostAt = Date.now() + 90000 + Math.random() * 60000;
+let currentPost: (typeof POST_EVENTS)[number] | null = null;
+function postPreview(c: PostChoice): string {
+  const parts: string[] = [];
+  const delta = Math.floor(S.money * c.moneyPct);
+  if (delta !== 0) parts.push((delta > 0 ? "+" : "−") + fmt(Math.abs(delta)));
+  if (c.karma !== 0) parts.push("Karma " + c.karma);
+  if (c.debuffSecs) parts.push("×" + c.factor + " · " + c.debuffSecs + "s");
+  if (c.destroyPct) parts.push("−" + Math.round(c.destroyPct * 100) + "% " + t.postUnits);
+  return parts.join(" · ");
+}
+function openPostEvent() {
+  const ev = POST_EVENTS[Math.floor(Math.random() * POST_EVENTS.length)];
+  const loc = (t.postEvents || []).find((x: any) => x.id === ev.id) || { title: ev.id, text: "", choices: ["", ""] };
+  currentPost = ev;
+  $("postIcon").textContent = ev.icon;
+  $("postTitle").textContent = loc.title;
+  $("postText").textContent = loc.text;
+  $("postA").innerHTML = loc.choices[0] + '<small class="effPrev">' + postPreview(ev.choices[0]) + "</small>";
+  $("postB").innerHTML = loc.choices[1] + '<small class="effPrev">' + postPreview(ev.choices[1]) + "</small>";
+  $("postModal").classList.add("show");
+  buzz([60, 30, 60]);
+}
+function applyPost(i: number) {
+  if (!currentPost) return;
+  const eff = currentPost.choices[i];
+  const delta = Math.floor(S.money * eff.moneyPct);
+  S.money = Math.max(0, S.money + delta);
+  if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.5; }
+  if (eff.destroyPct) {
+    const cand = GENERATORS.filter((g) => (S.owned[g.id] || 0) > 0);
+    if (cand.length) {
+      const g = cand[Math.floor(Math.random() * cand.length)];
+      const lost = Math.max(1, Math.floor((S.owned[g.id] || 0) * eff.destroyPct));
+      S.owned[g.id] = Math.max(0, (S.owned[g.id] || 0) - lost);
+      invalidateEcon();
+    }
+  }
+  S.karma = (S.karma || 0) + eff.karma;
+  const amtPart = delta !== 0 ? " (" + (delta > 0 ? "+" : "−") + fmt(Math.abs(delta)) + ")" : "";
+  toast(t.verdictBad + amtPart + " Karma " + eff.karma);
+  $("postModal").classList.remove("show");
+  currentPost = null;
+  save(); render();
+}
+$("postA").addEventListener("click", () => applyPost(0));
+$("postB").addEventListener("click", () => applyPost(1));
+
 // ---------- Pacto con el diablo (evento aleatorio) ----------
 let nextPactAt = Date.now() + 90000 + Math.random() * 90000;
 function openPact() {
@@ -1265,7 +1322,7 @@ $("ladderShow").addEventListener("click", () => {
   try { localStorage.setItem("maldito-elon-ladder", "on"); } catch (e) {}
   renderLadder(evilBucket(evilScore()));
 });
-$("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); toast(t.hellStayToast); render(); });
+$("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); nextPostAt = Date.now() + 60000 + Math.random() * 60000; toast(t.hellStayToast); render(); });
 $("hellReset").addEventListener("click", doReset);
 $("hellBtn").addEventListener("click", () => {
   if (confirm(t.resetConfirm)) doReset();
@@ -1274,11 +1331,12 @@ function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
   frenzyUntil = 0; pactUntil = 0; chopUntil = 0; Object.keys(buildInfo).forEach((k) => delete buildInfo[k]); debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
+  nextPostAt = Date.now() + 90000 + Math.random() * 60000; currentPost = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
   lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null; lastHateWhole = 0;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
-  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal", "redeemModal"].forEach((id) => $(id).classList.remove("show"));
+  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal", "redeemModal", "postModal"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
   toast(t.resetToast);
 }
@@ -1314,12 +1372,17 @@ setInterval(() => {
     else { nextPactAt = now + 180000 + Math.random() * 180000; openPact(); }
   }
   if (now >= nextDilemmaAt) {
-    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal", "postModal"].some((id) => $(id).classList.contains("show"));
     if (document.hidden || anyModal) nextDilemmaAt = now + 30000;
     else { nextDilemmaAt = now + 240000 + Math.random() * 240000; openDilemma(); }
   }
+  if (S.hellSeen && S.totalEarned >= ELON_GOAL && now >= nextPostAt) {
+    const anyModal3 = ["postModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal"].some((id) => $(id).classList.contains("show"));
+    if (document.hidden || anyModal3) nextPostAt = now + 30000;
+    else { nextPostAt = now + 90000 + Math.random() * 150000; openPostEvent(); }
+  }
   if (now >= nextMundaneAt) {
-    const anyModal2 = ["mundaneModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal2 = ["mundaneModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "postModal"].some((id) => $(id).classList.contains("show"));
     if (S.totalEarned >= 1000000) {
       nextMundaneAt = now + 60000;
     } else if (document.hidden || anyModal2) {
