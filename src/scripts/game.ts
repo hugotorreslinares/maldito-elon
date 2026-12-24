@@ -317,10 +317,16 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 const pileEl = $("pile");
 const pileCoins: HTMLElement[] = [];
 const PILE_COLS = 14, PILE_MAX = PILE_COLS * 3;
+function moneyEl(kind: string, cls: string): HTMLElement {
+  const d = document.createElement("div");
+  d.className = cls + " " + kind;
+  const s = document.createElement("span");
+  s.textContent = "$";
+  d.appendChild(s);
+  return d;
+}
 function settleCoin() {
-  const c = document.createElement("div");
-  c.className = "settled";
-  c.textContent = ["🪙", "💵", "🪙", "💸"][Math.floor(Math.random() * 4)];
+  const c = moneyEl(Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
   const n = pileCoins.length;
   const col = n % PILE_COLS, row = Math.floor(n / PILE_COLS) % 3;
   c.style.left = (col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1)) + "%";
@@ -341,10 +347,9 @@ function rebuildPileFromProgress() {
   frac = Math.max(0, Math.min(1, frac));
   const prev = tier === 0 ? 0 : segCum[tier - 1];
   const target = Math.min(PILE_MAX, prev + Math.floor(frac * (segCum[tier] - prev)));
-  const kinds = ["🪙", "💵", "🪙", "💸"];
+  const kinds = ["settledCoin", "settledNote", "settledCoin", "settledCoin"];
   for (let i = 0; i < target; i++) {
-    const c = document.createElement("div");
-    c.className = "settled"; c.textContent = kinds[i % 4];
+    const c = moneyEl(kinds[i % 4], "settled");
     const col = i % PILE_COLS, row = Math.floor(i / PILE_COLS) % 3;
     const jitter = ((i * 37) % 5 - 2) * 0.4;
     c.style.left = (col * (100 / PILE_COLS) + 1 + jitter) + "%";
@@ -358,7 +363,7 @@ let goldenActive = false;
 function spawnGolden(zone: HTMLElement) {
   goldenActive = true;
   const b = document.createElement("div");
-  b.className = "bill golden"; b.textContent = "💰";
+  b.className = "bill golden coinFall"; b.textContent = "💰";
   b.style.left = (20 + Math.random() * Math.max(40, zone.clientWidth - 90)) + "px";
   b.style.top = "6px";
   b.style.animationDuration = "3s";
@@ -398,10 +403,9 @@ function doCoinClick(e: MouseEvent) {
   }
   if (!REDUCED_MOTION && activeFx < 24) {
     activeFx++;
-    const b = document.createElement("div");
-    b.className = "bill"; b.textContent = ["💵", "💸", "🪙"][Math.floor(Math.random() * 3)];
+    const b = moneyEl(Math.random() < 0.5 ? "coinFall" : "noteFall", "bill");
     b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
-    b.style.animationDuration = (0.9 + Math.random() * 0.7) + "s";
+    b.style.animationDuration = (0.9 + Math.random() * 0.9) + "s";
     b.addEventListener("animationend", () => { b.remove(); activeFx--; settleCoin(); playCoin(); }, { once: true });
     zone.appendChild(b);
   } else if (REDUCED_MOTION) {
