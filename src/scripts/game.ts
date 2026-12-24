@@ -285,11 +285,17 @@ function earn(amount: number) {
 // ---------- Sonido de moneda (WebAudio, sintetizado) ----------
 let audioCtx: AudioContext | null = null;
 let soundOn = (() => { try { return localStorage.getItem("maldito-elon-sound") !== "off"; } catch (e) { return true; } })();
-function playCoin() {
-  if (!soundOn) return;
+function ensureAudio(): AudioContext | null {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
     if (audioCtx.state === "suspended") void audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function playCoin() {
+  if (!soundOn) return;
+  try {
+    if (!ensureAudio()) return;
     const t0 = audioCtx.currentTime;
     const base = 1900 + Math.random() * 500;
     [1, 1.335].forEach((f, i) => {
@@ -427,10 +433,11 @@ function doCoinClick(e: MouseEvent) {
 const pressMap = new Map<number, { t: number }>();
 let lastMoveAt = 0, lastCountedAt = 0, samePosStreak = 0, lastClickX = -9999, lastClickY = -9999;
 const clickIntervals: number[] = [];
+let periodicScored = false;
 function addBotPoints(n: number) {
   if (S.runInvalid) return;
   S.botScore += n;
-  if (S.botScore >= 50) {
+  if (S.botScore >= 80) {
     S.runInvalid = true;
     toast(t.botDetected);
     buzz([40, 40, 40]);
@@ -441,26 +448,27 @@ function addBotPoints(n: number) {
 function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
   if (!e.isTrusted || document.hidden || S.runInvalid) return false;
   const now = performance.now();
-  if (p && now - p.t < 30) { addBotPoints(20); return false; }
-  if (lastCountedAt && now - lastCountedAt < 40) { addBotPoints(15); return false; }
+  if (p && now - p.t < 12) addBotPoints(10);
+  if (lastCountedAt && now - lastCountedAt < 25) { addBotPoints(10); return false; }
   if (e.pointerType === "mouse" && lastMoveAt && now - lastMoveAt > 1200) addBotPoints(15);
   if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2) {
     samePosStreak++;
-    if (samePosStreak === 15) addBotPoints(25);
+    if (samePosStreak === 25) addBotPoints(10);
   } else samePosStreak = 0;
   lastClickX = e.clientX; lastClickY = e.clientY;
   if (lastCountedAt) {
     clickIntervals.push(now - lastCountedAt);
     if (clickIntervals.length > 24) clickIntervals.shift();
     const last19 = clickIntervals.slice(-19);
-    if (last19.length >= 19 && last19.reduce((a, b) => a + b, 0) < 950) addBotPoints(20);
+    if (last19.length >= 19 && last19.reduce((a, b) => a + b, 0) < 950) addBotPoints(15);
     const arr = clickIntervals.slice(-16);
     if (arr.length >= 12) {
       const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
-      if (mean > 0 && mean < 250) {
+      if (mean > 0 && mean < 180) {
         const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length);
-        if (sd / mean < 0.03) addBotPoints(20);
-      }
+        if (sd / mean < 0.02) { if (!periodicScored) { addBotPoints(15); periodicScored = true; } }
+        else if (sd / mean >= 0.05) periodicScored = false;
+      } else periodicScored = false;
     }
   }
   lastCountedAt = now;
@@ -468,7 +476,10 @@ function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
 }
 function attachHumanCoin(id: string) {
   const el = $(id);
-  el.addEventListener("pointerdown", (e: PointerEvent) => { pressMap.set(e.pointerId, { t: performance.now() }); });
+  el.addEventListener("pointerdown", (e: PointerEvent) => {
+    pressMap.set(e.pointerId, { t: performance.now() });
+    if (soundOn) ensureAudio();
+  });
   el.addEventListener("pointerup", (e: PointerEvent) => {
     const p = pressMap.get(e.pointerId);
     pressMap.delete(e.pointerId);
@@ -508,6 +519,7 @@ function load() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) { S.lastVisitDay = dayStr(new Date()); S.streakDays = 1; save(); return; }
     const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer(); syncForbesPtr();
+    if (S.runInvalid && (S.botScore || 0) < 80) S.runInvalid = false; // rescate: threshold anterior era mas estricto
     const today = dayStr(new Date());
     if (S.lastVisitDay !== today) {
       const y = dayStr(new Date(Date.now() - 86400000));
