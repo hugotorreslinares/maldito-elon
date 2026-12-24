@@ -138,6 +138,18 @@ let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
 let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
+// Negocios "malos": todos despues de la cafeteria (su orden en generators.json)
+const CAFE_IDX = GENERATORS.findIndex((g) => g.id === "cafe");
+function badBusinessPoints(): number {
+  let units = 0, types = 0;
+  GENERATORS.forEach((g, i) => {
+    if (i > CAFE_IDX) { const n = S.owned[g.id] || 0; if (n > 0) { types++; units += n; } }
+  });
+  return Math.min(60, units * 2) + types * 3;
+}
+function evilScore(): number {
+  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + badBusinessPoints()));
+}
 function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < buffUntil ? buffFactor : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
@@ -205,12 +217,15 @@ function render() {
   const sickOff = Date.now() < sickDisabledUntil;
   const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement;
   if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); }
-  const evil = Math.max(-100, Math.min(100, -(S.karma || 0) * 3));
+  const evil = evilScore();
   const marker = $("evilMarker") as HTMLElement;
   const ePct = String(Math.round(((evil + 100) / 200) * 100));
   if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
   const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
   setText("evilState", (t.evilStates || [])[eIdx] || "");
+  const pactOn = Date.now() < pactUntil;
+  const fireEl = $("hellFire") as HTMLElement;
+  if (fireEl.dataset.on !== String(pactOn)) { fireEl.dataset.on = String(pactOn); fireEl.classList.toggle("on", pactOn); }
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
     const prev = lastTrayTier; lastTrayTier = tier;
@@ -354,6 +369,28 @@ function playCoin() {
       o.connect(g).connect(audioCtx!.destination);
       o.start(tt); o.stop(tt + 0.25);
     });
+  } catch (e) {}
+}
+function playEvilLaugh() {
+  if (!soundOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < 6; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = "sawtooth";
+      const at = t0 + i * 0.13;
+      const base = 340 - i * 22;
+      o.frequency.setValueAtTime(base, at);
+      o.frequency.exponentialRampToValueAtTime(base * 0.55, at + 0.1);
+      f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 1.2;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
+      o.connect(f); f.connect(g); g.connect(ctx.destination);
+      o.start(at); o.stop(at + 0.14);
+    }
   } catch (e) {}
 }
 function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; $("soundBtn").title = t.soundTitle; }
@@ -554,6 +591,7 @@ function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
   S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
   invalidateEcon();
+  if (GENERATORS.indexOf(g) > CAFE_IDX) playEvilLaugh();
   const n = S.owned[g.id];
   if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
   checkAchievements();
@@ -839,6 +877,7 @@ $("pactYes").addEventListener("click", () => {
   pactUntil = Date.now() + 60000;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
   buzz([60, 40, 60]);
+  playEvilLaugh();
   $("pactModal").classList.remove("show");
   toast(tpl(t.pactAcceptToast, { sec: "60" }));
   nextPactAt = Date.now() + 180000 + Math.random() * 180000;
