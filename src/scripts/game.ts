@@ -162,10 +162,16 @@ let ladderHidden = (() => {
   } catch (e) { return false; }
 })();
 let ladderSig = "";
+function evilStateIdx(evil: number): number {
+  return evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
+}
 function evilBucket(evil: number): number {
   const raw = Math.max(0, Math.min(29, Math.round(((evil + 15) / 110) * 29)));
   const cap = S.totalEarned < 1000000 ? 9 : S.totalEarned < 100000000 ? 16 : S.totalEarned < FORBES_MIN ? 22 : 29;
-  return Math.min(raw, cap);
+  const floors: Array<[number, number]> = [[1000000000000, 28], [FORBES[0] ? FORBES[0].worthUsd : 342000000000, 26], [100000000000, 24], [10000000000, 20], [1000000000, 16], [100000000, 9], [1000000, 4]];
+  let floor = 0;
+  for (const [th, fl] of floors) { if (S.totalEarned >= th) { floor = fl; break; } }
+  return Math.min(cap, Math.max(raw, floor));
 }
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
@@ -286,7 +292,7 @@ function render() {
   const marker = $("evilMarker") as HTMLElement;
   const ePct = String(Math.round(((evil + 100) / 200) * 100));
   if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
-  const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
+  const eIdx = evilStateIdx(evil);
   setText("evilState", (t.evilStates || [])[eIdx] || "");
   const hate = hateLevel();
   setText("hateVal", hate.toLocaleString(L.numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + "/10");
@@ -438,6 +444,7 @@ function earn(amount: number) {
     save(); renderHall(); buzz([80, 40, 80]);
     $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
     refreshClaimUI();
+    fillEndStats();
     setTimeout(() => $("hell").classList.add("show"), 600);
   }
   checkAchievements();
@@ -804,6 +811,23 @@ addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
 // ---------- Reclamo del Art Toy (primero en llegar al billón) ----------
+function fillEndStats() {
+  const ownedTotal = Object.values(S.owned).reduce((a, n) => a + n, 0);
+  const evil = evilScore();
+  const bucket = evilBucket(evil);
+  const rows: Array<[string, string]> = [
+    [t.endClicks, S.clicks.toLocaleString(L.numberLocale)],
+    [t.endTime, fmtDuration(Date.now() - S.startedAt)],
+    [t.endMoney, fmt(S.totalEarned)],
+    [t.endEvil, (t.evilStates || [])[evilStateIdx(evil)] || String(Math.round(evil))],
+    [t.endRung, "#" + (bucket + 1) + " /30"],
+    [t.endBusinesses, String(ownedTotal)],
+    [t.endChops, String(S.chops || 0)],
+    [t.endHate, hateLevel().toLocaleString(L.numberLocale, { maximumFractionDigits: 1 }) + "/10"],
+    [t.endKarma, ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0)],
+  ];
+  $("endStatsGrid").innerHTML = rows.map((r) => '<div class="endRow"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>").join("");
+}
 function refreshClaimUI() {
   const form = $("claimForm"), msg = $("claimMsg");
   if (S.runInvalid) {
@@ -1149,6 +1173,7 @@ function applyStaticTexts() {
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
+  $("endStatsTitle").textContent = t.endStatsTitle;
   $("redeemBtn").textContent = t.redeemBtn;
   $("redeemTitle").textContent = t.redeemTitle;
   $("redeemText").textContent = t.redeemText;

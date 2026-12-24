@@ -1,8 +1,8 @@
 {
   "elonGoal": 1000000000000,
   "offlineCapHours": 8,
-  "costGrowth": 1.2,
-  "incomeScale": 0.55,
+  "costGrowth": 1.35,
+  "incomeScale": 0.2,
   "chopCooldownSec": 5,
   "claimEndpoint": "",
   "leaderboardEndpoint": "",
