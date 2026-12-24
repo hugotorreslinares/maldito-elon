@@ -51,11 +51,12 @@ interface SaveState {
   money: number; totalEarned: number; clicks: number; clickPower: number;
   owned: Record<string, number>; upgrades: Record<string, boolean>;
   milestonesSeen: number[]; hellSeen: boolean; startedAt: number; lastSeen: number;
+  claimedEmail: string; claimCode: string;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now() };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "" };
 }
 
 let S: SaveState = fresh();
@@ -141,6 +142,9 @@ function render() {
   const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
   const pctStr = pct.toFixed(2);
   if (renderedPct !== pctStr) { renderedPct = pctStr; ($("bar") as HTMLElement).style.width = pct + "%"; }
+  setText("balanceMini", fmt(Math.floor(S.money)));
+  setText("perSecMini", fmt(perSec()) + " " + t.perSecSuffix);
+  setText("pctMini", pctStr + "%");
   setHTML("barLbl", tpl(t.progress, { pct: pctStr, goal: fmt(ELON_GOAL) }));
   GENERATORS.forEach((g) => {
     const cost = genCost(g), own = S.owned[g.id] || 0;
@@ -183,6 +187,7 @@ function earn(amount: number) {
   if (S.totalEarned >= ELON_GOAL && !S.hellSeen) {
     S.hellSeen = true; save();
     $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
+    refreshClaimUI();
     setTimeout(() => $("hell").classList.add("show"), 600);
   }
 }
@@ -218,6 +223,7 @@ $("soundBtn").addEventListener("click", () => {
 
 // ---------- Cajita: el dinero que cae se apila ----------
 let activeFx = 0; // tope de nodos FX vivos: spam de clics no crea DOM infinito
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pileEl = $("pile");
 const pileCoins: HTMLElement[] = [];
 const PILE_COLS = 14, PILE_MAX = PILE_COLS * 3;
@@ -233,12 +239,12 @@ function settleCoin() {
   if (pileCoins.length > PILE_MAX) { const old = pileCoins.shift(); if (old) old.remove(); }
 }
 
-$("coin").addEventListener("click", (e: MouseEvent) => {
+function doCoinClick(e: MouseEvent) {
   S.clicks++; earn(S.clickPower); playCoin();
   const zone = $("clickZone"), r = zone.getBoundingClientRect();
-  const x = (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20);
-  const y = e.clientY ? e.clientY - r.top : 200;
-  if (activeFx < 24) {
+  const x = Math.max(10, Math.min(r.width - 40, (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20)));
+  const y = Math.max(10, Math.min(r.height - 90, e.clientY ? e.clientY - r.top : 200));
+  if (!REDUCED_MOTION && activeFx < 24) {
     activeFx++;
     const f = document.createElement("div");
     f.className = "floater"; f.textContent = "+" + fmt(S.clickPower);
@@ -246,7 +252,7 @@ $("coin").addEventListener("click", (e: MouseEvent) => {
     f.addEventListener("animationend", () => { f.remove(); activeFx--; }, { once: true });
     zone.appendChild(f);
   }
-  if (activeFx < 24) {
+  if (!REDUCED_MOTION && activeFx < 24) {
     activeFx++;
     const b = document.createElement("div");
     b.className = "bill"; b.textContent = ["💵", "💸", "🪙"][Math.floor(Math.random() * 3)];
@@ -254,9 +260,13 @@ $("coin").addEventListener("click", (e: MouseEvent) => {
     b.style.animationDuration = (0.9 + Math.random() * 0.7) + "s";
     b.addEventListener("animationend", () => { b.remove(); activeFx--; settleCoin(); playCoin(); }, { once: true });
     zone.appendChild(b);
+  } else if (REDUCED_MOTION) {
+    settleCoin();
   }
   render();
-});
+}
+$("coin").addEventListener("click", doCoinClick);
+$("miniCoin").addEventListener("click", doCoinClick);
 
 function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
@@ -292,6 +302,39 @@ $("offlineOk").addEventListener("click", () => { $("offlineModal").classList.rem
 addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
+// ---------- Reclamo del Art Toy (primero en llegar al billón) ----------
+function refreshClaimUI() {
+  const form = $("claimForm"), msg = $("claimMsg");
+  if (S.claimCode) {
+    form.style.display = "none";
+    msg.classList.remove("error");
+    msg.innerHTML = tpl(t.claimDone, { code: S.claimCode });
+  } else {
+    form.style.display = "";
+    msg.textContent = "";
+  }
+}
+$("claimForm").addEventListener("submit", (e: Event) => {
+  e.preventDefault();
+  const input = $("claimEmail") as HTMLInputElement;
+  const email = input.value.trim();
+  const msg = $("claimMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msg.textContent = t.claimInvalid; msg.classList.add("error"); return;
+  }
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  S.claimedEmail = email; S.claimCode = "ELON-" + rand;
+  save();
+  const endpoint = (config as any).claimEndpoint as string;
+  if (endpoint) {
+    void fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
+  }
+  msg.classList.remove("error");
+  msg.innerHTML = tpl(t.claimSuccess, { code: S.claimCode });
+  $("claimForm").style.display = "none";
+});
+
 // ---------- Textos estáticos + selector de idioma ----------
 function applyStaticTexts() {
   document.title = t.title;
@@ -304,6 +347,7 @@ function applyStaticTexts() {
   $("lblClicks").textContent = t.statsClicks;
   $("coinLbl").textContent = t.clickHere;
   ($("coin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
+  ($("miniCoin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
   $("tagline").textContent = t.tagline;
   $("shopTitle").textContent = t.shopTitle;
   $("shopSub").textContent = t.shopSub;
@@ -318,6 +362,11 @@ function applyStaticTexts() {
   $("hellStay").textContent = t.hellStay;
   $("hellReset").textContent = t.hellReset;
   $("trayLbl").textContent = t.trayLabel;
+  $("claimTitle").textContent = t.claimTitle;
+  $("claimText").innerHTML = t.claimText;
+  $("claimBtn").textContent = t.claimBtn;
+  ($("claimEmail") as HTMLInputElement).placeholder = t.claimEmailPh;
+  refreshClaimUI();
   ($("langEs") as HTMLElement).classList.toggle("active", lang === "es");
   ($("langEn") as HTMLElement).classList.toggle("active", lang === "en");
   renderSoundBtn();
@@ -348,7 +397,7 @@ function doReset() {
 
 if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t = L.ui; }
 applyStaticTexts();
-buildShop(); buildUpgrades(); load(); render();
+buildShop(); buildUpgrades(); load(); render(); refreshClaimUI();
 // Loop único de 250 ms: devenga por delta real de tiempo y render() solo
 // escribe al DOM si el valor cambió. Cero trabajo en reposo si no hay ingreso.
 let lastTick = Date.now();

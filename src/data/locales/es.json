@@ -73,6 +73,13 @@
     "clickUpgradeToast": "👆 {name}: tu clic ahora vale {power}",
     "resetConfirm": "¿Reiniciar todo y volver a ser pobre? Se borra tu partida.",
     "resetToast": "Nueva vida. $0 pesitos. A darle.",
-    "hellStayToast": "😈 Bienvenido al infierno. Aquí el dinero también rinde."
+    "hellStayToast": "😈 Bienvenido al infierno. Aquí el dinero también rinde.",
+    "claimTitle": "🏆 ¡PRIMERO EN LLEGAR AL BILLÓN!",
+    "claimText": "Deja tu correo y gana un <b>Art Toy impreso en 3D</b> con nuestro personaje (lo revelaremos muy pronto). Solo quien llegue primero al trillón se lo lleva.",
+    "claimEmailPh": "tu@correo.com",
+    "claimBtn": "Reclamar mi Art Toy",
+    "claimInvalid": "Ese correo no se ve bien. Revísalo e intenta otra vez.",
+    "claimSuccess": "✅ ¡Registrado! Guarda tu código: <b>{code}</b>. Te escribiremos al correo cuando el Art Toy esté listo.",
+    "claimDone": "✅ Ya registraste tu correo. Tu código: <b>{code}</b>"
   }
 }

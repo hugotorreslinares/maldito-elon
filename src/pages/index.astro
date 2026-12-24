@@ -5,7 +5,7 @@ import "../styles/global.css";
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1117" />
   <meta name="description" content="Clicker idle: acumula $1 billón (1 trillion) como Elon Musk… antes de que el diablo venga por ti." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -19,6 +19,12 @@ import "../styles/global.css";
     <div id="langSwitch"><button id="langEs" type="button">ES</button><button id="langEn" type="button">EN</button></div>
     <p class="sub"><span id="sub1"></span> <b>Elon Musk</b>: <b id="goalLbl"></b>.<br /><span id="sub2"></span></p>
   </header>
+
+  <div id="mobileBar">
+    <button id="miniCoin" type="button" aria-label="">$</button>
+    <div class="mbInfo"><div id="balanceMini">$0</div><div id="perSecMini"></div></div>
+    <div class="mbPct" id="pctMini"></div>
+  </div>
 
   <main>
     <section class="panel" id="clickZone">
@@ -63,7 +69,16 @@ import "../styles/global.css";
       <h3 id="hellTitle"></h3>
       <p id="hellTxt"></p>
       <p id="hellBody"></p>
-      <div class="row">
+      <div id="claimBox">
+      <h4 id="claimTitle"></h4>
+      <p id="claimText"></p>
+      <form id="claimForm">
+        <input id="claimEmail" type="email" inputmode="email" autocomplete="email" />
+        <button class="btn" id="claimBtn" type="submit"></button>
+      </form>
+      <p id="claimMsg"></p>
+    </div>
+    <div class="row">
         <button class="btn" id="hellStay"></button>
         <button class="btn ghost" id="hellReset"></button>
       </div>

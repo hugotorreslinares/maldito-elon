@@ -64,3 +64,37 @@ button.buy:not(:disabled):hover{filter:brightness(1.15)}
 @keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-12px) rotate(4deg)}}
 #hellBtn{position:fixed;right:14px;bottom:14px;background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px;z-index:40}
 footer{text-align:center;color:var(--mut);font-size:12.5px;padding-bottom:22px}
+#mobileBar{display:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#coin,#miniCoin{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.item{content-visibility:auto;contain-intrinsic-size:auto 74px}
+@media(max-width:820px){
+  #langSwitch{position:static;justify-content:center;margin-bottom:10px}
+  #mobileBar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:rgba(13,17,23,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  #miniCoin{width:52px;height:52px;flex:none;border-radius:50%;border:3px solid var(--gold2);background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 55%,var(--gold2));color:#7a5b00;font-size:26px;font-weight:900;cursor:pointer;touch-action:manipulation}
+  #miniCoin:active{transform:scale(.92)}
+  .mbInfo{min-width:0}
+  #balanceMini{font-size:17px;font-weight:800;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #perSecMini{font-size:12px;color:var(--mut)}
+  .mbPct{margin-left:auto;font-size:13px;font-weight:800;color:var(--gold)}
+  main{padding:0 12px 16px;gap:12px}
+  #clickZone{padding:16px 10px 76px;min-height:0}
+  #coin{width:150px;height:150px;font-size:84px}
+  .balance{font-size:30px}
+  .stats{font-size:12.5px;gap:10px}
+  #tagline{font-size:12px}
+  .item{flex-wrap:wrap;padding:12px}
+  .item .buy,.upg .buy{flex:1 1 100%;min-height:48px;font-size:15px}
+  .btn{min-height:48px}
+  #soundBtn{width:44px;height:44px}
+  #hellBtn{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  footer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.devil{animation:none}}
+#claimBox{border:1px solid var(--gold2);background:rgba(245,197,66,.08);border-radius:14px;padding:16px;margin:2px 0 18px;text-align:left}
+#claimBox h4{font-size:17px;color:var(--gold);margin-bottom:8px;text-align:center}
+#claimBox p{font-size:14px}
+#claimForm{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#claimEmail{flex:1 1 220px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:var(--txt);padding:10px 12px;font-size:16px}
+#claimMsg{margin-top:10px;font-weight:700;color:var(--green);min-height:20px;text-align:center}
+#claimMsg.error{color:#ff7b72}

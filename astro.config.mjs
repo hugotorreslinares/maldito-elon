@@ -4,6 +4,8 @@ import { AstroPWAIntegration } from '@vite-pwa/astro';
 export default defineConfig({
   integrations: [
     AstroPWAIntegration({
+      strategies: 'buildSW',
+      filename: 'sw.js',
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
@@ -23,9 +25,10 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      buildSW: {
+        swSrc: 'src/sw.js',
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        navigateFallback: '/index.html',
+        inlineWorkboxRuntime: false,
       },
     }),
   ],
