@@ -264,6 +264,7 @@ body[data-stage="diabolic"] #miniCoin{background:#221008;border-color:rgba(240,1
 @keyframes tickerMove{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tickerTrack{animation:none}}
 #coin{margin-top:30px}
+.effPrev{display:block;font-size:11px;opacity:.78;margin-top:3px;font-weight:600;letter-spacing:.02em}
 #hateBox{order:7;width:100%;max-width:430px;margin:16px auto 0;text-align:left}
 .hateTrack{height:6px;border-radius:999px;margin-top:8px;overflow:hidden;background:rgba(245,240,227,.10)}
 #hateFill{height:100%;width:0%;background:linear-gradient(90deg,#8a7a5a,#c25e4a,#e0483a);transition:width .4s}
