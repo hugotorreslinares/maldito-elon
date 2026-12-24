@@ -136,9 +136,9 @@ function checkAchievements() {
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0;
+let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
-function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < sickUntil ? 0.5 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
+function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
 function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -202,6 +202,15 @@ function render() {
   setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
   setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
   setText("karmaVal", ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
+  const sickOff = Date.now() < sickDisabledUntil;
+  const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement;
+  if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); }
+  const evil = Math.max(-100, Math.min(100, -(S.karma || 0) * 3));
+  const marker = $("evilMarker") as HTMLElement;
+  const ePct = String(Math.round(((evil + 100) / 200) * 100));
+  if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
+  const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
+  setText("evilState", (t.evilStates || [])[eIdx] || "");
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
     const prev = lastTrayTier; lastTrayTier = tier;
@@ -429,6 +438,7 @@ function spawnGolden(zone: HTMLElement) {
 }
 function doCoinClick(e: MouseEvent) {
   if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas
+  if (Date.now() < sickDisabledUntil) return; // enfermo en cama: boton bloqueado
   lastClickAt = Date.now();
   S.clicks++; clickTimes.push(Date.now()); earn(effClickPow()); playCoin();
   const zoneEl = $("clickZone");
@@ -673,11 +683,14 @@ $("forbesModal").addEventListener("click", (e: MouseEvent) => {
 
 // ---------- Retos mundanos de la pobreza (solo con menos de $1M acumulado) ----------
 const MUNDANE = [
-  { id: "enfermedad", icon: "🤒", kind: "auto" },
+  { id: "enfermedad", icon: "🤒", kind: "choice" },
   { id: "prestamo", icon: "🏦", kind: "choice" },
+  { id: "familiar", icon: "🧑‍🤝‍🧑", kind: "choice" },
   { id: "terremoto", icon: "🌋", kind: "auto" },
   { id: "luz", icon: "💡", kind: "auto" },
 ];
+let currentMundaneAmt = 0;
+const pendingReturns: Array<{ dueAt: number; amt: number }> = [];
 let nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
 let currentMundane: string | null = null;
 function openMundane() {
@@ -690,16 +703,19 @@ function openMundane() {
     pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
     text = tpl(text, { amt: fmt(lost) });
   }
-  if (ev.id === "enfermedad") sickUntil = Date.now() + 120000;
+  currentMundaneAmt = 0;
+  if (ev.id === "enfermedad") currentMundaneAmt = Math.max(150, Math.floor(S.money * 0.25));
+  if (ev.id === "prestamo") currentMundaneAmt = Math.max(200, Math.floor(S.money * 1.5));
+  if (ev.id === "familiar") currentMundaneAmt = Math.max(250, Math.floor(S.money * 0.3));
   if (ev.id === "luz") { debuffUntil = Date.now() + 60000; debuffFactor = 0.5; }
   $("mundaneIcon").textContent = ev.icon;
   $("mundaneTitle").textContent = loc.title;
-  $("mundaneText").innerHTML = text;
+  $("mundaneText").innerHTML = tpl(text, { amt: currentMundaneAmt ? fmt(currentMundaneAmt) : "" });
   const btnB = $("mundaneB") as HTMLElement;
   if (ev.kind === "choice") {
     currentMundane = ev.id;
-    $("mundaneA").textContent = loc.choices[0];
-    btnB.style.display = ""; btnB.textContent = loc.choices[1];
+    $("mundaneA").textContent = tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) });
+    btnB.style.display = ""; btnB.textContent = tpl(loc.choices[1], { amt: fmt(currentMundaneAmt) });
   } else {
     currentMundane = null;
     $("mundaneA").textContent = loc.btn || "OK";
@@ -710,7 +726,28 @@ function openMundane() {
   save(); render();
 }
 function chooseMundane(take: boolean) {
-  if (currentMundane === "prestamo") {
+  if (currentMundane === "enfermedad") {
+    if (take) {
+      const paid = Math.min(S.money, currentMundaneAmt);
+      S.money -= paid;
+      S.karma = (S.karma || 0) + 1;
+      toast(tpl(t.curedToast, { amt: fmt(paid) }));
+    } else {
+      sickDisabledUntil = Date.now() + 60000;
+      toast(t.sickWaitToast);
+    }
+  } else if (currentMundane === "familiar") {
+    if (take) {
+      const amt = Math.min(S.money, currentMundaneAmt);
+      S.money -= amt;
+      pendingReturns.push({ dueAt: Date.now() + 90000, amt: Math.floor(amt * 1.5) });
+      S.karma = (S.karma || 0) + 3;
+      toast(tpl(t.familyLent, { amt: fmt(amt) }));
+    } else {
+      S.karma = (S.karma || 0) - 2;
+      toast(t.familyRefused);
+    }
+  } else if (currentMundane === "prestamo") {
     if (take) {
       const gain = Math.max(200, Math.floor(S.money * 1.5));
       S.money += gain;
@@ -727,7 +764,7 @@ function chooseMundane(take: boolean) {
   save(); render();
 }
 $("mundaneA").addEventListener("click", () => {
-  if (currentMundane === "prestamo") chooseMundane(true);
+  if (currentMundane) chooseMundane(true);
   else { $("mundaneModal").classList.remove("show"); render(); }
 });
 $("mundaneB").addEventListener("click", () => chooseMundane(false));
@@ -758,12 +795,14 @@ function openDilemma() {
 }
 function chooseDilemma(i: number) {
   if (!currentDilemma) return;
-  const eff = currentDilemma.choices[i];
+  const rich = S.totalEarned >= FORBES_MIN;
+  const eff0 = currentDilemma.choices[i];
+  const eff = rich && eff0.karma > 0 ? { ...eff0, karma: -1 } : eff0;
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
   if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.7; }
   S.karma = (S.karma || 0) + eff.karma;
-  const verdict = eff.karma > 0 ? t.verdictGood : t.verdictBad;
+  const verdict = eff0.karma > 0 ? (rich ? t.verdictGrey : t.verdictGood) : t.verdictBad;
   const amtPart = delta !== 0 ? " (" + (delta > 0 ? "+" : "") + fmt(delta) + ")" : "";
   toast(verdict + amtPart + " Karma " + (eff.karma > 0 ? "+" : "") + eff.karma);
   buzz(eff.karma > 0 ? [30, 20, 30] : [70, 40, 70]);
@@ -833,6 +872,7 @@ function applyStaticTexts() {
   $("forbesModalTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
+  $("evilLbl").textContent = t.evilLbl;
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
   $("claimBtn").textContent = t.claimBtn;
@@ -860,7 +900,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
@@ -885,6 +925,14 @@ setInterval(() => {
   const dt = Math.max(0, Math.min(OFFLINE_CAP_SEC, (now - lastTick) / 1000));
   lastTick = now;
   if (S.botScore > 0 && !S.runInvalid) S.botScore = Math.max(0, S.botScore - dt * 3);
+  for (let i = pendingReturns.length - 1; i >= 0; i--) {
+    if (now >= pendingReturns[i].dueAt) {
+      const rr = pendingReturns.splice(i, 1)[0];
+      S.money += rr.amt;
+      toast(tpl(t.familyRepay, { amt: fmt(rr.amt) }));
+      buzz([30, 20, 30]);
+    }
+  }
   const r = effPerSec();
   const sec = Math.floor(now / 1000);
   if (r > 0 && dt > 0) { earn(r * dt); render(); }
