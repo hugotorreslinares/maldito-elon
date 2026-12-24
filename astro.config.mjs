@@ -5,6 +5,7 @@ export default defineConfig({
   integrations: [
     AstroPWAIntegration({
       registerType: 'autoUpdate',
+      injectRegister: false,
       manifest: {
         name: 'Maldito Elon',
         short_name: 'Maldito Elon',
@@ -23,7 +24,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         navigateFallback: '/index.html',
       },
     }),
