@@ -230,9 +230,9 @@ body[data-stage="diabolic"]::after{opacity:.55;animation:emberFloat 7s ease-in-o
 @media(prefers-reduced-motion:reduce){body[data-stage="diabolic"]::after{animation:none}}
 body[data-stage="napkin"]{
   --bg:#d9d1ba; --panel:#e6dfca; --panel2:#ded5bf;
-  --line:rgba(51,48,42,.28);
-  --gold:#7c6628; --gold2:#66551f; --goldSoft:rgba(124,102,40,.55);
-  --green:#55663f; --txt:#33302a; --mut:#6f695b;
+  --line:rgba(51,48,42,.38);
+  --gold:#6d5516; --gold2:#57431a; --goldSoft:rgba(109,85,22,.6);
+  --green:#4c5c36; --txt:#33302a; --mut:#57534a;
   background-color:#d9d1ba;
   background-image:radial-gradient(420px 300px at 0% 0%,rgba(112,88,50,.30),transparent 70%),radial-gradient(460px 340px at 100% 0%,rgba(96,74,40,.26),transparent 70%),radial-gradient(520px 360px at 0% 100%,rgba(90,78,52,.30),transparent 70%),radial-gradient(480px 320px at 100% 100%,rgba(112,88,50,.24),transparent 70%),radial-gradient(300px 220px at 50% 55%,rgba(120,100,60,.10),transparent 70%),repeating-linear-gradient(transparent 0 26px,rgba(84,102,150,.20) 26px 27px);
 }
@@ -352,7 +352,7 @@ body[data-stage="mega"]{
   --bg:#f4f4f2; --panel:#ffffff; --panel2:#ececea;
   --line:rgba(10,10,10,.14);
   --gold:#111111; --gold2:#333333; --goldSoft:rgba(0,0,0,.45);
-  --green:#222222; --txt:#111110; --mut:#6a6a66;
+  --green:#222222; --txt:#111110; --mut:#5c5c58;
   background-color:#f4f4f2;
   background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);
   background-size:34px 34px;
