@@ -881,7 +881,7 @@ $("mundaneB").addEventListener("click", () => chooseMundane(false));
 
 // ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
 interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; buffSecs?: number; buffFactor?: number; }
-interface DilemmaDef { id: string; icon: string; choices: [DilemmaChoice, DilemmaChoice]; }
+interface DilemmaDef { id: string; icon: string; richOnly?: boolean; choices: [DilemmaChoice, DilemmaChoice]; }
 const DILEMMAS: DilemmaDef[] = [
   { id: "tuit", icon: "🐦", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.10, karma: -2 }] },
   { id: "filtracion", icon: "🔓", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.05, karma: -3 }] },
@@ -895,11 +895,16 @@ const DILEMMAS: DilemmaDef[] = [
   { id: "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
   { id: "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
   { id: "agua", icon: "💧", choices: [{ moneyPct: 0.12, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
+  { id: "presidencia", icon: "🏛️", richOnly: true, choices: [{ moneyPct: -0.02, karma: 2 }, { moneyPct: 0.08, karma: -4, buffSecs: 300, buffFactor: 1.25 }] },
+  { id: "museo", icon: "🗿", richOnly: true, choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.15, karma: -4, debuffSecs: 90, factor: 0.7 }] },
+  { id: "entrevista", icon: "🌴", richOnly: true, choices: [{ moneyPct: -0.06, karma: 3 }, { moneyPct: 0.12, karma: -4, buffSecs: 180, buffFactor: 1.2 }] },
+  { id: "luna", icon: "🌕", richOnly: true, choices: [{ moneyPct: 0, karma: 1 }, { moneyPct: -0.20, karma: -3, buffSecs: 300, buffFactor: 1.4 }] },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;
 function openDilemma() {
-  const d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
+  const pool = DILEMMAS.filter((x) => !x.richOnly || S.totalEarned >= 1000000);
+  const d = pool[Math.floor(Math.random() * pool.length)];
   const loc = (t.dilemmas || []).find((x: any) => x.id === d.id) || { title: d.id, text: "", choices: ["", ""] };
   currentDilemma = d;
   $("dilemmaIcon").textContent = d.icon;

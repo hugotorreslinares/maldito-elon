@@ -186,7 +186,11 @@
       { "id": "paraiso", "title": "🧾 Paraíso fiscal express", "text": "Una consultora te ofrece esconder tu plata en una isla con bandera bonita. Impuestos casi cero por 4 min.", "choices": ["Mover mi plata a la isla", "Pagar impuestos como adulto"] },
       { "id": "medios", "title": "🎙️ Comprar un canal de TV", "text": "El canal critica tus negocios. Comprarlo cuesta una fortuna, pero sus noticias empezarían a adorarte (ventas +20 % por 5 min).", "choices": ["Comprar el canal", "Que la prensa critique libre"] },
       { "id": "sindicatos", "title": "🏭 El sindicato molesta", "text": "Tus trabajadores quieren organizarse. Prohibirlo sube tu producción 4 min, pero no es exactamente un gesto noble.", "choices": ["Prohibir el sindicato", "Firmar contrato colectivo"] },
-      { "id": "agua", "title": "💧 ¿Privatizamos el agua del pueblo?", "text": "El pueblo vende su acueducto. Con tarifas nuevas, tu caja crece hoy mismo… y el pueblo paga más cada mes.", "choices": ["Privatizar el agua", "El agua es de todos"] }
+      { "id": "agua", "title": "💧 ¿Privatizamos el agua del pueblo?", "text": "El pueblo vende su acueducto. Con tarifas nuevas, tu caja crece hoy mismo… y el pueblo paga más cada mes.", "choices": ["Privatizar el agua", "El agua es de todos"] },
+      { "id": "presidencia", "title": "🏛️ «¡Presidente! ¡Presidente!»", "text": "Multitudes en la plaza corean tu nombre con pancartas doradas. El trono está libre… y la banda municipal ya ensaya tu marcha.", "choices": ["Rechazar: el poder corrompe", "Aceptar (y quedarme 40 años)"] },
+      { "id": "museo", "title": "🗿 Te inauguran un museo a ti", "text": "Tu museo abrirá esta noche, pero para construirlo hay que desalojar tres barrios enteros. Tu estatua ya está pulida.", "choices": ["Parar el desalojo y reubicar digno", "Que demuelan: yo merezco mi estatua"] },
+      { "id": "entrevista", "title": "🎙️ Entrevista en vivo desde la tala", "text": "La cámara te enfoca sonriendo mientras detrás de ti talan la última selva virgen de Latinoamérica en cadena nacional.", "choices": ["Parar la tala en pleno vivo", "Sonreír: rating histórico"] },
+      { "id": "luna", "title": "🌕 Te venden la Luna", "text": "Una subasta orbital ofrece la Luna entera con escritura a tu nombre. Turismo lunar garantizado… si no explota el cohete.", "choices": ["Rechazar esa locura", "Comprarla y ponerle mi apellido"] }
     ],
     "forbesTitle": "📈 Lista Forbes (foto {year})",
     "forbesNext": "Siguiente: <b>{name}</b> ({amount}) — te faltan {left}",

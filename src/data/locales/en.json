@@ -186,7 +186,11 @@
       { "id": "paraiso", "title": "🧾 Express tax haven", "text": "A consultancy offers to park your money on an island with a pretty flag. Near-zero taxes for 4 min.", "choices": ["Move my money to the island", "Pay taxes like an adult"] },
       { "id": "medios", "title": "🎙️ Buy a TV channel", "text": "The channel criticizes your businesses. Buying it costs a fortune, but its news would start adoring you (sales +20% for 5 min).", "choices": ["Buy the channel", "Let the press criticize freely"] },
       { "id": "sindicatos", "title": "🏭 The union is annoying", "text": "Your workers want to organize. Banning it boosts your output for 4 min, but it's not exactly noble.", "choices": ["Ban the union", "Sign a collective agreement"] },
-      { "id": "agua", "title": "💧 Privatize the town's water?", "text": "The town is selling its water utility. With new rates, your cash grows today… and the town pays more every month.", "choices": ["Privatize the water", "Water belongs to everyone"] }
+      { "id": "agua", "title": "💧 Privatize the town's water?", "text": "The town is selling its water utility. With new rates, your cash grows today… and the town pays more every month.", "choices": ["Privatize the water", "Water belongs to everyone"] },
+      { "id": "presidencia", "title": "🏛️ “President! President!”", "text": "Crowds in the square chant your name on golden banners. The throne is empty… and the marching band already rehearses your anthem.", "choices": ["Refuse: power corrupts", "Accept (and stay 40 years)"] },
+      { "id": "museo", "title": "🗿 They're opening a museum of you", "text": "Your museum opens tonight, but building it means evicting three whole neighborhoods. Your statue is already polished.", "choices": ["Stop the eviction, relocate with dignity", "Let them demolish: I deserve my statue"] },
+      { "id": "entrevista", "title": "🎙️ Live interview from the logging site", "text": "The camera frames your smile while behind you the last virgin jungle in Latin America is being chainsawed on national TV.", "choices": ["Stop the logging live on air", "Smile: historic ratings"] },
+      { "id": "luna", "title": "🌕 They're selling you the Moon", "text": "An orbital auction offers the entire Moon with the deed in your name. Lunar tourism guaranteed… if the rocket doesn't explode.", "choices": ["Refuse that madness", "Buy it and put my surname on it"] }
     ],
     "forbesTitle": "📈 Forbes List (snapshot {year})",
     "forbesNext": "Next up: <b>{name}</b> ({amount}) — you're {left} short",
