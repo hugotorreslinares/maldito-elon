@@ -442,7 +442,7 @@ let periodicScored = false;
 function addBotPoints(n: number) {
   if (S.runInvalid) return;
   S.botScore += n;
-  if (S.botScore >= 80) {
+  if (S.botScore >= 100) {
     S.runInvalid = true;
     toast(t.botDetected);
     buzz([40, 40, 40]);
@@ -453,25 +453,24 @@ function addBotPoints(n: number) {
 function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
   if (!e.isTrusted || document.hidden || S.runInvalid) return false;
   const now = performance.now();
-  if (p && now - p.t < 12) addBotPoints(10);
-  if (lastCountedAt && now - lastCountedAt < 25) { addBotPoints(10); return false; }
-  if (e.pointerType === "mouse" && lastMoveAt && now - lastMoveAt > 1200) addBotPoints(15);
-  if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2) {
-    samePosStreak++;
-    if (samePosStreak === 25) addBotPoints(10);
-  } else samePosStreak = 0;
+  if (p && now - p.t < 12) addBotPoints(5);
+  if (lastCountedAt && now - lastCountedAt < 20) { addBotPoints(5); return false; }
+  // Mouse quieto sobre la moneda y siempre al centro: comportamiento HUMANO
+  // normal al clickear rapido. No suma puntos (solo se registra la racha).
+  if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2) samePosStreak++;
+  else samePosStreak = 0;
   lastClickX = e.clientX; lastClickY = e.clientY;
   if (lastCountedAt) {
     clickIntervals.push(now - lastCountedAt);
     if (clickIntervals.length > 24) clickIntervals.shift();
     const last19 = clickIntervals.slice(-19);
-    if (last19.length >= 19 && last19.reduce((a, b) => a + b, 0) < 950) addBotPoints(15);
+    if (last19.length >= 19 && last19.reduce((a, b) => a + b, 0) < 700) addBotPoints(10);
     const arr = clickIntervals.slice(-16);
     if (arr.length >= 12) {
       const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
-      if (mean > 0 && mean < 180) {
+      if (mean > 0 && mean < 150) {
         const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length);
-        if (sd / mean < 0.02) { if (!periodicScored) { addBotPoints(15); periodicScored = true; } }
+        if (sd / mean < 0.015) { if (!periodicScored) { addBotPoints(10); periodicScored = true; } }
         else if (sd / mean >= 0.05) periodicScored = false;
       } else periodicScored = false;
     }
@@ -524,7 +523,7 @@ function load() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) { S.lastVisitDay = dayStr(new Date()); S.streakDays = 1; save(); return; }
     const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer(); syncForbesPtr();
-    if (S.runInvalid && (S.botScore || 0) < 80) S.runInvalid = false; // rescate: threshold anterior era mas estricto
+    if (S.runInvalid && (S.botScore || 0) < 200) { S.runInvalid = false; S.botScore = 0; } // rescate: scores viejos venian de reglas mas estrictas
     const today = dayStr(new Date());
     if (S.lastVisitDay !== today) {
       const y = dayStr(new Date(Date.now() - 86400000));
@@ -747,6 +746,7 @@ setInterval(() => {
   const now = Date.now();
   const dt = Math.max(0, Math.min(OFFLINE_CAP_SEC, (now - lastTick) / 1000));
   lastTick = now;
+  if (S.botScore > 0 && !S.runInvalid) S.botScore = Math.max(0, S.botScore - dt * 3);
   const r = effPerSec();
   const sec = Math.floor(now / 1000);
   if (r > 0 && dt > 0) { earn(r * dt); render(); }
