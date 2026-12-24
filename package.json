@@ -8,6 +8,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@vite-pwa/astro": "^2.0.5",
     "astro": "^7.5.3"
   }

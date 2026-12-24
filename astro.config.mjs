@@ -27,7 +27,8 @@ export default defineConfig({
       },
       buildSW: {
         swSrc: 'src/sw.js',
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/*vietnamese*'],
         inlineWorkboxRuntime: false,
       },
     }),
