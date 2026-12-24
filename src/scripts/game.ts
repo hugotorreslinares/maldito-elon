@@ -328,6 +328,30 @@ function settleCoin() {
   pileEl.appendChild(c); pileCoins.push(c);
   if (pileCoins.length > PILE_MAX) { const old = pileCoins.shift(); if (old) old.remove(); }
 }
+// Al recargar, la cajita se reconstruye desde la fortuna total (sin guardar
+// posiciones): escala logaritmica dentro de cada nivel de cajita.
+function rebuildPileFromProgress() {
+  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+  const tier = trayTierIdx();
+  const segCum = [8, 18, 30, 42];
+  const lows = [1, 1000000, 1000000000, 100000000000];
+  const highs = [1000000, 1000000000, 100000000000, 1000000000000];
+  const total = Math.max(1, S.totalEarned);
+  let frac = (Math.log10(total) - Math.log10(lows[tier])) / (Math.log10(highs[tier]) - Math.log10(lows[tier]));
+  frac = Math.max(0, Math.min(1, frac));
+  const prev = tier === 0 ? 0 : segCum[tier - 1];
+  const target = Math.min(PILE_MAX, prev + Math.floor(frac * (segCum[tier] - prev)));
+  const kinds = ["🪙", "💵", "🪙", "💸"];
+  for (let i = 0; i < target; i++) {
+    const c = document.createElement("div");
+    c.className = "settled"; c.textContent = kinds[i % 4];
+    const col = i % PILE_COLS, row = Math.floor(i / PILE_COLS) % 3;
+    const jitter = ((i * 37) % 5 - 2) * 0.4;
+    c.style.left = (col * (100 / PILE_COLS) + 1 + jitter) + "%";
+    c.style.bottom = (3 + row * 18) + "px";
+    pileEl.appendChild(c); pileCoins.push(c);
+  }
+}
 
 let nextGoldenClick = 40 + Math.floor(Math.random() * 80);
 let goldenActive = false;
@@ -685,7 +709,7 @@ function doReset() {
 
 if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t = L.ui; }
 applyStaticTexts();
-buildShop(); buildUpgrades(); load(); render(); refreshClaimUI();
+buildShop(); buildUpgrades(); load(); rebuildPileFromProgress(); render(); refreshClaimUI();
 void fetchGlobalHall().then(() => renderHall());
 // Loop único de 250 ms: devenga por delta real de tiempo y render() solo
 // escribe al DOM si el valor cambió. Cero trabajo en reposo si no hay ingreso.
