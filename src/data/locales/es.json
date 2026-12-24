@@ -172,6 +172,7 @@
     "tabMega": "Megamillonarios",
     "stageElegant": "🖋️ ¡Adiós servilleta! Ahora llevas tus cuentas en computadora.",
     "stageDiabolic": "😈 Bienvenido a la lista Forbes. El diablo ya es tu socio.",
+    "stageMega": "⌬ Nivel megamillonario: blanco, negro y ni una sombra de culpa.",
     "loanTaken": "🏦 Préstamo tomado: +{amt}. Intereses: ganarás 40 % menos por 2 min.",
     "loanRefused": "🧍 Pobreza digna: el banco no te quebró hoy. Karma +1",
     "mundanePrev": { "loanTake": "Ingresos ×0.6 por 2 min · Karma −1", "loanRefuse": "Karma +1", "sickPay": "Karma +1", "sickWait": "Botón bloqueado 1 min", "familyTake": "Devuelve ×1.5 en 90 s · Karma +3", "familyRefuse": "Karma −2" },

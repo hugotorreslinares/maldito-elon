@@ -235,6 +235,11 @@ function buildShop() {
   });
 }
 const TAB_IDS = ["workers", "millionaires", "mega"];
+const TAB_MIN_COST: Record<string, number> = {};
+TAB_IDS.forEach((tb) => {
+  const costs = GENERATORS.filter((g) => g.tab === tb).map((g) => g.baseCost);
+  TAB_MIN_COST[tb] = costs.length ? Math.min(...costs) : 0;
+});
 let activeTab = (() => {
   try { const s = localStorage.getItem("maldito-elon-tab"); return TAB_IDS.includes(s || "") ? (s as string) : "workers"; }
   catch (e) { return "workers"; }
@@ -268,10 +273,11 @@ function setDisabled(id: string, d: boolean) { const el = $(id) as HTMLButtonEle
 const TRAY_TIERS = [0, 1000000, 1000000000, 100000000000];
 let lastTrayTier = -1;
 const FORBES_MIN = FORBES.length ? FORBES[FORBES.length - 1].worthUsd : 1000000000;
-const STAGE_ORDER: Record<string, number> = { napkin: 0, elegant: 1, diabolic: 2 };
+const STAGE_ORDER: Record<string, number> = { napkin: 0, elegant: 1, mega: 2, diabolic: 3 };
 let lastStage: string | null = null;
 function uiStage(): string {
   if (S.totalEarned >= FORBES_MIN) return "diabolic";
+  if (S.totalEarned >= 900000000) return "mega";
   if (S.totalEarned >= 1000000) return "elegant";
   return "napkin";
 }
@@ -280,6 +286,7 @@ let forbesSig = "";
 const unlockedSeen = new Set<string>();
 let unlocksPrimed = false;
 function render() {
+  if (activeTab !== "workers" && S.totalEarned < (TAB_MIN_COST[activeTab] || 0)) activeTab = "workers";
   setText("balance", fmt(Math.floor(S.money)));
   setText("perClick", fmt(effClickPow()) + " " + t.perClickSuffix);
   setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
@@ -329,7 +336,7 @@ function render() {
     lastStage = stage;
     document.body.dataset.stage = stage;
     if (prevStage !== null && STAGE_ORDER[stage] > STAGE_ORDER[prevStage]) {
-      toast(stage === "diabolic" ? t.stageDiabolic : t.stageElegant);
+      toast(stage === "diabolic" ? t.stageDiabolic : stage === "mega" ? t.stageMega : t.stageElegant);
       buzz(stage === "diabolic" ? [60, 40, 60] : 30);
     }
   }
@@ -415,8 +422,12 @@ function render() {
     }
   });
   TAB_IDS.forEach((tb) => {
-    const btn = $("tab-" + tb) as HTMLElement, has = !!affordableTabs[tb];
+    const btn = $("tab-" + tb) as HTMLButtonElement, has = !!affordableTabs[tb];
     if (btn.dataset.aff !== String(has)) { btn.dataset.aff = String(has); btn.classList.toggle("hasAffordable", has); }
+    const unlocked = S.totalEarned >= (TAB_MIN_COST[tb] || 0);
+    if (btn.disabled === unlocked) btn.disabled = !unlocked;
+    btn.classList.toggle("active", tb === activeTab);
+    btn.setAttribute("aria-selected", String(tb === activeTab));
   });
   if (!unlocksPrimed) unlocksPrimed = true;
   CLICK_UPGRADES.forEach((u) => {
@@ -532,7 +543,7 @@ function moneyEl(kind: string, cls: string): HTMLElement {
   return d;
 }
 function settleCoin() {
-  const c = moneyEl(uiStage() === "elegant" ? "settledNote" : Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
+  const c = moneyEl(uiStage() === "elegant" || uiStage() === "mega" ? "settledNote" : Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
   const n = pileCoins.length;
   const col = n % PILE_COLS, row = Math.floor(n / PILE_COLS) % 3;
   c.style.left = (col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1)) + "%";
@@ -555,7 +566,7 @@ function rebuildPileFromProgress() {
   const target = Math.min(PILE_MAX, prev + Math.floor(frac * (segCum[tier] - prev)));
   const kinds = ["settledCoin", "settledNote", "settledCoin", "settledCoin"];
   for (let i = 0; i < target; i++) {
-    const c = moneyEl(uiStage() === "elegant" ? "settledNote" : kinds[i % 4], "settled");
+    const c = moneyEl(uiStage() === "elegant" || uiStage() === "mega" ? "settledNote" : kinds[i % 4], "settled");
     const col = i % PILE_COLS, row = Math.floor(i / PILE_COLS) % 3;
     const jitter = ((i * 37) % 5 - 2) * 0.4;
     c.style.left = (col * (100 / PILE_COLS) + 1 + jitter) + "%";
@@ -594,7 +605,7 @@ function spawnGolden(zone: HTMLElement) {
   zone.appendChild(b);
 }
 function fallingKind(): string {
-  return uiStage() === "elegant" ? "noteFall" : Math.random() < 0.5 ? "coinFall" : "noteFall";
+  return uiStage() === "elegant" || uiStage() === "mega" ? "noteFall" : Math.random() < 0.5 ? "coinFall" : "noteFall";
 }
 function doCoinClick(e: MouseEvent) {
   if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas

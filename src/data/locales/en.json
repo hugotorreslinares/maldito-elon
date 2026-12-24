@@ -172,6 +172,7 @@
     "tabMega": "Mega-millionaires",
     "stageElegant": "🖋️ Goodbye, napkin! Your books now live on a computer.",
     "stageDiabolic": "😈 Welcome to the Forbes list. The devil is now your business partner.",
+    "stageMega": "⌬ Mega-millionaire level: white, black, and not a shadow of guilt.",
     "loanTaken": "🏦 Loan taken: +{amt}. Interest bites: you'll earn 40% less for 2 min.",
     "loanRefused": "🧍 Dignified poverty: the bank didn't break you today. Karma +1",
     "mundanePrev": { "loanTake": "Income ×0.6 for 2 min · Karma −1", "loanRefuse": "Karma +1", "sickPay": "Karma +1", "sickWait": "Button locked 1 min", "familyTake": "Repaid ×1.5 in 90s · Karma +3", "familyRefuse": "Karma −2" },
