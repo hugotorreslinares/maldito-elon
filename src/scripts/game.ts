@@ -59,11 +59,12 @@ interface SaveState {
   claimedEmail: string; claimCode: string;
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
   streakDays: number; lastVisitDay: string; achievements: string[];
+  botScore: number; runInvalid: boolean;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [] };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false };
 }
 
 let S: SaveState = fresh();
@@ -188,6 +189,7 @@ function render() {
   setText("perClick", fmt(effClickPow()) + " " + t.perClickSuffix);
   setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
+  setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
     const prev = lastTrayTier; lastTrayTier = tier;
@@ -354,6 +356,7 @@ function spawnGolden(zone: HTMLElement) {
   zone.appendChild(b);
 }
 function doCoinClick(e: MouseEvent) {
+  if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas
   lastClickAt = Date.now();
   S.clicks++; earn(effClickPow()); playCoin();
   const zoneEl = $("clickZone");
@@ -382,8 +385,72 @@ function doCoinClick(e: MouseEvent) {
   }
   render();
 }
-$("coin").addEventListener("click", doCoinClick);
-$("miniCoin").addEventListener("click", doCoinClick);
+// ---------- Verificacion de clic humano (anti-scripts / anti-automatizadores) ----------
+// Solo cuentan parejas reales pointerdown->pointerup: duracion humana,
+// ritmo irregular, posicion variable y movimiento de puntero reciente.
+// Esto detiene JS (isTrusted=false) y auto-clickers comunes; un cliente
+// modificado siempre puede falsificar senales locales (ver claimEndpoint).
+const pressMap = new Map<number, { t: number }>();
+let lastMoveAt = 0, lastCountedAt = 0, samePosStreak = 0, lastClickX = -9999, lastClickY = -9999;
+const clickIntervals: number[] = [];
+function addBotPoints(n: number) {
+  if (S.runInvalid) return;
+  S.botScore += n;
+  if (S.botScore >= 50) {
+    S.runInvalid = true;
+    toast(t.botDetected);
+    buzz([40, 40, 40]);
+    save();
+    refreshClaimUI();
+  }
+}
+function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
+  if (!e.isTrusted || document.hidden || S.runInvalid) return false;
+  const now = performance.now();
+  if (p && now - p.t < 30) { addBotPoints(20); return false; }
+  if (lastCountedAt && now - lastCountedAt < 40) { addBotPoints(15); return false; }
+  if (e.pointerType === "mouse" && lastMoveAt && now - lastMoveAt > 1200) addBotPoints(15);
+  if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2) {
+    samePosStreak++;
+    if (samePosStreak === 15) addBotPoints(25);
+  } else samePosStreak = 0;
+  lastClickX = e.clientX; lastClickY = e.clientY;
+  if (lastCountedAt) {
+    clickIntervals.push(now - lastCountedAt);
+    if (clickIntervals.length > 24) clickIntervals.shift();
+    const last19 = clickIntervals.slice(-19);
+    if (last19.length >= 19 && last19.reduce((a, b) => a + b, 0) < 950) addBotPoints(20);
+    const arr = clickIntervals.slice(-16);
+    if (arr.length >= 12) {
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      if (mean > 0 && mean < 250) {
+        const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length);
+        if (sd / mean < 0.03) addBotPoints(20);
+      }
+    }
+  }
+  lastCountedAt = now;
+  return !S.runInvalid;
+}
+function attachHumanCoin(id: string) {
+  const el = $(id);
+  el.addEventListener("pointerdown", (e: PointerEvent) => { pressMap.set(e.pointerId, { t: performance.now() }); });
+  el.addEventListener("pointerup", (e: PointerEvent) => {
+    const p = pressMap.get(e.pointerId);
+    pressMap.delete(e.pointerId);
+    if (humanPressOk(e, p)) doCoinClick(e);
+  });
+  el.addEventListener("pointercancel", (e: PointerEvent) => { pressMap.delete(e.pointerId); });
+  // Respaldo teclado/switches accesibles: click confiable sin pointer (detail 0).
+  el.addEventListener("click", (e: MouseEvent) => {
+    if (e.detail === 0 && e.isTrusted && !document.hidden && !S.runInvalid) doCoinClick(e);
+  });
+}
+attachHumanCoin("coin");
+attachHumanCoin("miniCoin");
+addEventListener("pointermove", (e: PointerEvent) => {
+  if (e.pointerType === "mouse" || e.pointerType === "pen") lastMoveAt = performance.now();
+}, { passive: true });
 
 function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
@@ -433,7 +500,11 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) save(
 // ---------- Reclamo del Art Toy (primero en llegar al billón) ----------
 function refreshClaimUI() {
   const form = $("claimForm"), msg = $("claimMsg");
-  if (S.claimCode) {
+  if (S.runInvalid) {
+    form.style.display = "none";
+    msg.classList.add("error");
+    msg.innerHTML = t.claimBlocked;
+  } else if (S.claimCode) {
     form.style.display = "none";
     msg.classList.remove("error");
     msg.innerHTML = tpl(t.claimDone, { code: S.claimCode });
@@ -444,6 +515,7 @@ function refreshClaimUI() {
 }
 $("claimForm").addEventListener("submit", (e: Event) => {
   e.preventDefault();
+  if (S.runInvalid) { const m = $("claimMsg"); m.textContent = t.claimBlocked; m.classList.add("error"); return; }
   const input = $("claimEmail") as HTMLInputElement;
   const email = input.value.trim();
   const msg = $("claimMsg");
@@ -456,7 +528,7 @@ $("claimForm").addEventListener("submit", (e: Event) => {
   const endpoint = (config as any).claimEndpoint as string;
   if (endpoint) {
     void fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, timeMs: Date.now() - S.startedAt, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
+      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, timeMs: Date.now() - S.startedAt, humanVerified: !S.runInvalid, botScore: S.botScore, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
   }
   msg.classList.remove("error");
   msg.innerHTML = tpl(t.claimSuccess, { code: S.claimCode });
@@ -578,6 +650,7 @@ $("hellBtn").addEventListener("click", () => {
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = ""; invalidateEcon(); textCache.clear(); renderedPct = "force";
   frenzyUntil = 0; pactUntil = 0; goldenActive = false;
+  lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
   lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now();
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
