@@ -146,7 +146,16 @@ function evilFromBusiness(): number {
   return Math.min(115, p);
 }
 const LADDER_ENABLED = (config as any).evilLadderEnabled !== false;
-let ladderHidden = (() => { try { return localStorage.getItem("maldito-elon-ladder") === "off"; } catch (e) { return false; } })();
+let ladderHidden = (() => {
+  try {
+    if (!localStorage.getItem("maldito-elon-ladder-v2")) {
+      localStorage.removeItem("maldito-elon-ladder");
+      localStorage.setItem("maldito-elon-ladder-v2", "1");
+      return false;
+    }
+    return localStorage.getItem("maldito-elon-ladder") === "off";
+  } catch (e) { return false; }
+})();
 let ladderSig = "";
 function evilBucket(evil: number): number {
   if (evil <= -10) return 0;
@@ -163,6 +172,7 @@ function evilBucket(evil: number): number {
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
   wrap.style.display = !LADDER_ENABLED || ladderHidden ? "none" : "";
+  ($("ladderShow") as HTMLElement).style.display = LADDER_ENABLED && ladderHidden ? "block" : "none";
   if (!LADDER_ENABLED || ladderHidden) return;
   const sig = bucket + ":" + lang;
   if (sig === ladderSig) return;
@@ -959,6 +969,7 @@ function applyStaticTexts() {
   $("evilLbl").textContent = t.evilLbl;
   $("evilLadderTitle").textContent = t.evilLadderTitle;
   $("ladderHide").textContent = t.ladderHide;
+  $("ladderShow").textContent = t.ladderShow;
   ladderSig = ""; renderLadder(evilBucket(evilScore()));
   const tickItems = (t.ticker || []).map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>').join("");
   $("tickerTrack").innerHTML = tickItems + tickItems;
@@ -985,6 +996,11 @@ $("langEn").addEventListener("click", () => { void setLanguage("en"); });
 $("ladderHide").addEventListener("click", () => {
   ladderHidden = true;
   try { localStorage.setItem("maldito-elon-ladder", "off"); } catch (e) {}
+  renderLadder(evilBucket(evilScore()));
+});
+$("ladderShow").addEventListener("click", () => {
+  ladderHidden = false;
+  try { localStorage.setItem("maldito-elon-ladder", "on"); } catch (e) {}
   renderLadder(evilBucket(evilScore()));
 });
 $("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); toast(t.hellStayToast); render(); });

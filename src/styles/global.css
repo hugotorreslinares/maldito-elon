@@ -45,6 +45,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 #evilLadderList .lRow.done{opacity:.5}
 #evilLadderList .lRow.cur{background:rgba(194,94,74,.16);border-radius:6px;font-weight:700}
 #ladderHide{background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px;display:block;margin-left:auto}
+#ladderShow{display:none;background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px}
 #forbesBox{margin-top:26px}
 #clickZone{display:flex;flex-direction:column;align-items:center}
 #clickZone .clickSpacer{display:none}

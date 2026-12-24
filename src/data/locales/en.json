@@ -157,6 +157,7 @@
     "evilStates": ["Saint", "Good", "Neutral", "Bad", "Very bad", "Diabolical"],
     "evilLadderTitle": "Evil ladder",
     "ladderHide": "Hide ladder",
+    "ladderShow": "Show evil ladder",
     "evilLadder": [
       { "name": "Hungry hen thief", "desc": "Stole a hen because he was hungry. Almost forgivable." },
       { "name": "Neighbor mooching your power cable", "desc": "Someone else's electricity lights up fine too." },
