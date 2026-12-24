@@ -530,7 +530,7 @@ function moneyEl(kind: string, cls: string): HTMLElement {
   return d;
 }
 function settleCoin() {
-  const c = moneyEl(Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
+  const c = moneyEl(uiStage() === "elegant" ? "settledNote" : Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
   const n = pileCoins.length;
   const col = n % PILE_COLS, row = Math.floor(n / PILE_COLS) % 3;
   c.style.left = (col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1)) + "%";
@@ -553,7 +553,7 @@ function rebuildPileFromProgress() {
   const target = Math.min(PILE_MAX, prev + Math.floor(frac * (segCum[tier] - prev)));
   const kinds = ["settledCoin", "settledNote", "settledCoin", "settledCoin"];
   for (let i = 0; i < target; i++) {
-    const c = moneyEl(kinds[i % 4], "settled");
+    const c = moneyEl(uiStage() === "elegant" ? "settledNote" : kinds[i % 4], "settled");
     const col = i % PILE_COLS, row = Math.floor(i / PILE_COLS) % 3;
     const jitter = ((i * 37) % 5 - 2) * 0.4;
     c.style.left = (col * (100 / PILE_COLS) + 1 + jitter) + "%";
@@ -591,6 +591,9 @@ function spawnGolden(zone: HTMLElement) {
   b.addEventListener("click", (ev: MouseEvent) => { ev.stopPropagation(); finish(true); });
   zone.appendChild(b);
 }
+function fallingKind(): string {
+  return uiStage() === "elegant" ? "noteFall" : Math.random() < 0.5 ? "coinFall" : "noteFall";
+}
 function doCoinClick(e: MouseEvent) {
   if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas
   if (Date.now() < sickDisabledUntil) return; // enfermo en cama: boton bloqueado
@@ -614,7 +617,7 @@ function doCoinClick(e: MouseEvent) {
   }
   if (activeFx < 24) {
     activeFx++;
-    const b = moneyEl(Math.random() < 0.5 ? "coinFall" : "noteFall", "bill");
+    const b = moneyEl(fallingKind(), "bill");
     if (REDUCED_MOTION) b.classList.add("gentle");
     b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
     const dur = 0.9 + Math.random() * 0.9;
@@ -689,7 +692,7 @@ function doChopClick(e: MouseEvent) {
   const cx = br.left - zr.left + br.width / 2, cy = br.top - zr.top;
   if (activeFx < 24) {
     activeFx++;
-    const b = moneyEl(Math.random() < 0.5 ? "coinFall" : "noteFall", "bill");
+    const b = moneyEl(fallingKind(), "bill");
     if (REDUCED_MOTION) b.classList.add("gentle");
     b.style.left = Math.max(4, cx - 20 + Math.random() * 40) + "px";
     b.style.top = Math.max(0, cy - 30) + "px";
