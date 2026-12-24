@@ -333,7 +333,7 @@ function render() {
     setHTML("etaLbl", rateNow > 0 ? tpl(t.etaText, { time: fmtDuration((remaining / rateNow) * 1000) }) : t.etaInfinite);
   }
   const passed = FORBES.filter((p) => S.totalEarned >= p.worthUsd);
-  const nextForbes = FORBES[passed.length];
+  const nextForbes = [...FORBES].reverse().find((p) => S.totalEarned < p.worthUsd);
   setHTML("forbesNext", nextForbes
     ? tpl(t.forbesNext, { name: nextForbes.name, amount: fmt(nextForbes.worthUsd), left: fmt(nextForbes.worthUsd - S.totalEarned) })
     : t.forbesNextAll);
@@ -414,8 +414,10 @@ function earn(amount: number) {
     setTimeout(() => $("hell").classList.add("show"), 600);
   }
   checkAchievements();
-  while (forbesPtr < FORBES.length && S.totalEarned >= FORBES[forbesPtr].worthUsd) {
-    toast(tpl(t.forbesPassed, { name: FORBES[forbesPtr].name }));
+  while (forbesPtr < FORBES.length) {
+    const targetForbes = FORBES[FORBES.length - 1 - forbesPtr];
+    if (S.totalEarned < targetForbes.worthUsd) break;
+    toast(tpl(t.forbesPassed, { name: targetForbes.name }));
     buzz(20);
     forbesPtr++;
     forbesSig = "";
