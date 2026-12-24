@@ -12,6 +12,7 @@ const SAVE_KEY = "maldito-elon-save-v1";
 const LANG_KEY = "maldito-elon-lang";
 const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
+const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
 
 interface GeneratorDef { id: string; icon: string; nameKey: string; baseCost: number; baseRate: number; }
 interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
@@ -59,12 +60,12 @@ interface SaveState {
   claimedEmail: string; claimCode: string;
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
   streakDays: number; lastVisitDay: string; achievements: string[];
-  botScore: number; runInvalid: boolean;
+  botScore: number; runInvalid: boolean; karma: number;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0 };
 }
 
 let S: SaveState = fresh();
@@ -112,7 +113,7 @@ function fmtTime(ms: number): string {
 function genCost(g: GeneratorDef): number { return Math.ceil(g.baseCost * Math.pow(COST_GROWTH, S.owned[g.id] || 0)); }
 function genRate(g: GeneratorDef): number {
   const n = S.owned[g.id] || 0;
-  return g.baseRate * n * Math.pow(2, Math.floor(n / 10)); // x2 cada 10 unidades
+  return g.baseRate * INCOME_SCALE * n * Math.pow(2, Math.floor(n / 10)); // x2 cada 10 unidades
 }
 const ACHIEVEMENTS: Array<{ id: string; test: () => boolean }> = [
   { id: "firstClick", test: () => S.clicks >= 1 },
@@ -135,9 +136,10 @@ function checkAchievements() {
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0;
-function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1); }
-function effPerSec(): number { return perSec() * (Date.now() < pactUntil ? 3 : 1); }
+let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1;
+function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
+function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * karmaMult(); }
+function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < debuffUntil ? debuffFactor : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
 function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 let lastClickAt = Date.now();
@@ -191,6 +193,7 @@ function render() {
   setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
   setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
+  setText("karmaVal", ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
     const prev = lastTrayTier; lastTrayTier = tier;
@@ -650,6 +653,48 @@ $("forbesModal").addEventListener("click", (e: MouseEvent) => {
   if (e.target === $("forbesModal")) $("forbesModal").classList.remove("show");
 });
 
+// ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
+interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; }
+interface DilemmaDef { id: string; icon: string; choices: [DilemmaChoice, DilemmaChoice]; }
+const DILEMMAS: DilemmaDef[] = [
+  { id: "tuit", icon: "🐦", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.10, karma: -2 }] },
+  { id: "filtracion", icon: "🔓", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.05, karma: -3 }] },
+  { id: "soborno", icon: "💼", choices: [{ moneyPct: -0.03, karma: 2 }, { moneyPct: 0.12, karma: -3, debuffSecs: 60, factor: 0.7 }] },
+  { id: "ia", icon: "🤖", choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.08, karma: -2 }] },
+  { id: "salarios", icon: "🧑‍🏭", choices: [{ moneyPct: -0.12, karma: 3 }, { moneyPct: 0.06, karma: -3 }] },
+  { id: "cohete", icon: "🌍", choices: [{ moneyPct: -0.06, karma: 2 }, { moneyPct: 0.10, karma: -2, debuffSecs: 90, factor: 0.7 }] },
+];
+let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
+let currentDilemma: DilemmaDef | null = null;
+function openDilemma() {
+  const d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
+  const loc = (t.dilemmas || []).find((x: any) => x.id === d.id) || { title: d.id, text: "", choices: ["", ""] };
+  currentDilemma = d;
+  $("dilemmaIcon").textContent = d.icon;
+  $("dilemmaTitle").textContent = loc.title;
+  $("dilemmaText").textContent = loc.text;
+  $("dChoiceA").textContent = loc.choices[0];
+  $("dChoiceB").textContent = loc.choices[1];
+  $("dilemmaModal").classList.add("show");
+}
+function chooseDilemma(i: number) {
+  if (!currentDilemma) return;
+  const eff = currentDilemma.choices[i];
+  const delta = Math.floor(S.money * eff.moneyPct);
+  S.money = Math.max(0, S.money + delta);
+  if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.7; }
+  S.karma = (S.karma || 0) + eff.karma;
+  const verdict = eff.karma > 0 ? t.verdictGood : t.verdictBad;
+  const amtPart = delta !== 0 ? " (" + (delta > 0 ? "+" : "") + fmt(delta) + ")" : "";
+  toast(verdict + amtPart + " Karma " + (eff.karma > 0 ? "+" : "") + eff.karma);
+  buzz(eff.karma > 0 ? [30, 20, 30] : [70, 40, 70]);
+  $("dilemmaModal").classList.remove("show");
+  currentDilemma = null;
+  save(); render();
+}
+$("dChoiceA").addEventListener("click", () => chooseDilemma(0));
+$("dChoiceB").addEventListener("click", () => chooseDilemma(1));
+
 // ---------- Pacto con el diablo (evento aleatorio) ----------
 let nextPactAt = Date.now() + 90000 + Math.random() * 90000;
 function openPact() {
@@ -708,6 +753,7 @@ function applyStaticTexts() {
   $("forbesTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
   $("forbesModalTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
   $("forbesClose").textContent = t.forbesClose;
+  $("lblKarma").textContent = t.karmaLbl;
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
   $("claimBtn").textContent = t.claimBtn;
@@ -735,7 +781,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = ""; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; goldenActive = false;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
   lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now();
@@ -766,6 +812,11 @@ setInterval(() => {
   if (now >= nextPactAt) {
     if (document.hidden || $("pactModal").classList.contains("show") || $("hell").classList.contains("show")) nextPactAt = now + 30000;
     else { nextPactAt = now + 180000 + Math.random() * 180000; openPact(); }
+  }
+  if (now >= nextDilemmaAt) {
+    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal"].some((id) => $(id).classList.contains("show"));
+    if (document.hidden || anyModal) nextDilemmaAt = now + 30000;
+    else { nextDilemmaAt = now + 240000 + Math.random() * 240000; openDilemma(); }
   }
   else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
   lastSecRendered = sec;

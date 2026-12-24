@@ -36,6 +36,7 @@ import "../styles/global.css";
         <span><span id="lblElapsed"></span> <b id="elapsed">0:00</b></span>
         <span id="streakVal"></span>
         <span id="humanVal"></span>
+        <span><span id="lblKarma"></span> <b id="karmaVal">0</b></span>
       </div>
       <div class="barWrap"><div class="bar" id="bar"></div></div>
       <p class="barLbl" id="barLbl"></p>
@@ -117,6 +118,18 @@ import "../styles/global.css";
     <h3 id="forbesModalTitle"></h3>
     <ol id="forbesFullList"></ol>
     <button class="btn" id="forbesClose"></button>
+  </div>
+</div>
+
+<div class="modal" id="dilemmaModal">
+  <div class="card">
+    <div class="devil" id="dilemmaIcon">⚖️</div>
+    <h3 id="dilemmaTitle"></h3>
+    <p id="dilemmaText"></p>
+    <div class="row">
+      <button class="btn" id="dChoiceA"></button>
+      <button class="btn ghost" id="dChoiceB"></button>
+    </div>
   </div>
 </div>
 

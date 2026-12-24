@@ -124,6 +124,17 @@
     "etaInfinite": "⏱ Can't estimate yet: buy your first business",
     "etaDone": "🚀 You've reached Elon's fortune!",
     "dayWord": "days",
+    "karmaLbl": "Karma:",
+    "verdictGood": "😇 Heaven takes note.",
+    "verdictBad": "😈 The devil smiles and takes note.",
+    "dilemmas": [
+      { "id": "tuit", "title": "🐦 The 3 a.m. tweet", "text": "Your accidental tweet just moved the market. Delete it and apologize, or let the chaos make you rich.", "choices": ["Delete it and apologize", "Leave it: chaos pays"] },
+      { "id": "filtracion", "title": "🔓 The leak", "text": "An employee leaked that your app reads private messages. Speak first, or find someone to blame.", "choices": ["Confess everything", "Blame an intern"] },
+      { "id": "soborno", "title": "💼 The envelope of cash", "text": "An official hints your license 'could move faster' in exchange for a little envelope.", "choices": ["Report it", "Pay and stay quiet"] },
+      { "id": "ia", "title": "🤖 The miracle-making AI", "text": "Your AI promises to heal, predict and woo. It really does almost none of that.", "choices": ["Ship the honest version", "Sell the smoke as always"] },
+      { "id": "salarios", "title": "🧑‍🏭 The windowless factory", "text": "Your workers ask for decent wages and some daylight. Windows are quoted separately.", "choices": ["Pay decent wages", "Windows are a luxury"] },
+      { "id": "cohete", "title": "🌍 The polluting rocket", "text": "Your favorite rocket fills the sky with smoke. The neighbors complain, and they're right.", "choices": ["Offset and switch fuel", "The planet will fix itself"] }
+    ],
     "forbesTitle": "📈 Forbes List (snapshot {year})",
     "forbesNext": "Next up: <b>{name}</b> ({amount}) — you're {left} short",
     "forbesNextAll": "You've beaten everyone on the list. Now all that's left is the trillion…",
