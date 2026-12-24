@@ -262,6 +262,16 @@ body[data-stage="diabolic"] #miniCoin{background:#221008;border-color:rgba(240,1
 @keyframes tickerMove{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tickerTrack{animation:none}}
 #coin{margin-top:30px}
+#hateBox{order:7;width:100%;max-width:430px;margin:16px auto 0;text-align:left}
+.hateTrack{height:6px;border-radius:999px;margin-top:8px;overflow:hidden;background:rgba(245,240,227,.10)}
+#hateFill{height:100%;width:0%;background:linear-gradient(90deg,#8a7a5a,#c25e4a,#e0483a);transition:width .4s}
+#hateVal{color:#e08a7a;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:none}
+#chopBtn{order:9;display:none;flex-direction:column;align-items:center;gap:3px;margin-top:20px;background:#22301d;border:1px solid rgba(150,175,110,.55);color:#d8e4c0;border-radius:999px;padding:13px 26px;min-height:58px;font-size:16px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+#chopBtn small{font-size:11px;font-weight:400;color:#9db38a;letter-spacing:.06em}
+#chopBtn:active{transform:scale(.97)}
+#coin{order:8}
+#tagline{order:10}
+#forbesBox{order:11}
 #hellFire{position:fixed;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:45;opacity:0;transition:opacity .7s;overflow:hidden}
 #hellFire.on{opacity:1}
 #hellFire .flame{position:absolute;bottom:-34px;width:96px;height:140px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(to top,rgba(200,60,20,0),rgba(240,100,30,.55) 45%,rgba(255,180,80,.85) 78%,rgba(255,222,150,.92));filter:blur(6px);transform-origin:50% 100%;animation:hellFlick 1.1s ease-in-out infinite alternate}

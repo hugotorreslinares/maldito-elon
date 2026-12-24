@@ -60,12 +60,12 @@ interface SaveState {
   claimedEmail: string; claimCode: string;
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
   streakDays: number; lastVisitDay: string; achievements: string[];
-  botScore: number; runInvalid: boolean; karma: number;
+  botScore: number; runInvalid: boolean; karma: number; chops: number;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0 };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0 };
 }
 
 let S: SaveState = fresh();
@@ -182,8 +182,15 @@ function renderLadder(bucket: number) {
   if (cur && det.open) cur.scrollIntoView({ block: "nearest" });
 }
 function evilScore(): number {
-  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness()));
+  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness() + Math.min(35, (S.chops || 0) * 0.5)));
 }
+function hateLevel(): number {
+  if (S.totalEarned < 1000000) return 0;
+  const base = S.totalEarned >= 1e12 ? 7 : S.totalEarned >= 1e11 ? 6 : S.totalEarned >= 1e9 ? 5 : S.totalEarned >= 1e8 ? 4 : S.totalEarned >= 1e7 ? 3 : 2;
+  const adj = Math.max(-1, Math.min(3, evilScore() / 35));
+  return Math.max(0, Math.min(10, Math.round((base + adj) * 10) / 10));
+}
+let lastHateWhole = 0;
 function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < buffUntil ? buffFactor : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
@@ -265,14 +272,26 @@ function render() {
   setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
   setText("karmaVal", ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
   const sickOff = Date.now() < sickDisabledUntil;
-  const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement;
-  if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); }
+  const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement, chopEl3 = $("chopBtn") as HTMLElement;
+  if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); chopEl3.classList.toggle("sickOff", sickOff); }
   const evil = evilScore();
   const marker = $("evilMarker") as HTMLElement;
   const ePct = String(Math.round(((evil + 100) / 200) * 100));
   if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
   const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
   setText("evilState", (t.evilStates || [])[eIdx] || "");
+  const hate = hateLevel();
+  setText("hateVal", hate.toLocaleString(L.numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + "/10");
+  const hateFill = $("hateFill") as HTMLElement;
+  const hatePct = String(Math.round(hate * 10));
+  if (hateFill.dataset.pct !== hatePct) { hateFill.dataset.pct = hatePct; hateFill.style.width = hatePct + "%"; }
+  const hateWhole = Math.floor(hate);
+  if (hateWhole > lastHateWhole) { toast(tpl(t.hateUp, { n: String(hateWhole) })); buzz([40, 30, 40]); }
+  lastHateWhole = hateWhole;
+  const chopEl2 = $("chopBtn") as HTMLElement;
+  const chopOn = S.totalEarned >= 1000000;
+  if (chopEl2.dataset.on !== String(chopOn)) { chopEl2.dataset.on = String(chopOn); chopEl2.style.display = chopOn ? "flex" : "none"; }
+  if (chopOn) setText("chopGain", tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }));
   renderLadder(evilBucket(evil));
   const fireOn = Date.now() < fireUntil;
   const fireEl = $("hellFire") as HTMLElement;
@@ -621,7 +640,32 @@ function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
   lastCountedAt = now;
   return !S.runInvalid;
 }
-function attachHumanCoin(id: string) {
+function doChopClick(e: MouseEvent) {
+  if (!e.isTrusted || document.hidden || S.runInvalid) return;
+  if (Date.now() < sickDisabledUntil) return;
+  lastClickAt = Date.now();
+  const gain = effClickPow() * 2 + effPerSec() * 2;
+  S.chops = (S.chops || 0) + 1;
+  earn(gain); playCoin(); buzz(25);
+  const zone = $("clickZone"), zr = zone.getBoundingClientRect(), br = ($("chopBtn") as HTMLElement).getBoundingClientRect();
+  const cx = br.left - zr.left + br.width / 2, cy = br.top - zr.top;
+  if (activeFx < 24) {
+    activeFx++;
+    const b = moneyEl(Math.random() < 0.5 ? "coinFall" : "noteFall", "bill");
+    if (REDUCED_MOTION) b.classList.add("gentle");
+    b.style.left = Math.max(4, cx - 20 + Math.random() * 40) + "px";
+    b.style.top = Math.max(0, cy - 30) + "px";
+    const dur = 0.9 + Math.random() * 0.8;
+    b.style.animationDuration = dur + "s";
+    let done = false;
+    const fin = () => { if (done) return; done = true; b.remove(); activeFx--; settleCoin(); playCoin(); };
+    b.addEventListener("animationend", fin, { once: true });
+    setTimeout(fin, dur * 1000 + 600);
+    zone.appendChild(b);
+  }
+  render();
+}
+function attachHumanCoin(id: string, cb: (e: MouseEvent) => void = doCoinClick) {
   const el = $(id);
   el.addEventListener("pointerdown", (e: PointerEvent) => {
     pressMap.set(e.pointerId, { t: performance.now() });
@@ -630,16 +674,17 @@ function attachHumanCoin(id: string) {
   el.addEventListener("pointerup", (e: PointerEvent) => {
     const p = pressMap.get(e.pointerId);
     pressMap.delete(e.pointerId);
-    if (humanPressOk(e, p)) doCoinClick(e);
+    if (humanPressOk(e, p)) cb(e);
   });
   el.addEventListener("pointercancel", (e: PointerEvent) => { pressMap.delete(e.pointerId); });
   // Respaldo teclado/switches accesibles: click confiable sin pointer (detail 0).
   el.addEventListener("click", (e: MouseEvent) => {
-    if (e.detail === 0 && e.isTrusted && !document.hidden && !S.runInvalid) doCoinClick(e);
+    if (e.detail === 0 && e.isTrusted && !document.hidden && !S.runInvalid) cb(e);
   });
 }
 attachHumanCoin("coin");
 attachHumanCoin("miniCoin");
+attachHumanCoin("chopBtn", doChopClick);
 // Sin menu de clic derecho en la pagina (excepto campos de texto, para pegar el correo)
 addEventListener("contextmenu", (e: MouseEvent) => {
   const tEl = e.target as HTMLElement;
@@ -994,6 +1039,8 @@ function applyStaticTexts() {
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
+  $("chopLbl").textContent = t.chopBtn;
+  $("hateLbl").textContent = t.hateLbl;
   $("evilLadderTitle").textContent = t.evilLadderTitle;
   $("ladderHide").textContent = t.ladderHide;
   $("ladderShow").textContent = t.ladderShow;
@@ -1056,7 +1103,7 @@ function doReset() {
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
-  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null;
+  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null; lastHateWhole = 0;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
   ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
