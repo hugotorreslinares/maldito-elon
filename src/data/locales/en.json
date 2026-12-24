@@ -34,7 +34,13 @@
     "cafe": "Café with painfully slow Wi-Fi",
     "minado": "Crypto mine that keeps overheating",
     "isla": "Private island with its own flag",
-    "estacion": "Tourist space station"
+    "estacion": "Tourist space station",
+    "cineRemake": "Movie studio that only makes remakes",
+    "realityRicos": "Reality show of talentless rich people",
+    "alfombra": "Red carpet with scandal included",
+    "logia": "Secret lodge in a basement (Thursdays)",
+    "ojoTodo": "The all-seeing eye (subscription)",
+    "monedaMundial": "One-world currency (draft)"
   },
   "upgrades": {
     "dedos":   { "name": "Steel fingers", "desc": "Your click is worth ×2" },
@@ -44,7 +50,9 @@
     "tweet":   { "name": "One of your tweets goes viral", "desc": "Your click is worth ×10" },
     "dedoLaser":  { "name": "The boss's laser pointer", "desc": "Your click is worth ×3" },
     "cafeTriple": { "name": "Triple espresso shot", "desc": "Your click is worth ×4" },
-    "manosDiablo": { "name": "Hands that never sleep (a deal)", "desc": "Your click is worth ×5" }
+    "manosDiablo": { "name": "Hands that never sleep (a deal)", "desc": "Your click is worth ×5" },
+    "ojoAmuleto": { "name": "All-seeing eye amulet", "desc": "Your click is worth ×6" },
+    "estrellaFama": { "name": "Star on the Walk of Fame", "desc": "Your click is worth ×8" }
   },
   "ui": {
     "title": "Damned Elon — Clicker Idle",

@@ -34,7 +34,13 @@
     "cafe": "Cafetería con wifi lentísimo",
     "minado": "Granja de minado que se sobrecalienta",
     "isla": "Isla privada con bandera propia",
-    "estacion": "Estación espacial turística"
+    "estacion": "Estación espacial turística",
+    "cineRemake": "Estudio de cine que solo hace remakes",
+    "realityRicos": "Reality de ricos sin talento",
+    "alfombra": "Alfombra roja con escándalo incluido",
+    "logia": "Logia secreta en sótano (jueves)",
+    "ojoTodo": "Ojo que todo lo ve (suscripción)",
+    "monedaMundial": "Moneda mundial única (borrador)"
   },
   "upgrades": {
     "dedos":   { "name": "Dedos de acero", "desc": "Tu clic vale ×2" },
@@ -44,7 +50,9 @@
     "tweet":   { "name": "Un tuit tuyo se vuelve viral", "desc": "Tu clic vale ×10" },
     "dedoLaser":  { "name": "Puntero láser del jefe", "desc": "Tu clic vale ×3" },
     "cafeTriple": { "name": "Triple shot de espresso", "desc": "Tu clic vale ×4" },
-    "manosDiablo": { "name": "Manos que no duermen (pacto)", "desc": "Tu clic vale ×5" }
+    "manosDiablo": { "name": "Manos que no duermen (pacto)", "desc": "Tu clic vale ×5" },
+    "ojoAmuleto": { "name": "Amuleto del ojo que todo lo ve", "desc": "Tu clic vale ×6" },
+    "estrellaFama": { "name": "Estrella en el Paseo de la Fama", "desc": "Tu clic vale ×8" }
   },
   "ui": {
     "title": "Maldito Elon — Clicker Idle",
