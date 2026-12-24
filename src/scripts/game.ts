@@ -363,7 +363,7 @@ let goldenActive = false;
 function spawnGolden(zone: HTMLElement) {
   goldenActive = true;
   const b = document.createElement("div");
-  b.className = "bill golden coinFall"; b.textContent = "💰";
+  b.className = "bill golden coinFall" + (REDUCED_MOTION ? " gentle" : ""); b.textContent = "💰";
   b.style.left = (20 + Math.random() * Math.max(40, zone.clientWidth - 90)) + "px";
   b.style.top = "6px";
   b.style.animationDuration = "3s";
@@ -389,27 +389,33 @@ function doCoinClick(e: MouseEvent) {
   lastClickAt = Date.now();
   S.clicks++; earn(effClickPow()); playCoin();
   const zoneEl = $("clickZone");
-  if (!REDUCED_MOTION && !goldenActive && S.clicks >= nextGoldenClick) spawnGolden(zoneEl);
+  if (!goldenActive && S.clicks >= nextGoldenClick) spawnGolden(zoneEl);
   const zone = $("clickZone"), r = zone.getBoundingClientRect();
   const x = Math.max(10, Math.min(r.width - 40, (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20)));
   const y = Math.max(10, Math.min(r.height - 90, e.clientY ? e.clientY - r.top : 200));
-  if (!REDUCED_MOTION && activeFx < 24) {
+  if (activeFx < 24) {
     activeFx++;
     const f = document.createElement("div");
-    f.className = "floater"; f.textContent = "+" + fmt(effClickPow());
+    f.className = "floater" + (REDUCED_MOTION ? " gentle" : ""); f.textContent = "+" + fmt(effClickPow());
     f.style.left = x + "px"; f.style.top = y + "px"; f.style.setProperty("--rot", (Math.random() * 24 - 12) + "deg");
-    f.addEventListener("animationend", () => { f.remove(); activeFx--; }, { once: true });
+    let fDone = false;
+    const fFinish = () => { if (fDone) return; fDone = true; f.remove(); activeFx--; };
+    f.addEventListener("animationend", fFinish, { once: true });
+    setTimeout(fFinish, REDUCED_MOTION ? 700 : 1200);
     zone.appendChild(f);
   }
-  if (!REDUCED_MOTION && activeFx < 24) {
+  if (activeFx < 24) {
     activeFx++;
     const b = moneyEl(Math.random() < 0.5 ? "coinFall" : "noteFall", "bill");
+    if (REDUCED_MOTION) b.classList.add("gentle");
     b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
-    b.style.animationDuration = (0.9 + Math.random() * 0.9) + "s";
-    b.addEventListener("animationend", () => { b.remove(); activeFx--; settleCoin(); playCoin(); }, { once: true });
+    const dur = 0.9 + Math.random() * 0.9;
+    b.style.animationDuration = dur + "s";
+    let bDone = false;
+    const bFinish = () => { if (bDone) return; bDone = true; b.remove(); activeFx--; settleCoin(); playCoin(); };
+    b.addEventListener("animationend", bFinish, { once: true });
+    setTimeout(bFinish, dur * 1000 + 600);
     zone.appendChild(b);
-  } else if (REDUCED_MOTION) {
-    settleCoin();
   }
   render();
 }

@@ -37,6 +37,10 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 .noteFall{width:54px;height:30px;background:#e9e2cf;border:1px solid #b3a888;border-radius:3px;color:#6d5f35;font-size:16px;font-weight:600;box-shadow:inset 0 0 0 3px #e9e2cf,inset 0 0 0 4px rgba(109,95,53,.45),0 3px 8px rgba(0,0,0,.3);animation:fallNote linear forwards}
 @keyframes fallCoin{0%{transform:translateY(0) rotateY(0deg)}25%{transform:translateY(85px) translateX(7px) rotateY(180deg)}50%{transform:translateY(170px) translateX(-6px) rotateY(360deg)}75%{transform:translateY(255px) translateX(5px) rotateY(540deg)}100%{transform:translateY(340px) translateX(0) rotateY(720deg);opacity:0}}
 @keyframes fallNote{0%{transform:translateY(0) rotate(-10deg) rotateX(0deg)}25%{transform:translateY(85px) translateX(9px) rotate(8deg) rotateX(35deg)}50%{transform:translateY(170px) translateX(-8px) rotate(-7deg) rotateX(0deg)}75%{transform:translateY(255px) translateX(6px) rotate(6deg) rotateX(-25deg)}100%{transform:translateY(340px) translateX(0) rotate(-4deg);opacity:0}}
+.bill.gentle{animation-name:fallGentle}
+@keyframes fallGentle{0%{transform:translateY(0);opacity:1}100%{transform:translateY(130px);opacity:0}}
+.floater.gentle{animation-name:floatUpGentle}
+@keyframes floatUpGentle{to{transform:translateY(-36px);opacity:0}}
 .bill.golden{width:auto;height:auto;font-size:46px;z-index:9;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 12px rgba(217,180,91,.9))}
 .settled{position:absolute;pointer-events:none;animation:settleIn .18s ease-out;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
 .settledCoin{width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#c9a24d 72%);border:1px solid #a8853a;color:#5c4712;font-size:11px;font-weight:700}
