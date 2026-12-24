@@ -126,6 +126,14 @@
     "dayWord": "days",
     "stageElegant": "🖋️ Goodbye, napkin! Your books now live on a computer.",
     "stageDiabolic": "😈 Welcome to the Forbes list. The devil is now your business partner.",
+    "loanTaken": "🏦 Loan taken: +{amt}. Interest bites: you'll earn 40% less for 2 min.",
+    "loanRefused": "🧍 Dignified poverty: the bank didn't break you today. Karma +1",
+    "mundane": {
+      "enfermedad": { "title": "🤒 You got sick", "text": "The flu knocked you down for a few days. Your click is worth half while you recover (2 min).", "btn": "Ugh…" },
+      "prestamo": { "title": "🏦 The bank offers you a loan", "text": "Cash NOW for your business, but at loan-shark interest: for 2 min you'll earn 40% less. Take it?", "choices": ["Take the loan", "No way: my dignity"] },
+      "terremoto": { "title": "🌋 Big earthquake", "text": "A quake shook your hovel: you lost <b>{amt}</b> (25% of your money) and your box is empty. Silver lining: you're alive.", "btn": "Time to rebuild…" },
+      "luz": { "title": "💡 Power cut", "text": "The bill was due and they cut your power. Your businesses run at half speed for 1 min.", "btn": "I'll pay tomorrow…" }
+    },
     "karmaLbl": "Karma:",
     "verdictGood": "😇 Heaven takes note.",
     "verdictBad": "😈 The devil smiles and takes note.",

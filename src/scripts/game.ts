@@ -136,10 +136,10 @@ function checkAchievements() {
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1;
+let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
-function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * karmaMult(); }
-function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < debuffUntil ? debuffFactor : 1) * karmaMult(); }
+function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < sickUntil ? 0.5 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
+function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
 function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 let lastClickAt = Date.now();
@@ -671,6 +671,67 @@ $("forbesModal").addEventListener("click", (e: MouseEvent) => {
   if (e.target === $("forbesModal")) $("forbesModal").classList.remove("show");
 });
 
+// ---------- Retos mundanos de la pobreza (solo con menos de $1M acumulado) ----------
+const MUNDANE = [
+  { id: "enfermedad", icon: "🤒", kind: "auto" },
+  { id: "prestamo", icon: "🏦", kind: "choice" },
+  { id: "terremoto", icon: "🌋", kind: "auto" },
+  { id: "luz", icon: "💡", kind: "auto" },
+];
+let nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
+let currentMundane: string | null = null;
+function openMundane() {
+  const ev = MUNDANE[Math.floor(Math.random() * MUNDANE.length)];
+  const loc = (t.mundane || {})[ev.id] || { title: ev.id, text: "", btn: "OK", choices: ["", ""] };
+  let text = loc.text;
+  if (ev.id === "terremoto") {
+    const lost = Math.floor(S.money * 0.25);
+    S.money -= lost;
+    pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+    text = tpl(text, { amt: fmt(lost) });
+  }
+  if (ev.id === "enfermedad") sickUntil = Date.now() + 120000;
+  if (ev.id === "luz") { debuffUntil = Date.now() + 60000; debuffFactor = 0.5; }
+  $("mundaneIcon").textContent = ev.icon;
+  $("mundaneTitle").textContent = loc.title;
+  $("mundaneText").innerHTML = text;
+  const btnB = $("mundaneB") as HTMLElement;
+  if (ev.kind === "choice") {
+    currentMundane = ev.id;
+    $("mundaneA").textContent = loc.choices[0];
+    btnB.style.display = ""; btnB.textContent = loc.choices[1];
+  } else {
+    currentMundane = null;
+    $("mundaneA").textContent = loc.btn || "OK";
+    btnB.style.display = "none";
+  }
+  $("mundaneModal").classList.add("show");
+  buzz([50, 30, 50]);
+  save(); render();
+}
+function chooseMundane(take: boolean) {
+  if (currentMundane === "prestamo") {
+    if (take) {
+      const gain = Math.max(200, Math.floor(S.money * 1.5));
+      S.money += gain;
+      loanUntil = Date.now() + 120000;
+      S.karma = (S.karma || 0) - 1;
+      toast(tpl(t.loanTaken, { amt: fmt(gain) }));
+    } else {
+      S.karma = (S.karma || 0) + 1;
+      toast(t.loanRefused);
+    }
+  }
+  currentMundane = null;
+  $("mundaneModal").classList.remove("show");
+  save(); render();
+}
+$("mundaneA").addEventListener("click", () => {
+  if (currentMundane === "prestamo") chooseMundane(true);
+  else { $("mundaneModal").classList.remove("show"); render(); }
+});
+$("mundaneB").addEventListener("click", () => chooseMundane(false));
+
 // ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
 interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; }
 interface DilemmaDef { id: string; icon: string; choices: [DilemmaChoice, DilemmaChoice]; }
@@ -799,12 +860,13 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; goldenActive = false;
+  nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
   lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
-  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal"].forEach((id) => $(id).classList.remove("show"));
+  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
   toast(t.resetToast);
 }
@@ -832,9 +894,20 @@ setInterval(() => {
     else { nextPactAt = now + 180000 + Math.random() * 180000; openPact(); }
   }
   if (now >= nextDilemmaAt) {
-    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal"].some((id) => $(id).classList.contains("show"));
     if (document.hidden || anyModal) nextDilemmaAt = now + 30000;
     else { nextDilemmaAt = now + 240000 + Math.random() * 240000; openDilemma(); }
+  }
+  if (now >= nextMundaneAt) {
+    const anyModal2 = ["mundaneModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal"].some((id) => $(id).classList.contains("show"));
+    if (S.totalEarned >= 1000000) {
+      nextMundaneAt = now + 60000;
+    } else if (document.hidden || anyModal2) {
+      nextMundaneAt = now + 30000;
+    } else {
+      nextMundaneAt = now + 90000 + Math.random() * 90000;
+      openMundane();
+    }
   }
   else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
   lastSecRendered = sec;

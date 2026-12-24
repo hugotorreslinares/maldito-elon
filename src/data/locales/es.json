@@ -126,6 +126,14 @@
     "dayWord": "días",
     "stageElegant": "🖋️ ¡Adiós servilleta! Ahora llevas tus cuentas en computadora.",
     "stageDiabolic": "😈 Bienvenido a la lista Forbes. El diablo ya es tu socio.",
+    "loanTaken": "🏦 Préstamo tomado: +{amt}. Intereses: ganarás 40 % menos por 2 min.",
+    "loanRefused": "🧍 Pobreza digna: el banco no te quebró hoy. Karma +1",
+    "mundane": {
+      "enfermedad": { "title": "🤒 Te enfermaste", "text": "La gripe te tumbó por unos días. Tu clic vale la mitad mientras te recuperas (2 min).", "btn": "Ufff…" },
+      "prestamo": { "title": "🏦 El banco te ofrece un crédito", "text": "Plata YA para tu negocio, pero con interés de usura: durante 2 min ganarás 40 % menos. ¿Lo tomas?", "choices": ["Tomar el préstamo", "Ni loco: mi pobreza digna"] },
+      "terremoto": { "title": "🌋 Tembló feo", "text": "Un terremoto sacudió tu tugurio: perdiste <b>{amt}</b> (25 % de tu dinero) y la cajita quedó vacía. Lo bueno: sigues vivo.", "btn": "A reconstruir…" },
+      "luz": { "title": "💡 Corte de luz", "text": "El recibo venció y cortaron la luz. Tus negocios trabajan a media máquina por 1 min.", "btn": "Pagaré mañana…" }
+    },
     "karmaLbl": "Karma:",
     "verdictGood": "😇 El cielo toma nota.",
     "verdictBad": "😈 El diablo sonríe y toma nota.",
