@@ -481,11 +481,13 @@ let goldenActive = false;
 function spawnGolden(zone: HTMLElement) {
   goldenActive = true;
   const b = document.createElement("div");
-  b.className = "bill golden coinFall" + (REDUCED_MOTION ? " gentle" : ""); b.textContent = "💰";
+  b.className = "bill golden" + (REDUCED_MOTION ? " gentle" : ""); b.textContent = "💰";
   b.style.left = (20 + Math.random() * Math.max(40, zone.clientWidth - 90)) + "px";
   b.style.top = "6px";
-  b.style.animationDuration = "3s";
+  b.style.animationDuration = "4s";
+  let goldenDone = false;
   const finish = (caught: boolean) => {
+    if (goldenDone) return; goldenDone = true;
     b.remove(); goldenActive = false;
     nextGoldenClick = S.clicks + 60 + Math.floor(Math.random() * 120);
     if (caught) {
@@ -499,6 +501,7 @@ function spawnGolden(zone: HTMLElement) {
     }
   };
   b.addEventListener("animationend", () => finish(false), { once: true });
+  b.addEventListener("pointerdown", (ev: PointerEvent) => { ev.preventDefault(); ev.stopPropagation(); finish(true); });
   b.addEventListener("click", (ev: MouseEvent) => { ev.stopPropagation(); finish(true); });
   zone.appendChild(b);
 }

@@ -72,7 +72,8 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 @keyframes fallGentle{0%{transform:translateY(0);opacity:1}100%{transform:translateY(130px);opacity:0}}
 .floater.gentle{animation-name:floatUpGentle}
 @keyframes floatUpGentle{to{transform:translateY(-36px);opacity:0}}
-.bill.golden{width:auto;height:auto;font-size:46px;z-index:9;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 12px rgba(217,180,91,.9))}
+.bill.golden{width:72px;height:72px;font-size:54px;z-index:20;cursor:pointer;pointer-events:auto !important;touch-action:manipulation;filter:drop-shadow(0 0 14px rgba(217,180,91,.95));animation-name:fallGolden}
+@keyframes fallGolden{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(170px) translateX(10px) rotate(6deg)}100%{transform:translateY(335px) rotate(-4deg);opacity:0}}
 .settled{position:absolute;pointer-events:none;animation:settleIn .18s ease-out;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
 .settledCoin{width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98b,#c9a24d 72%);border:1px solid #a8853a;color:#5c4712;font-size:11px;font-weight:700}
 .settledNote{width:27px;height:15px;background:#e9e2cf;border:1px solid #b3a888;border-radius:2px;color:#6d5f35;font-size:9px;font-weight:600;transform:rotate(-6deg)}
