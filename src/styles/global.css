@@ -167,12 +167,12 @@ body[data-stage="diabolic"]::after{opacity:.55;animation:emberFloat 7s ease-in-o
 @keyframes emberFloat{from{transform:translateY(0)}to{transform:translateY(-46px)}}
 @media(prefers-reduced-motion:reduce){body[data-stage="diabolic"]::after{animation:none}}
 body[data-stage="napkin"]{
-  --bg:#efe9da; --panel:#f7f2e4; --panel2:#f1ebdb;
-  --line:rgba(61,58,51,.22);
-  --gold:#9a7b2d; --gold2:#7d6529; --goldSoft:rgba(154,123,45,.55);
-  --green:#5f7a4a; --txt:#3d3a33; --mut:#857f6f;
-  background-color:#efe9da;
-  background-image:repeating-linear-gradient(transparent 0 26px,rgba(96,120,170,.17) 26px 27px);
+  --bg:#d9d1ba; --panel:#e6dfca; --panel2:#ded5bf;
+  --line:rgba(51,48,42,.28);
+  --gold:#7c6628; --gold2:#66551f; --goldSoft:rgba(124,102,40,.55);
+  --green:#55663f; --txt:#33302a; --mut:#6f695b;
+  background-color:#d9d1ba;
+  background-image:radial-gradient(420px 300px at 0% 0%,rgba(112,88,50,.30),transparent 70%),radial-gradient(460px 340px at 100% 0%,rgba(96,74,40,.26),transparent 70%),radial-gradient(520px 360px at 0% 100%,rgba(90,78,52,.30),transparent 70%),radial-gradient(480px 320px at 100% 100%,rgba(112,88,50,.24),transparent 70%),radial-gradient(300px 220px at 50% 55%,rgba(120,100,60,.10),transparent 70%),repeating-linear-gradient(transparent 0 26px,rgba(84,102,150,.20) 26px 27px);
 }
 body[data-stage="napkin"] h1{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:clamp(46px,8vw,70px);transform:rotate(-1deg)}
 body[data-stage="napkin"] .balance{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
@@ -183,7 +183,7 @@ body[data-stage="napkin"] #clickZone{transform:rotate(-.5deg)}
 body[data-stage="napkin"] .shopPanel{transform:rotate(.4deg)}
 body[data-stage="napkin"] .item:nth-child(even){transform:rotate(.3deg)}
 body[data-stage="napkin"] .item:nth-child(odd){transform:rotate(-.3deg)}
-body[data-stage="napkin"] #coin{background:#f8f4e9;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] #coin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
 body[data-stage="napkin"] .buy,body[data-stage="napkin"] .btn,body[data-stage="napkin"] #claimEmail{border-radius:255px 15px 225px 15px/15px 225px 15px 255px;border-style:dashed}
 body[data-stage="napkin"] .buy{border-color:#6b6558;color:#4a463d;background:transparent}
 body[data-stage="napkin"] .buy:disabled{color:#a39a86;border-color:rgba(61,58,51,.3)}
@@ -193,12 +193,21 @@ body[data-stage="napkin"] .barLbl b{color:#6b6558}
 body[data-stage="napkin"] .etaLbl b{color:#6b6558}
 body[data-stage="napkin"] #forbesTitle{color:#6b6558}
 body[data-stage="napkin"] #forbesBox{border:2px dashed rgba(61,58,51,.4);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
-body[data-stage="napkin"] .card,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox{background:#f8f4e9;border:2px dashed #6b6558}
-body[data-stage="napkin"] .toast{background:#f8f4e9;color:#3d3a33;border:2px dashed #6b6558;font-family:"Caveat Variable","Segoe Script",cursive;font-size:20px}
-body[data-stage="napkin"] #mobileBar{background:rgba(244,239,227,.96);border-bottom:2px dashed rgba(61,58,51,.35)}
-body[data-stage="napkin"] #miniCoin{background:#f8f4e9;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive}
+body[data-stage="napkin"] .card,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox{background:#ddd4bc;border:2px dashed #6b6558}
+body[data-stage="napkin"] .toast{background:#ddd4bc;color:#3d3a33;border:2px dashed #6b6558;font-family:"Caveat Variable","Segoe Script",cursive;font-size:20px}
+body[data-stage="napkin"] #mobileBar{background:rgba(216,207,182,.97);border-bottom:2px dashed rgba(61,58,51,.35)}
+body[data-stage="napkin"] #miniCoin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive}
 body[data-stage="napkin"] #balanceMini{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:22px;color:#3d3a33}
-body[data-stage="napkin"] #tray{border:2px dashed #6b6558;background:rgba(255,255,255,.25)}
+body[data-stage="napkin"] #tray{border:2px dashed #6b6558;background:rgba(61,58,51,.07)}
+
+/* Servilleta sucia y triste: aro de cafe, manchas y esquinas rotas */
+body[data-stage="napkin"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.55;background-image:radial-gradient(circle at 88% 9%,transparent 24px,rgba(110,76,36,.40) 25px,rgba(110,76,36,.20) 29px,transparent 32px),radial-gradient(240px 170px at 12% 88%,rgba(96,78,46,.28),transparent 70%),radial-gradient(200px 150px at 78% 32%,rgba(96,78,46,.14),transparent 70%)}
+body[data-stage="napkin"] .card,body[data-stage="napkin"] #forbesBox,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox,body[data-stage="napkin"] .toast{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 12px))}
+body[data-stage="napkin"] .card{box-shadow:3px 4px 0 rgba(61,58,51,.20)}
+body[data-stage="napkin"] .settled{filter:saturate(.72) brightness(.93)}
+body[data-stage="napkin"] .bill:not(.golden){filter:saturate(.85)}
+body[data-stage="napkin"] .bar{background:#57534a}
+body[data-stage="napkin"] #coin{background-image:radial-gradient(circle at 68% 72%,rgba(122,92,44,.35),transparent 55%)}
 body[data-stage="diabolic"]{
   --bg:#140707; --panel:#1d0c08; --panel2:#241009;
   --line:rgba(255,140,90,.16);
