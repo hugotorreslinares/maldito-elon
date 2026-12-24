@@ -274,6 +274,9 @@ body[data-stage="diabolic"] #miniCoin{background:#221008;border-color:rgba(240,1
 @keyframes tickerMove{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.tickerTrack{animation:none}}
 #coin{margin-top:30px}
+.buyX{flex:none;background:transparent;border:1px solid var(--goldSoft);color:var(--gold);border-radius:999px;padding:9px 13px;font-weight:800;font-size:12.5px;min-width:56px;min-height:40px;cursor:pointer}
+.buyX:disabled{border-color:var(--line);color:#6f6a61;cursor:not-allowed}
+@media(max-width:820px){.item .buy{flex:1 1 auto}.item .buyX{flex:0 0 auto;min-height:48px}}
 .effPrev{display:block;font-size:11px;opacity:.78;margin-top:3px;font-weight:600;letter-spacing:.02em}
 #hateBox{order:7;width:100%;max-width:430px;margin:16px auto 0;text-align:left}
 .hateTrack{height:6px;border-radius:999px;margin-top:8px;overflow:hidden;background:rgba(245,240,227,.10)}

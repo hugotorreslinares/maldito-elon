@@ -217,9 +217,12 @@ function buildShop() {
       '<div class="info"><div class="name" id="name-' + g.id + '">' + genName(g) + '</div>' +
         '<div class="rate" id="rate-' + g.id + '"></div><div class="mBar"><div class="mFill" id="mfill-' + g.id + '"></div></div><div class="mLbl" id="mlbl-' + g.id + '"></div></div>' +
       '<div class="owned" id="own-' + g.id + '">0</div>' +
-      '<button class="buy" id="buy-' + g.id + '"></button>' +
+      '<button class="buy" id="buy-' + g.id + '"></button><button class="buyX" id="buyx-' + g.id + '" type="button"></button>' +
     '</div>').join("");
-  GENERATORS.forEach((g) => $("buy-" + g.id).addEventListener("click", () => buyGen(g)));
+  GENERATORS.forEach((g) => {
+    $("buy-" + g.id).addEventListener("click", () => buyGen(g));
+    $("buyx-" + g.id).addEventListener("click", () => buyGenMax(g));
+  });
 }
 const TAB_IDS = ["workers", "millionaires", "mega"];
 let activeTab = (() => {
@@ -371,6 +374,9 @@ function render() {
     setText("rate-" + g.id, locked ? t.lockedRate : cached.rate);
     setText("buy-" + g.id, cached.buy);
     setDisabled("buy-" + g.id, locked || S.money < cost);
+    const qNow = bulkQuote(g);
+    setText("buyx-" + g.id, "x" + qNow.n);
+    setDisabled("buyx-" + g.id, qNow.n < 1);
     const mTarget = (Math.floor(own / 10) + 1) * 10;
     const fillEl = $("mfill-" + g.id) as HTMLElement;
     const pctM = String(Math.round(((own % 10) / 10) * 100));
@@ -699,6 +705,29 @@ addEventListener("pointermove", (e: PointerEvent) => {
   if (e.pointerType === "mouse" || e.pointerType === "pen") lastMoveAt = performance.now();
 }, { passive: true });
 
+function bulkQuote(g: GeneratorDef): { n: number; total: number } {
+  let n = 0, total = 0;
+  const owned = S.owned[g.id] || 0;
+  while (n < 1000) {
+    const c = Math.ceil(g.baseCost * Math.pow(COST_GROWTH, owned + n));
+    if (total + c > S.money) break;
+    total += c; n++;
+  }
+  return { n, total };
+}
+function buyGenMax(g: GeneratorDef) {
+  const q = bulkQuote(g);
+  if (q.n < 1) return;
+  const before = S.owned[g.id] || 0;
+  S.money -= q.total;
+  S.owned[g.id] = before + q.n;
+  invalidateEcon();
+  if ((g.evil || 0) >= 1) playEvilLaugh();
+  const milestone = Math.floor((before + q.n) / 10);
+  if (milestone > Math.floor(before / 10)) toast(tpl(t.milestone2x, { name: genName(g), n: String(milestone * 10) }));
+  checkAchievements();
+  render(); save();
+}
 function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
   S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
