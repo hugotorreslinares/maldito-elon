@@ -171,9 +171,13 @@ function renderLadder(bucket: number) {
   const rows = t.evilLadder || [];
   $("evilLadderList").innerHTML = rows.map((r: any, i: number) => {
     const cls = "lRow" + (i === bucket ? " cur" : i < bucket ? " done" : "");
-    const marker = i === bucket ? '<span class="lRank">TÚ</span>' : "";
+    const marker = i === bucket ? '<span class="lYou">▼ ' + t.evilYou + "</span>" : "";
     return '<li class="' + cls + '"><span class="lRank">#' + (i + 1) + '</span><span class="lName">' + r.name + '<span class="lDesc">' + r.desc + "</span></span>" + marker + "</li>";
   }).join("");
+  setText("evilRung", tpl(t.evilRungNow, { n: String(bucket + 1), total: String(rows.length), name: (rows[bucket] || {}).name || "" }));
+  const cur = $("evilLadderList").querySelector(".lRow.cur") as HTMLElement | null;
+  const det = $("evilLadder") as HTMLDetailsElement;
+  if (cur && det.open) cur.scrollIntoView({ block: "nearest" });
 }
 function evilScore(): number {
   return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness()));
@@ -1026,6 +1030,13 @@ $("ladderHide").addEventListener("click", () => {
   ladderHidden = true;
   try { localStorage.setItem("maldito-elon-ladder", "off"); } catch (e) {}
   renderLadder(evilBucket(evilScore()));
+});
+$("evilLadder").addEventListener("toggle", (ev: Event) => {
+  const det = ev.target as HTMLDetailsElement;
+  if (det.open) {
+    const cur = $("evilLadderList").querySelector(".lRow.cur") as HTMLElement | null;
+    if (cur) cur.scrollIntoView({ block: "nearest" });
+  }
 });
 $("ladderShow").addEventListener("click", () => {
   ladderHidden = false;
