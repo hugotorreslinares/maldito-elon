@@ -35,6 +35,15 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 .evilTrack{height:6px;border-radius:999px;margin-top:8px;position:relative;background:linear-gradient(90deg,#7fa6c9,#9a958a 50%,#c25e4a)}
 #evilMarker{position:absolute;top:50%;left:50%;width:14px;height:14px;border-radius:50%;background:#f5f0e3;border:2px solid #141210;transform:translate(-50%,-50%);transition:left .4s}
 .sickOff{filter:grayscale(.85);opacity:.5}
+#forbesFullList .fName{min-width:120px}
+#forbesFullList{padding-bottom:10px}
+@media(max-width:820px){
+  #forbesFullList .fRow{flex-wrap:wrap;row-gap:2px}
+  #forbesFullList .fName{flex:1 1 150px;min-width:120px}
+  #forbesFullList .fWorth{white-space:normal;text-align:right}
+  #forbesFullList .fState{flex:1 1 100%;white-space:normal;margin-left:38px}
+  body[data-stage="napkin"] .card h3{font-size:25px}
+}
 #evilLadder{margin-top:12px;text-align:left}
 #evilLadder summary{cursor:pointer;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);padding:6px 2px}
 #evilLadderList{list-style:none;margin-top:4px}
