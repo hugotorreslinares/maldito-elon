@@ -106,6 +106,10 @@
     "forbesNextAll": "Superaste a todos en la lista. Ahora solo falta llegar al trillón…",
     "forbesCount": "Has superado a <b>{n}</b> de {total} en la lista",
     "forbesPassed": "📈 ¡Superaste a {name} en la lista Forbes!",
+    "forbesClose": "Cerrar",
+    "forbesYou": "TÚ",
+    "forbesBeaten": "✓ Superado",
+    "forbesLeft": "te faltan {left}",
     "achievements": {
       "firstClick": "🏅 Primer clic: todo imperio empieza así",
       "clicks100": "🏅 100 clics",

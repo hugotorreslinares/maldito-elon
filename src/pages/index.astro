@@ -39,7 +39,7 @@ import "../styles/global.css";
       </div>
       <div class="barWrap"><div class="bar" id="bar"></div></div>
       <p class="barLbl" id="barLbl"></p>
-    <div id="forbesBox">
+    <div id="forbesBox" role="button" tabindex="0">
       <div id="forbesTitle"></div>
       <div id="forbesNext"></div>
       <div id="forbesCount"></div>
@@ -108,6 +108,14 @@ import "../styles/global.css";
       <button class="btn" id="pactYes"></button>
       <button class="btn ghost" id="pactNo"></button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="forbesModal">
+  <div class="card">
+    <h3 id="forbesModalTitle"></h3>
+    <ol id="forbesFullList"></ol>
+    <button class="btn" id="forbesClose"></button>
   </div>
 </div>
 

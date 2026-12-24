@@ -106,6 +106,10 @@
     "forbesNextAll": "You've beaten everyone on the list. Now all that's left is the trillion…",
     "forbesCount": "You've overtaken <b>{n}</b> of {total} on the list",
     "forbesPassed": "📈 You just overtook {name} on the Forbes list!",
+    "forbesClose": "Close",
+    "forbesYou": "YOU",
+    "forbesBeaten": "✓ Beaten",
+    "forbesLeft": "{left} short",
     "achievements": {
       "firstClick": "🏅 First click: every empire starts like this",
       "clicks100": "🏅 100 clicks",

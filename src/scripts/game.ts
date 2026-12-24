@@ -566,6 +566,28 @@ function renderHall() {
   }).join("");
 }
 
+// ---------- Modal Forbes: lista completa con tu posicion ----------
+function buildForbesModal() {
+  const rows = [...FORBES.map((p) => ({ name: p.name, worth: p.worthUsd, you: false })),
+    { name: t.forbesYou, worth: S.totalEarned, you: true }]
+    .sort((a, b) => b.worth - a.worth);
+  $("forbesFullList").innerHTML = rows.map((r, i) => {
+    const passed = !r.you && S.totalEarned >= r.worth;
+    const state = r.you ? "" : passed ? t.forbesBeaten : tpl(t.forbesLeft, { left: fmt(r.worth - S.totalEarned) });
+    const cls = "fRow" + (r.you ? " youRow" : passed ? " passed" : "");
+    return '<li class="' + cls + '"><span class="fRank">#' + (i + 1) + '</span><span class="fName">' + r.name + '</span><span class="fWorth">' + fmt(r.worth) + '</span><span class="fState">' + state + "</span></li>";
+  }).join("");
+}
+function openForbes() { buildForbesModal(); $("forbesModal").classList.add("show"); }
+$("forbesBox").addEventListener("click", openForbes);
+$("forbesBox").addEventListener("keydown", (e: KeyboardEvent) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openForbes(); }
+});
+$("forbesClose").addEventListener("click", () => $("forbesModal").classList.remove("show"));
+$("forbesModal").addEventListener("click", (e: MouseEvent) => {
+  if (e.target === $("forbesModal")) $("forbesModal").classList.remove("show");
+});
+
 // ---------- Pacto con el diablo (evento aleatorio) ----------
 let nextPactAt = Date.now() + 90000 + Math.random() * 90000;
 function openPact() {
@@ -622,6 +644,8 @@ function applyStaticTexts() {
   $("hellReset").textContent = t.hellReset;
   $("trayLbl").textContent = t.trayTiers[trayTierIdx()];
   $("forbesTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
+  $("forbesModalTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
+  $("forbesClose").textContent = t.forbesClose;
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
   $("claimBtn").textContent = t.claimBtn;
