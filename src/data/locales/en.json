@@ -93,6 +93,7 @@
     "streakBonusLine": "🔥 {days}-day streak: your offline earnings are multiplied ×{mult}",
     "lockedRate": "🔒 Unlocks as your fortune grows",
     "unlockedToast": "🔓 Unlocked: {name}!",
+    "milestoneProgress": "Next ×2 in {left} purchases ({owned}/{target})",
     "pactTitle": "😈 Deal with the devil",
     "pactText": "The devil offers you <b>×3 on everything for {sec}s</b>, but empties your box instantly. Deal?",
     "pactAccept": "Accept", "pactDecline": "No way",

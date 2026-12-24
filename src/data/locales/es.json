@@ -93,6 +93,7 @@
     "streakBonusLine": "🔥 Racha de {days} días: tu ganancia offline viene multiplicada ×{mult}",
     "lockedRate": "🔒 Se desbloquea cuando tu fortuna crezca",
     "unlockedToast": "🔓 ¡Desbloqueado: {name}!",
+    "milestoneProgress": "Próximo ×2 en {left} compras ({owned}/{target})",
     "pactTitle": "😈 Pacto con el diablo",
     "pactText": "El diablo te ofrece <b>×3 en todo por {sec} s</b>, pero vacía tu cajita al instante. ¿Sellas el trato?",
     "pactAccept": "Aceptar", "pactDecline": "Ni loco",

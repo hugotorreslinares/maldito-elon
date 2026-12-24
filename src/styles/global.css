@@ -60,6 +60,9 @@ h2 span{color:var(--mut);font-weight:400;font-size:12.5px;text-transform:none;le
 .item .info{flex:1;min-width:0}
 .item .name{font-family:var(--serif);font-size:18px;font-weight:560;letter-spacing:.01em}
 .item .rate{color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.5}
+.mBar{height:2px;background:rgba(245,240,227,.10);margin-top:8px;max-width:230px}
+.mFill{height:100%;width:0%;background:var(--gold);transition:width .25s}
+.mLbl{font-size:11px;color:var(--mut);margin-top:5px;letter-spacing:.04em}
 .item .owned{font-family:var(--serif);font-size:21px;font-weight:560;color:var(--gold);min-width:36px;text-align:right}
 .item.locked{opacity:.5}
 .item.locked .ico{filter:grayscale(1)}

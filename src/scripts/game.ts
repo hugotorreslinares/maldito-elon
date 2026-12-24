@@ -157,7 +157,7 @@ function buildShop() {
     '<div class="item" id="item-' + g.id + '">' +
       '<div class="ico" id="ico-' + g.id + '">' + g.icon + '</div>' +
       '<div class="info"><div class="name" id="name-' + g.id + '">' + genName(g) + '</div>' +
-        '<div class="rate" id="rate-' + g.id + '"></div></div>' +
+        '<div class="rate" id="rate-' + g.id + '"></div><div class="mBar"><div class="mFill" id="mfill-' + g.id + '"></div></div><div class="mLbl" id="mlbl-' + g.id + '"></div></div>' +
       '<div class="owned" id="own-' + g.id + '">0</div>' +
       '<button class="buy" id="buy-' + g.id + '"></button>' +
     '</div>').join("");
@@ -238,6 +238,11 @@ function render() {
     setText("rate-" + g.id, locked ? t.lockedRate : cached.rate);
     setText("buy-" + g.id, cached.buy);
     setDisabled("buy-" + g.id, locked || S.money < cost);
+    const mTarget = (Math.floor(own / 10) + 1) * 10;
+    const fillEl = $("mfill-" + g.id) as HTMLElement;
+    const pctM = String(Math.round(((own % 10) / 10) * 100));
+    if (fillEl.dataset.pct !== pctM) { fillEl.dataset.pct = pctM; fillEl.style.width = pctM + "%"; }
+    setText("mlbl-" + g.id, tpl(t.milestoneProgress, { owned: String(own), target: String(mTarget), left: String(mTarget - own) }));
     if (!locked) {
       if (unlocksPrimed && !unlockedSeen.has(g.id)) { unlockedSeen.add(g.id); toast(tpl(t.unlockedToast, { name: genName(g) })); buzz(20); }
       else unlockedSeen.add(g.id);
