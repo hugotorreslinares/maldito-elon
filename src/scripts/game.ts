@@ -136,7 +136,7 @@ function checkAchievements() {
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1;
+let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1, fireUntil = 0;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
 // Cada negocio tiene su indice de maldad por unidad en generators.json ("evil").
 // Hasta la cafeteria todo es 0 (inocente); el taller de impresiones 3D tambien 0: negocio legitimo.
@@ -277,9 +277,9 @@ function render() {
   const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
   setText("evilState", (t.evilStates || [])[eIdx] || "");
   renderLadder(evilBucket(evil));
-  const pactOn = Date.now() < pactUntil;
+  const fireOn = Date.now() < fireUntil;
   const fireEl = $("hellFire") as HTMLElement;
-  if (fireEl.dataset.on !== String(pactOn)) { fireEl.dataset.on = String(pactOn); fireEl.classList.toggle("on", pactOn); }
+  if (fireEl.dataset.on !== String(fireOn)) { fireEl.dataset.on = String(fireOn); fireEl.classList.toggle("on", fireOn); }
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
     const prev = lastTrayTier; lastTrayTier = tier;
@@ -941,6 +941,7 @@ function openPact() {
 }
 $("pactYes").addEventListener("click", () => {
   pactUntil = Date.now() + 60000;
+  fireUntil = Date.now() + 4000;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
   buzz([60, 40, 60]);
   playEvilLaugh();
@@ -1042,7 +1043,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
