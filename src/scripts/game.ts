@@ -175,9 +175,10 @@ function evilBucket(evil: number): number {
 }
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
-  wrap.style.display = !LADDER_ENABLED || ladderHidden ? "none" : "";
-  ($("ladderShow") as HTMLElement).style.display = LADDER_ENABLED && ladderHidden ? "block" : "none";
-  if (!LADDER_ENABLED || ladderHidden) return;
+  const stageNapkin = uiStage() === "napkin";
+  wrap.style.display = !LADDER_ENABLED || ladderHidden || stageNapkin ? "none" : "";
+  ($("ladderShow") as HTMLElement).style.display = LADDER_ENABLED && ladderHidden && !stageNapkin ? "block" : "none";
+  if (!LADDER_ENABLED || ladderHidden || stageNapkin) return;
   const sig = bucket + ":" + lang;
   if (sig === ladderSig) return;
   ladderSig = sig;
@@ -303,7 +304,8 @@ function render() {
   if (hateWhole > lastHateWhole) { toast(tpl(t.hateUp, { n: String(hateWhole) })); buzz([40, 30, 40]); }
   lastHateWhole = hateWhole;
   const chopEl2 = $("chopBtn") as HTMLElement;
-  const chopOn = S.totalEarned >= 1000000;
+  const megaOwned = GENERATORS.filter((g) => g.tab === "mega").reduce((a, g) => a + (S.owned[g.id] || 0), 0);
+  const chopOn = megaOwned > 0;
   if (chopEl2.dataset.on !== String(chopOn)) { chopEl2.dataset.on = String(chopOn); chopEl2.style.display = chopOn ? "flex" : "none"; }
   const chopRemain = Math.max(0, chopUntil - Date.now());
   const chopPct = chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / CHOP_COOLDOWN_MS))) : "100";
@@ -683,6 +685,7 @@ function doChopClick(e: MouseEvent) {
   if (!e.isTrusted || document.hidden || S.runInvalid) return;
   if (Date.now() < sickDisabledUntil) return;
   if (Date.now() < chopUntil) return;
+  if (!GENERATORS.some((g) => g.tab === "mega" && (S.owned[g.id] || 0) > 0)) return;
   lastClickAt = Date.now();
   chopUntil = Date.now() + CHOP_COOLDOWN_MS;
   const gain = effClickPow() * 2 + effPerSec() * 2;
