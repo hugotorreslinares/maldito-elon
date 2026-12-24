@@ -99,6 +99,7 @@ function fmtDuration(ms: number): string {
   const s = Math.floor(ms / 1000);
   if (s < 60) return s + " " + L.timeUnits[0];
   if (s < 3600) return Math.floor(s / 60) + " " + L.timeUnits[1];
+  if (s >= 172800) return Math.round(s / 86400).toLocaleString(L.numberLocale) + " " + t.dayWord;
   return Math.floor(s / 3600) + " h " + Math.floor((s % 3600) / 60) + " " + L.timeUnits[1];
 }
 function fmtTime(ms: number): string {
@@ -206,6 +207,16 @@ function render() {
   setText("perSecMini", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("pctMini", pctStr + "%");
   setHTML("barLbl", tpl(t.progress, { pct: pctStr, goal: fmt(ELON_GOAL) }));
+  const remaining = ELON_GOAL - S.totalEarned;
+  if (remaining <= 0) {
+    setHTML("etaLbl", t.etaDone);
+  } else {
+    const nowMs = Date.now();
+    while (clickTimes.length && nowMs - clickTimes[0] > 15000) clickTimes.shift();
+    const clickIncome = (clickTimes.length / 15) * effClickPow();
+    const rateNow = effPerSec() + clickIncome;
+    setHTML("etaLbl", rateNow > 0 ? tpl(t.etaText, { time: fmtDuration((remaining / rateNow) * 1000) }) : t.etaInfinite);
+  }
   const passed = FORBES.filter((p) => S.totalEarned >= p.worthUsd);
   const nextForbes = FORBES[passed.length];
   setHTML("forbesNext", nextForbes
@@ -398,7 +409,7 @@ function spawnGolden(zone: HTMLElement) {
 function doCoinClick(e: MouseEvent) {
   if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas
   lastClickAt = Date.now();
-  S.clicks++; earn(effClickPow()); playCoin();
+  S.clicks++; clickTimes.push(Date.now()); earn(effClickPow()); playCoin();
   const zoneEl = $("clickZone");
   if (!goldenActive && S.clicks >= nextGoldenClick) spawnGolden(zoneEl);
   const zone = $("clickZone"), r = zone.getBoundingClientRect();
@@ -439,6 +450,7 @@ const pressMap = new Map<number, { t: number }>();
 let lastMoveAt = 0, lastCountedAt = 0, samePosStreak = 0, lastClickX = -9999, lastClickY = -9999;
 const clickIntervals: number[] = [];
 let periodicScored = false;
+const clickTimes: number[] = [];
 function addBotPoints(n: number) {
   if (S.runInvalid) return;
   S.botScore += n;
