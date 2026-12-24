@@ -80,6 +80,11 @@
     "claimBtn": "Claim my Art Toy",
     "claimInvalid": "That email doesn't look right. Check it and try again.",
     "claimSuccess": "✅ Registered! Save your code: <b>{code}</b>. We'll email you when the Art Toy is ready.",
-    "claimDone": "✅ Your email is already registered. Your code: <b>{code}</b>"
+    "claimDone": "✅ Your email is already registered. Your code: <b>{code}</b>",
+    "elapsedLbl": "Time this run:",
+    "clicksWord": "clicks",
+    "hallTitle": "📜 Hall of Shame: times to a trillion",
+    "hallEmpty": "Nobody has made it on this device yet. The devil is waiting…",
+    "hallNote": "Fastest to slowest. Without a global endpoint, these are this device's times. Reaching a trillion dollars takes days of idle play: in a real economy, that only happens by cheating."
   }
 }

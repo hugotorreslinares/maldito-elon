@@ -98,3 +98,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #claimEmail{flex:1 1 220px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:var(--txt);padding:10px 12px;font-size:16px}
 #claimMsg{margin-top:10px;font-weight:700;color:var(--green);min-height:20px;text-align:center}
 #claimMsg.error{color:#ff7b72}
+#hallBox{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:14px;padding:14px 16px;margin-bottom:18px;text-align:left}
+#hallBox h4{font-size:15px;color:var(--gold);margin-bottom:8px;text-align:center}
+#hallList{list-style:none;max-height:190px;overflow-y:auto;padding-right:4px}
+#hallList li{display:flex;gap:8px;align-items:baseline;padding:5px 6px;border-bottom:1px dashed var(--line);font-size:13px}
+#hallList li:last-child{border-bottom:0}
+#hallList .hRank{font-weight:800;color:var(--gold);min-width:26px}
+#hallList .hTime{font-weight:800;color:var(--txt);white-space:nowrap}
+#hallList .hMeta{color:var(--mut);flex:1}
+#hallList li.hLatest{background:rgba(245,197,66,.10);border-radius:8px}
+#hallNote{color:var(--mut);font-size:12px;margin-top:8px;text-align:center}

@@ -52,11 +52,12 @@ interface SaveState {
   owned: Record<string, number>; upgrades: Record<string, boolean>;
   milestonesSeen: number[]; hellSeen: boolean; startedAt: number; lastSeen: number;
   claimedEmail: string; claimCode: string;
+  completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "" };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [] };
 }
 
 let S: SaveState = fresh();
@@ -81,6 +82,17 @@ function fmt(n: number): string {
     }
   }
   return "$" + Math.round(n);
+}
+function fmtClock(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return Math.floor(s / 3600) + ":" + p(Math.floor((s % 3600) / 60)) + ":" + p(s % 60);
+}
+function fmtDuration(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return s + " " + L.timeUnits[0];
+  if (s < 3600) return Math.floor(s / 60) + " " + L.timeUnits[1];
+  return Math.floor(s / 3600) + " h " + Math.floor((s % 3600) / 60) + " " + L.timeUnits[1];
 }
 function fmtTime(ms: number): string {
   const s = Math.floor(ms / 1000);
@@ -139,6 +151,7 @@ function render() {
   setText("perClick", fmt(S.clickPower) + " " + t.perClickSuffix);
   setText("perSec", fmt(perSec()) + " " + t.perSecSuffix);
   setText("clicks", S.clicks.toLocaleString(L.numberLocale));
+  setText("elapsed", fmtClock(Date.now() - S.startedAt));
   const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
   const pctStr = pct.toFixed(2);
   if (renderedPct !== pctStr) { renderedPct = pctStr; ($("bar") as HTMLElement).style.width = pct + "%"; }
@@ -185,7 +198,9 @@ function earn(amount: number) {
     nextMilestoneIdx++;
   }
   if (S.totalEarned >= ELON_GOAL && !S.hellSeen) {
-    S.hellSeen = true; save();
+    S.hellSeen = true;
+    S.completions.push({ timeMs: Date.now() - S.startedAt, clicks: S.clicks, code: "", date: Date.now() });
+    save(); renderHall();
     $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
     refreshClaimUI();
     setTimeout(() => $("hell").classList.add("show"), 600);
@@ -328,12 +343,43 @@ $("claimForm").addEventListener("submit", (e: Event) => {
   const endpoint = (config as any).claimEndpoint as string;
   if (endpoint) {
     void fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
+      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, timeMs: Date.now() - S.startedAt, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
   }
   msg.classList.remove("error");
   msg.innerHTML = tpl(t.claimSuccess, { code: S.claimCode });
   $("claimForm").style.display = "none";
+  const last = S.completions[S.completions.length - 1];
+  if (last && !last.code) last.code = S.claimCode;
+  save(); renderHall();
 });
+
+// ---------- Salón de la vergüenza: tiempos para llegar al billón ----------
+let globalEntries: Array<{ timeMs: number; clicks: number; code: string; date: number }> = [];
+async function fetchGlobalHall() {
+  const ep = (config as any).leaderboardEndpoint as string;
+  if (!ep) return;
+  try {
+    const res = await fetch(ep, { cache: "no-store" });
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : data.entries;
+    if (Array.isArray(arr)) {
+      globalEntries = arr.filter((e: any) => e && typeof e.timeMs === "number")
+        .map((e: any) => ({ timeMs: e.timeMs, clicks: e.clicks || 0, code: e.code || "", date: e.date || 0 }));
+    }
+  } catch (err) {}
+}
+function renderHall() {
+  const rows = [...S.completions, ...globalEntries].sort((a, b) => a.timeMs - b.timeMs);
+  const list = $("hallList");
+  if (!rows.length) { list.innerHTML = '<li style="justify-content:center;color:var(--mut)">' + t.hallEmpty + "</li>"; return; }
+  const latestDate = Math.max(...rows.map((r) => r.date));
+  list.innerHTML = rows.slice(0, 15).map((r, i) => {
+    const code = r.code ? r.code : "—";
+    const date = r.date ? new Date(r.date).toLocaleDateString(L.numberLocale) : "";
+    const latest = r.date === latestDate && latestDate > 0 ? ' class="hLatest"' : "";
+    return "<li" + latest + '><span class="hRank">' + (i === 0 ? "👑" : "#" + (i + 1)) + '</span><span class="hTime">' + fmtDuration(r.timeMs) + '</span><span class="hMeta">' + r.clicks.toLocaleString(L.numberLocale) + " " + t.clicksWord + (date ? " · " + date : "") + '</span><span class="hMeta" style="flex:none;text-align:right">' + code + "</span></li>";
+  }).join("");
+}
 
 // ---------- Textos estáticos + selector de idioma ----------
 function applyStaticTexts() {
@@ -345,6 +391,10 @@ function applyStaticTexts() {
   $("lblPerClick").textContent = t.statsPerClick;
   $("lblPerSec").textContent = t.statsPerSec;
   $("lblClicks").textContent = t.statsClicks;
+  $("lblElapsed").textContent = t.elapsedLbl;
+  $("hallTitle").textContent = t.hallTitle;
+  $("hallNote").textContent = t.hallNote;
+  renderHall();
   $("coinLbl").textContent = t.clickHere;
   ($("coin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
   ($("miniCoin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
@@ -398,15 +448,20 @@ function doReset() {
 if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t = L.ui; }
 applyStaticTexts();
 buildShop(); buildUpgrades(); load(); render(); refreshClaimUI();
+void fetchGlobalHall().then(() => renderHall());
 // Loop único de 250 ms: devenga por delta real de tiempo y render() solo
 // escribe al DOM si el valor cambió. Cero trabajo en reposo si no hay ingreso.
 let lastTick = Date.now();
 let lastSave = Date.now();
+let lastSecRendered = -1;
 setInterval(() => {
   const now = Date.now();
   const dt = Math.max(0, Math.min(OFFLINE_CAP_SEC, (now - lastTick) / 1000));
   lastTick = now;
   const r = perSec();
+  const sec = Math.floor(now / 1000);
   if (r > 0 && dt > 0) { earn(r * dt); render(); }
+  else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
+  lastSecRendered = sec;
   if (now - lastSave >= 5000) { lastSave = now; save(); }
 }, 250);

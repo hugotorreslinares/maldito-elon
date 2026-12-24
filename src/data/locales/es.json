@@ -80,6 +80,11 @@
     "claimBtn": "Reclamar mi Art Toy",
     "claimInvalid": "Ese correo no se ve bien. Revísalo e intenta otra vez.",
     "claimSuccess": "✅ ¡Registrado! Guarda tu código: <b>{code}</b>. Te escribiremos al correo cuando el Art Toy esté listo.",
-    "claimDone": "✅ Ya registraste tu correo. Tu código: <b>{code}</b>"
+    "claimDone": "✅ Ya registraste tu correo. Tu código: <b>{code}</b>",
+    "elapsedLbl": "Tiempo en esta vida:",
+    "clicksWord": "clics",
+    "hallTitle": "📜 Salón de la vergüenza: tiempos al billón",
+    "hallEmpty": "Todavía nadie llegó en este dispositivo. El diablo está esperando…",
+    "hallNote": "Del más rápido al más lento. Sin endpoint global, son los tiempos de este dispositivo. Llegar a un trillón de dólares tarda días de juego idle: en la economía real, eso solo pasa con trampa."
   }
 }
