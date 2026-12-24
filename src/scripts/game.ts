@@ -337,6 +337,7 @@ function render() {
     const prevStage = lastStage;
     lastStage = stage;
     document.body.dataset.stage = stage;
+    setText("coinLbl", stage === "napkin" ? t.clickWork : t.clickHere);
     if (prevStage !== null && STAGE_ORDER[stage] > STAGE_ORDER[prevStage]) {
       toast(stage === "diabolic" ? t.stageDiabolic : stage === "mega" ? t.stageMega : t.stageElegant);
       buzz(stage === "diabolic" ? [60, 40, 60] : 30);
@@ -431,6 +432,7 @@ function render() {
     if (btn.dataset.aff !== String(has)) { btn.dataset.aff = String(has); btn.classList.toggle("hasAffordable", has); }
     const unlocked = S.totalEarned >= (TAB_MIN_COST[tb] || 0);
     if (btn.disabled === unlocked) btn.disabled = !unlocked;
+    if (btn.dataset.locked !== String(unlocked)) { btn.dataset.locked = String(unlocked); btn.style.display = unlocked ? "" : "none"; }
     btn.classList.toggle("active", tb === activeTab);
     btn.setAttribute("aria-selected", String(tb === activeTab));
   });
@@ -1252,7 +1254,7 @@ function applyStaticTexts() {
   $("hallTitle").textContent = t.hallTitle;
   $("hallNote").textContent = t.hallNote;
   renderHall();
-  $("coinLbl").textContent = t.clickHere;
+  $("coinLbl").textContent = uiStage() === "napkin" ? t.clickWork : t.clickHere;
   ($("coin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
   ($("miniCoin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
   $("tagline").textContent = t.tagline;
@@ -1369,6 +1371,7 @@ function doReset() {
 }
 
 if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t = L.ui; }
+if (window.innerWidth > 820) ($("upgradesBox") as HTMLDetailsElement).open = true;
 applyStaticTexts();
 buildShop(); buildUpgrades(); load(); rebuildPileFromProgress(); render(); refreshClaimUI();
 void fetchGlobalHall().then(() => renderHall());

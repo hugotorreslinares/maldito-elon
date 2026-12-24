@@ -80,12 +80,14 @@ import "../styles/global.css";
       <h2><span id="shopTitle"></span> <span id="shopSub"></span></h2>
       <div class="tabs" role="tablist">
       <button class="tabBtn" id="tab-workers" role="tab" type="button"></button>
-      <button class="tabBtn" id="tab-millionaires" role="tab" type="button" disabled></button>
-      <button class="tabBtn" id="tab-mega" role="tab" type="button" disabled></button>
+      <button class="tabBtn" id="tab-millionaires" role="tab" type="button" disabled style="display:none"></button>
+      <button class="tabBtn" id="tab-mega" role="tab" type="button" disabled style="display:none"></button>
     </div>
     <div id="shop"></div>
-      <h2 style="margin-top:18px"><span id="upgTitle"></span> <span id="upgSub"></span></h2>
-      <div id="upgrades"></div>
+      <details id="upgradesBox">
+        <summary><h2 style="margin-top:18px;margin-bottom:0"><span id="upgTitle"></span> <span id="upgSub"></span></h2></summary>
+        <div id="upgrades"></div>
+      </details>
     </section>
   </main>
 
