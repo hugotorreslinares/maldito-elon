@@ -155,6 +155,20 @@
       "Local bottled water now 20% more expensive"
     ],
     "evilStates": ["Saint", "Good", "Neutral", "Bad", "Very bad", "Diabolical"],
+    "evilLadderTitle": "Evil ladder",
+    "ladderHide": "Hide ladder",
+    "evilLadder": [
+      { "name": "Hungry hen thief", "desc": "Stole a hen because he was hungry. Almost forgivable." },
+      { "name": "Neighbor mooching your power cable", "desc": "Someone else's electricity lights up fine too." },
+      { "name": "Office lunch thief", "desc": "That yogurt wasn't his. Everyone knows it." },
+      { "name": "WhatsApp granny scammer", "desc": "Specialty: the fake 'inheritance'." },
+      { "name": "Park-selling politician", "desc": "The public park is now a mall." },
+      { "name": "River-polluting executive", "desc": "The river changed color. So did the bill." },
+      { "name": "Bought-media mogul", "desc": "The news now adores him. What a coincidence." },
+      { "name": "Tiny tyrant boss of his own company", "desc": "No democracy in his office since 1998." },
+      { "name": "Water-privatizing multimillionaire", "desc": "Water now comes with a monthly subscription." },
+      { "name": "Cannibal planet-destroying megamillionaire", "desc": "He eats the credit, the budget… and the planet. For fun." }
+    ],
     "verdictBad": "😈 The devil smiles and takes note.",
     "dilemmas": [
       { "id": "tuit", "title": "🐦 The 3 a.m. tweet", "text": "Your accidental tweet just moved the market. Delete it and apologize, or let the chaos make you rich.", "choices": ["Delete it and apologize", "Leave it: chaos pays"] },

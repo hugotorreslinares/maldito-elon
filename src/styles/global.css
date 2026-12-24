@@ -35,6 +35,16 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 .evilTrack{height:6px;border-radius:999px;margin-top:8px;position:relative;background:linear-gradient(90deg,#7fa6c9,#9a958a 50%,#c25e4a)}
 #evilMarker{position:absolute;top:50%;left:50%;width:14px;height:14px;border-radius:50%;background:#f5f0e3;border:2px solid #141210;transform:translate(-50%,-50%);transition:left .4s}
 .sickOff{filter:grayscale(.85);opacity:.5}
+#evilLadder{margin-top:12px;text-align:left}
+#evilLadder summary{cursor:pointer;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);padding:6px 2px}
+#evilLadderList{list-style:none;margin-top:4px}
+#evilLadderList .lRow{display:flex;gap:8px;align-items:baseline;padding:5px 6px;border-bottom:1px solid var(--line);font-size:12.5px}
+#evilLadderList .lRank{font-family:var(--serif);color:var(--gold);min-width:24px}
+#evilLadderList .lName{flex:1;min-width:0}
+#evilLadderList .lDesc{display:block;color:var(--mut);font-size:11px;font-weight:400}
+#evilLadderList .lRow.done{opacity:.5}
+#evilLadderList .lRow.cur{background:rgba(194,94,74,.16);border-radius:6px;font-weight:700}
+#ladderHide{background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px;display:block;margin-left:auto}
 #forbesBox{margin-top:26px}
 #clickZone{display:flex;flex-direction:column;align-items:center}
 #clickZone .clickSpacer{display:none}

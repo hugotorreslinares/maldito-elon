@@ -155,6 +155,20 @@
       "Agua embotellada local ahora 20% más cara"
     ],
     "evilStates": ["Santo", "Bueno", "Neutro", "Malo", "Muy malo", "Diabólico"],
+    "evilLadderTitle": "Escalera de maldad",
+    "ladderHide": "Ocultar escalera",
+    "evilLadder": [
+      { "name": "Ladrón de gallinas hambriento", "desc": "Robó una gallina porque tenía hambre. Casi perdonable." },
+      { "name": "Vecino que se cuelga de tu cable", "desc": "La luz ajena también alumbra." },
+      { "name": "Ladrón de almuerzos de oficina", "desc": "Ese yogur no era suyo. Todos lo saben." },
+      { "name": "Estafador de abuelitas por WhatsApp", "desc": "Su especialidad: la «herencia» falsa." },
+      { "name": "Político vendedor de parques", "desc": "El parque público ahora es un centro comercial." },
+      { "name": "Directivo que contamina un río", "desc": "El río cambió de color. La factura también." },
+      { "name": "Magnate de medios comprados", "desc": "Las noticias ahora lo adoran. Qué casualidad." },
+      { "name": "Jefecito dictador de su empresa", "desc": "En su oficina no hay democracia desde 1998." },
+      { "name": "Multimillonario privatizador del agua", "desc": "El agua ahora tiene suscripción mensual." },
+      { "name": "Megamillonario caníbal destructor de planetas", "desc": "Se come el mérito, el presupuesto… y el planeta. Por gusto." }
+    ],
     "verdictBad": "😈 El diablo sonríe y toma nota.",
     "dilemmas": [
       { "id": "tuit", "title": "🐦 El tuit de las 3 a.m.", "text": "Tu tuit accidental movió el mercado. Puedes borrarlo y pedir disculpas, o dejar que el caos te haga rico.", "choices": ["Borrarlo y disculparte", "Dejarlo: el caos paga"] },

@@ -4,5 +4,6 @@
   "costGrowth": 1.2,
   "incomeScale": 0.55,
   "claimEndpoint": "",
-  "leaderboardEndpoint": ""
+  "leaderboardEndpoint": "",
+  "evilLadderEnabled": true
 }

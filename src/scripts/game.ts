@@ -145,6 +145,35 @@ function evilFromBusiness(): number {
   GENERATORS.forEach((g) => { p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10); });
   return Math.min(115, p);
 }
+const LADDER_ENABLED = (config as any).evilLadderEnabled !== false;
+let ladderHidden = (() => { try { return localStorage.getItem("maldito-elon-ladder") === "off"; } catch (e) { return false; } })();
+let ladderSig = "";
+function evilBucket(evil: number): number {
+  if (evil <= -10) return 0;
+  if (evil <= 0) return 1;
+  if (evil <= 15) return 2;
+  if (evil <= 30) return 3;
+  if (evil <= 45) return 4;
+  if (evil <= 60) return 5;
+  if (evil <= 75) return 6;
+  if (evil <= 85) return 7;
+  if (evil <= 95) return 8;
+  return 9;
+}
+function renderLadder(bucket: number) {
+  const wrap = $("evilLadderWrap") as HTMLElement;
+  wrap.style.display = !LADDER_ENABLED || ladderHidden ? "none" : "";
+  if (!LADDER_ENABLED || ladderHidden) return;
+  const sig = bucket + ":" + lang;
+  if (sig === ladderSig) return;
+  ladderSig = sig;
+  const rows = t.evilLadder || [];
+  $("evilLadderList").innerHTML = rows.map((r: any, i: number) => {
+    const cls = "lRow" + (i === bucket ? " cur" : i < bucket ? " done" : "");
+    const marker = i === bucket ? '<span class="lRank">TÚ</span>' : "";
+    return '<li class="' + cls + '"><span class="lRank">#' + (i + 1) + '</span><span class="lName">' + r.name + '<span class="lDesc">' + r.desc + "</span></span>" + marker + "</li>";
+  }).join("");
+}
 function evilScore(): number {
   return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness()));
 }
@@ -221,6 +250,7 @@ function render() {
   if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
   const eIdx = evil <= -50 ? 0 : evil < -10 ? 1 : evil <= 10 ? 2 : evil < 50 ? 3 : evil < 80 ? 4 : 5;
   setText("evilState", (t.evilStates || [])[eIdx] || "");
+  renderLadder(evilBucket(evil));
   const pactOn = Date.now() < pactUntil;
   const fireEl = $("hellFire") as HTMLElement;
   if (fireEl.dataset.on !== String(pactOn)) { fireEl.dataset.on = String(pactOn); fireEl.classList.toggle("on", pactOn); }
@@ -826,7 +856,7 @@ const DILEMMAS: DilemmaDef[] = [
   { id: "mansion", icon: "🌴", choices: [{ moneyPct: 0.15, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
   { id: "paraiso", icon: "🧾", choices: [{ moneyPct: 0, karma: -3, buffSecs: 240, buffFactor: 1.25 }, { moneyPct: -0.05, karma: 2 }] },
   { id: "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
-  { id": "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
+  { id: "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
   { id: "agua", icon: "💧", choices: [{ moneyPct: 0.12, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
@@ -924,6 +954,9 @@ function applyStaticTexts() {
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
+  $("evilLadderTitle").textContent = t.evilLadderTitle;
+  $("ladderHide").textContent = t.ladderHide;
+  ladderSig = ""; renderLadder(evilBucket(evilScore()));
   const tickItems = (t.ticker || []).map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>').join("");
   $("tickerTrack").innerHTML = tickItems + tickItems;
   $("claimTitle").textContent = t.claimTitle;
@@ -946,6 +979,11 @@ async function setLanguage(next: Lang) {
 $("langEs").addEventListener("click", () => { void setLanguage("es"); });
 $("langEn").addEventListener("click", () => { void setLanguage("en"); });
 
+$("ladderHide").addEventListener("click", () => {
+  ladderHidden = true;
+  try { localStorage.setItem("maldito-elon-ladder", "off"); } catch (e) {}
+  renderLadder(evilBucket(evilScore()));
+});
 $("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); toast(t.hellStayToast); render(); });
 $("hellReset").addEventListener("click", doReset);
 $("hellBtn").addEventListener("click", () => {
