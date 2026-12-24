@@ -1,7 +1,7 @@
 [
-  { "id": "dedos",   "name": "Dedos de acero",                              "desc": "Tu clic vale ×2",  "cost": 500,         "mult": 2 },
-  { "id": "mouse",   "name": "Mouse gamer RGB",                             "desc": "Tu clic vale ×2",  "cost": 10000,       "mult": 2 },
-  { "id": "guantes", "name": "Guantes de oro macizo",                       "desc": "Tu clic vale ×3",  "cost": 500000,      "mult": 3 },
-  { "id": "iaClick", "name": "IA que clickea por ti (y te enseña)",         "desc": "Tu clic vale ×5",  "cost": 50000000,    "mult": 5 },
-  { "id": "tweet",   "name": "Un tuit tuyo se vuelve viral",                "desc": "Tu clic vale ×10", "cost": 1000000000,  "mult": 10 }
+  { "id": "dedos",   "nameKey": "dedos",   "cost": 500,         "mult": 2 },
+  { "id": "mouse",   "nameKey": "mouse",   "cost": 10000,       "mult": 2 },
+  { "id": "guantes", "nameKey": "guantes", "cost": 500000,      "mult": 3 },
+  { "id": "iaClick", "nameKey": "iaClick", "cost": 50000000,    "mult": 5 },
+  { "id": "tweet",   "nameKey": "tweet",   "cost": 1000000000,  "mult": 10 }
 ]

@@ -2,30 +2,42 @@
 import generatorsData from "../data/generators.json";
 import upgradesData from "../data/click-upgrades.json";
 import config from "../data/config.json";
+import es from "../data/locales/es.json";
+import en from "../data/locales/en.json";
 
 const ELON_GOAL: number = config.elonGoal;
 const SAVE_KEY = "maldito-elon-save-v1";
+const LANG_KEY = "maldito-elon-lang";
 const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
 
-interface GeneratorDef { id: string; icon: string; name: string; baseCost: number; baseRate: number; }
-interface UpgradeDef { id: string; name: string; desc: string; cost: number; mult: number; }
+interface GeneratorDef { id: string; icon: string; nameKey: string; baseCost: number; baseRate: number; }
+interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
 
 // Para agregar un upgrade/negocio nuevo: SOLO agrega una entrada en
-// src/data/generators.json o src/data/click-upgrades.json. Cero código.
+// src/data/generators.json o click-upgrades.json + su texto en
+// src/data/locales/es.json y en.json. Cero código.
 const GENERATORS = generatorsData as GeneratorDef[];
 const CLICK_UPGRADES = upgradesData as UpgradeDef[];
 
-const MILESTONES: Array<[number, string]> = [
-  [1000000, "💰 Millonario. Elon ya empezó a mirar feo."],
-  [10000000, "🚗 Primeros $10 M. Hora de comprar un carro ridículo."],
-  [100000000, "🏦 $100 M. Ya tienes más que varios países pequeños."],
-  [1000000000, "🤑 ¡Mil millones! Bienvenido al club que nadie quiere."],
-  [10000000000, "📱 $10 mil millones. Dueño de medio internet."],
-  [100000000000, "👀 $100 mil millones. Elon Musk está sudando."],
-  [500000000000, "🔥 $500 mil millones. El diablo ya está afilando las uñas…"],
-  [900000000000, "😈 $900 mil millones. Falta poco. Él ya viene bajando…"],
-];
+type Lang = "es" | "en";
+const LOCALES: Record<Lang, any> = { es, en };
+function detectLang(): Lang {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "es" || saved === "en") return saved;
+  } catch (e) {}
+  return (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+}
+let lang: Lang = detectLang();
+let L: any = LOCALES[lang];       // locale activo completo
+let t: any = L.ui;                // textos de UI del locale activo
+
+function tpl(str: string, vars: Record<string, string>): string {
+  return Object.entries(vars).reduce((acc, [k, v]) => acc.split("{" + k + "}").join(v), str);
+}
+
+const MILESTONE_THRESHOLDS = [1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 500000000000, 900000000000];
 
 interface SaveState {
   money: number; totalEarned: number; clicks: number; clickPower: number;
@@ -42,34 +54,30 @@ let S: SaveState = fresh();
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 function toast(msg: string) {
-  const t = document.getElementById("toast")!;
-  t.textContent = msg; t.classList.add("show");
+  const el = document.getElementById("toast")!;
+  el.textContent = msg; el.classList.add("show");
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
 }
 
 function fmt(n: number): string {
-  if (n < 1000) return "$" + n.toLocaleString("es-CO", { maximumFractionDigits: n % 1 ? 1 : 0 });
-  const units: Array<[number, string, string]> = [
-    [1e12, " billón", " billones"],
-    [1e9, " mil millones", " mil millones"],
-    [1e6, " millón", " millones"],
-    [1e3, " mil", " mil"],
-  ];
-  for (const [v, sing, plur] of units) {
-    if (n >= v) {
-      const x = n / v;
-      const num = x >= 100 ? Math.round(x).toLocaleString("es-CO") : x.toLocaleString("es-CO", { maximumFractionDigits: 2 });
-      return "$" + num + (x === 1 ? sing : plur);
+  const loc = L.numberLocale as string;
+  if (n < 1000) return "$" + n.toLocaleString(loc, { maximumFractionDigits: n % 1 ? 1 : 0 });
+  const steps = [1e12, 1e9, 1e6, 1e3];
+  for (let i = 0; i < steps.length; i++) {
+    if (n >= steps[i]) {
+      const x = n / steps[i];
+      const num = x >= 100 ? Math.round(x).toLocaleString(loc) : x.toLocaleString(loc, { maximumFractionDigits: 2 });
+      return "$" + num + (x === 1 ? L.units[i][0] : L.units[i][1]);
     }
   }
   return "$" + Math.round(n);
 }
 function fmtTime(ms: number): string {
   const s = Math.floor(ms / 1000);
-  if (s < 60) return s + " s";
-  if (s < 3600) return Math.floor(s / 60) + " min";
-  return Math.floor(s / 3600) + " h";
+  if (s < 60) return s + " " + L.timeUnits[0];
+  if (s < 3600) return Math.floor(s / 60) + " " + L.timeUnits[1];
+  return Math.floor(s / 3600) + " " + L.timeUnits[2];
 }
 
 function genCost(g: GeneratorDef): number { return Math.ceil(g.baseCost * Math.pow(COST_GROWTH, S.owned[g.id] || 0)); }
@@ -78,6 +86,9 @@ function genRate(g: GeneratorDef): number {
   return g.baseRate * n * Math.pow(2, Math.floor(n / 10)); // x2 cada 10 unidades
 }
 function perSec(): number { return GENERATORS.reduce((a, g) => a + genRate(g), 0); }
+function genName(g: GeneratorDef): string { return L.generators[g.nameKey] || g.nameKey; }
+function upgName(u: UpgradeDef): string { return (L.upgrades[u.nameKey] || {}).name || u.nameKey; }
+function upgDesc(u: UpgradeDef): string { return (L.upgrades[u.nameKey] || {}).desc || ""; }
 
 const $ = (id: string) => document.getElementById(id)!;
 const shopEl = $("shop"), upgEl = $("upgrades");
@@ -86,7 +97,7 @@ function buildShop() {
   shopEl.innerHTML = GENERATORS.map((g) =>
     '<div class="item">' +
       '<div class="ico">' + g.icon + '</div>' +
-      '<div class="info"><div class="name">' + g.name + '</div>' +
+      '<div class="info"><div class="name">' + genName(g) + '</div>' +
         '<div class="rate" id="rate-' + g.id + '"></div></div>' +
       '<div class="owned" id="own-' + g.id + '">0</div>' +
       '<button class="buy" id="buy-' + g.id + '"></button>' +
@@ -96,7 +107,7 @@ function buildShop() {
 function buildUpgrades() {
   upgEl.innerHTML = CLICK_UPGRADES.map((u) =>
     '<div class="upg" id="upg-' + u.id + '">' +
-      '<div><div style="font-weight:700">' + u.name + '</div><div class="rate">' + u.desc + '</div></div>' +
+      '<div><div style="font-weight:700">' + upgName(u) + '</div><div class="rate">' + upgDesc(u) + '</div></div>' +
       '<button class="buy" id="buyu-' + u.id + '"></button>' +
     '</div>').join("");
   CLICK_UPGRADES.forEach((u) => $("buyu-" + u.id).addEventListener("click", () => buyUpgrade(u)));
@@ -104,35 +115,35 @@ function buildUpgrades() {
 
 function render() {
   $("balance").textContent = fmt(Math.floor(S.money));
-  $("perClick").textContent = fmt(S.clickPower) + " / clic";
-  $("perSec").textContent = fmt(perSec()) + " / s";
-  $("clicks").textContent = S.clicks.toLocaleString("es-CO");
+  $("perClick").textContent = fmt(S.clickPower) + " " + t.perClickSuffix;
+  $("perSec").textContent = fmt(perSec()) + " " + t.perSecSuffix;
+  $("clicks").textContent = S.clicks.toLocaleString(L.numberLocale);
   const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
   ($("bar") as HTMLElement).style.width = pct + "%";
-  $("barLbl").innerHTML = "Vas en <b>" + pct.toFixed(2) + "%</b> hacia la fortuna de Elon (" + fmt(ELON_GOAL) + ")";
+  $("barLbl").innerHTML = tpl(t.progress, { pct: pct.toFixed(2), goal: fmt(ELON_GOAL) });
   GENERATORS.forEach((g) => {
     const cost = genCost(g), own = S.owned[g.id] || 0;
     $("own-" + g.id).textContent = String(own);
     $("rate-" + g.id).textContent = own > 0
-      ? fmt(genRate(g)) + " / s en total · cuesta " + fmt(cost)
-      : fmt(g.baseRate) + " / s cada uno · cuesta " + fmt(cost);
-    const b = $("buy-" + g.id) as HTMLButtonElement; b.disabled = S.money < cost; b.textContent = "Comprar · " + fmt(cost);
+      ? tpl(t.rateTotal, { rate: fmt(genRate(g)), cost: fmt(cost) })
+      : tpl(t.rateEach, { rate: fmt(g.baseRate), cost: fmt(cost) });
+    const b = $("buy-" + g.id) as HTMLButtonElement; b.disabled = S.money < cost; b.textContent = tpl(t.buy, { cost: fmt(cost) });
   });
   CLICK_UPGRADES.forEach((u) => {
     const b = $("buyu-" + u.id) as HTMLButtonElement, row = $("upg-" + u.id) as HTMLElement;
-    if (S.upgrades[u.id]) { b.disabled = true; b.textContent = "✓ Comprado"; row.style.opacity = ".55"; }
-    else { b.disabled = S.money < u.cost; b.textContent = "Comprar · " + fmt(u.cost); }
+    if (S.upgrades[u.id]) { b.disabled = true; b.textContent = t.bought; row.style.opacity = ".55"; }
+    else { b.disabled = S.money < u.cost; b.textContent = tpl(t.buy, { cost: fmt(u.cost) }); }
   });
 }
 
 function earn(amount: number) {
   S.money += amount; S.totalEarned += amount;
-  for (const m of MILESTONES) {
-    if (S.totalEarned >= m[0] && !S.milestonesSeen.includes(m[0])) { S.milestonesSeen.push(m[0]); toast(m[1]); }
-  }
+  MILESTONE_THRESHOLDS.forEach((th, i) => {
+    if (S.totalEarned >= th && !S.milestonesSeen.includes(th)) { S.milestonesSeen.push(th); toast(L.milestones[i]); }
+  });
   if (S.totalEarned >= ELON_GOAL && !S.hellSeen) {
     S.hellSeen = true; save();
-    $("hellTxt").innerHTML = "Acumulaste <b>" + fmt(S.totalEarned) + "</b> en <b>" + fmtTime(Date.now() - S.startedAt) + "</b> con <b>" + S.clicks.toLocaleString("es-CO") + "</b> clics. Tanto como el hombre más rico del planeta.";
+    $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
     setTimeout(() => $("hell").classList.add("show"), 600);
   }
 }
@@ -150,22 +161,21 @@ function playCoin() {
     [1, 1.335].forEach((f, i) => {
       const o = audioCtx!.createOscillator(), g = audioCtx!.createGain();
       o.type = "triangle"; o.frequency.value = base * f;
-      const t = t0 + i * 0.07;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      const tt = t0 + i * 0.07;
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.16, tt + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.22);
       o.connect(g).connect(audioCtx!.destination);
-      o.start(t); o.stop(t + 0.25);
+      o.start(tt); o.stop(tt + 0.25);
     });
   } catch (e) {}
 }
-function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; }
+function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; $("soundBtn").title = t.soundTitle; }
 $("soundBtn").addEventListener("click", () => {
   soundOn = !soundOn;
   try { localStorage.setItem("maldito-elon-sound", soundOn ? "on" : "off"); } catch (e) {}
   renderSoundBtn(); if (soundOn) playCoin();
 });
-renderSoundBtn();
 
 // ---------- Cajita: el dinero que cae se apila ----------
 const pileEl = $("pile");
@@ -206,13 +216,13 @@ function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
   S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
   const n = S.owned[g.id];
-  if (n % 10 === 0) toast("⭐ " + g.name + " x" + n + ": ¡producción ×2 automática!");
+  if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
   render(); save();
 }
 function buyUpgrade(u: UpgradeDef) {
   if (S.upgrades[u.id] || S.money < u.cost) return;
   S.money -= u.cost; S.upgrades[u.id] = true; S.clickPower *= u.mult;
-  toast("👆 " + u.name + ": tu clic ahora vale " + fmt(S.clickPower));
+  toast(tpl(t.clickUpgradeToast, { name: upgName(u), power: fmt(S.clickPower) }));
   render(); save();
 }
 
@@ -226,7 +236,7 @@ function load() {
     if (elapsedSec >= 60 && rate > 0) {
       const gained = rate * elapsedSec;
       earn(gained);
-      $("offlineTxt").innerHTML = "Estuviste fuera <b>" + fmtTime(elapsedSec * 1000) + "</b> y tus negocios ganaron <b>" + fmt(gained) + "</b> (" + fmt(rate) + "/s, como si hubieras estado jugando).";
+      $("offlineTxt").innerHTML = tpl(t.offlineText, { time: fmtTime(elapsedSec * 1000), gained: fmt(gained), rate: fmt(rate) });
       $("offlineModal").classList.add("show");
     }
   } catch (e) { S = fresh(); }
@@ -235,19 +245,59 @@ $("offlineOk").addEventListener("click", () => { $("offlineModal").classList.rem
 addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
-$("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); toast("😈 Bienvenido al infierno. Aquí el dinero también rinde."); render(); });
+// ---------- Textos estáticos + selector de idioma ----------
+function applyStaticTexts() {
+  document.title = t.title;
+  document.documentElement.lang = lang;
+  $("goalLbl").textContent = fmt(ELON_GOAL);
+  $("sub1").textContent = t.subtitle1;
+  $("sub2").textContent = t.subtitle2;
+  $("lblPerClick").textContent = t.statsPerClick;
+  $("lblPerSec").textContent = t.statsPerSec;
+  $("lblClicks").textContent = t.statsClicks;
+  $("coinLbl").textContent = t.clickHere;
+  ($("coin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
+  $("tagline").textContent = t.tagline;
+  $("shopTitle").textContent = t.shopTitle;
+  $("shopSub").textContent = t.shopSub;
+  $("upgTitle").textContent = t.clickUpgradesTitle;
+  $("upgSub").textContent = t.clickUpgradesSub;
+  $("footerTxt").textContent = t.footer;
+  $("hellBtn").textContent = t.resetBtn;
+  $("offlineTitle").textContent = t.offlineTitle;
+  $("offlineOk").textContent = t.offlineOk;
+  $("hellTitle").textContent = t.hellTitle;
+  $("hellBody").innerHTML = t.hellBody;
+  $("hellStay").textContent = t.hellStay;
+  $("hellReset").textContent = t.hellReset;
+  $("trayLbl").textContent = t.trayLabel;
+  ($("langEs") as HTMLElement).classList.toggle("active", lang === "es");
+  ($("langEn") as HTMLElement).classList.toggle("active", lang === "en");
+  renderSoundBtn();
+}
+function setLanguage(next: Lang) {
+  lang = next; L = LOCALES[lang]; t = L.ui;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyStaticTexts();
+  buildShop(); buildUpgrades(); render();
+}
+$("langEs").addEventListener("click", () => setLanguage("es"));
+$("langEn").addEventListener("click", () => setLanguage("en"));
+
+$("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); toast(t.hellStayToast); render(); });
 $("hellReset").addEventListener("click", doReset);
 $("hellBtn").addEventListener("click", () => {
-  if (confirm("¿Reiniciar todo y volver a ser pobre? Se borra tu partida.")) doReset();
+  if (confirm(t.resetConfirm)) doReset();
 });
 function doReset() {
   S = fresh(); save();
+  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
   ["offlineModal", "hell"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render();
-  toast("Nueva vida. $0 pesitos. A darle.");
+  toast(t.resetToast);
 }
 
-$("goalLbl").textContent = fmt(ELON_GOAL);
+applyStaticTexts();
 buildShop(); buildUpgrades(); load(); render();
 setInterval(() => { const r = perSec(); if (r > 0) earn(r / 10); }, 100);
 setInterval(() => { render(); }, 1000);

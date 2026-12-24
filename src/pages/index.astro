@@ -16,55 +16,56 @@ import "../styles/global.css";
 <body>
   <header>
     <h1>Maldito <span class="elon">Elon</span></h1>
-    <p class="sub">Haz clic, compra negocios y acumula tanto como <b>Elon Musk</b>: <b id="goalLbl"></b>.<br />Pero ojo: si lo alcanzas… el diablo viene por tu alma.</p>
+    <div id="langSwitch"><button id="langEs" type="button">ES</button><button id="langEn" type="button">EN</button></div>
+    <p class="sub"><span id="sub1"></span> <b>Elon Musk</b>: <b id="goalLbl"></b>.<br /><span id="sub2"></span></p>
   </header>
 
   <main>
     <section class="panel" id="clickZone">
       <div class="balance" id="balance">$0</div>
       <div class="stats">
-        <span>Por clic: <b id="perClick">$1</b></span>
-        <span>Por segundo: <b id="perSec">$0</b></span>
-        <span>Clics: <b id="clicks">0</b></span>
+        <span><span id="lblPerClick"></span> <b id="perClick">$1</b></span>
+        <span><span id="lblPerSec"></span> <b id="perSec">$0</b></span>
+        <span><span id="lblClicks"></span> <b id="clicks">0</b></span>
       </div>
       <div class="barWrap"><div class="bar" id="bar"></div></div>
       <p class="barLbl" id="barLbl"></p>
       <div style="height:14px"></div>
-      <button id="coin" aria-label="Hacer clic para ganar dinero">$<small>CLIC AQUÍ</small></button>
-      <p style="color:var(--mut);font-size:13px;margin-top:16px">Cada clic = dinero cayendo a tu cajita. Sin trabajar. Como los ricos.</p>
+      <button id="coin" aria-label="">$<small id="coinLbl"></small></button>
+      <p id="tagline" style="color:var(--mut);font-size:13px;margin-top:16px"></p>
       <button id="soundBtn" aria-label="Activar o silenciar sonido de moneda" title="Sonido de moneda">🔊</button>
-      <div id="tray" aria-hidden="true"><span class="trayLbl">TU CAJITA</span><div id="pile"></div></div>
+      <div id="tray" aria-hidden="true"><span class="trayLbl" id="trayLbl"></span><div id="pile"></div></div>
     </section>
 
     <section class="panel">
-      <h2>Negocios e upgrades <span>— producen dinero solos, incluso mientras no juegas</span></h2>
+      <h2><span id="shopTitle"></span> <span id="shopSub"></span></h2>
       <div id="shop"></div>
-      <h2 style="margin-top:18px">Mejora tu clic <span>— de una sola compra</span></h2>
+      <h2 style="margin-top:18px"><span id="upgTitle"></span> <span id="upgSub"></span></h2>
       <div id="upgrades"></div>
     </section>
   </main>
 
-  <footer>El progreso se guarda solo en este teléfono/navegador. Ganas igual aunque cierres la app (hasta 8 horas).</footer>
-  <button id="hellBtn">Reiniciar partida</button>
+  <footer id="footerTxt"></footer>
+  <button id="hellBtn"></button>
 
   <div class="modal" id="offlineModal">
     <div class="card">
       <div style="font-size:52px">🌙</div>
-      <h3>Mientras no estabas…</h3>
+      <h3 id="offlineTitle"></h3>
       <p id="offlineTxt"></p>
-      <button class="btn" id="offlineOk">¡A seguir tumbando plata!</button>
+      <button class="btn" id="offlineOk"></button>
     </div>
   </div>
 
   <div class="modal" id="hell">
     <div class="card">
       <div class="devil">😈</div>
-      <h3>Llegaste a la fortuna de Elon</h3>
+      <h3 id="hellTitle"></h3>
       <p id="hellTxt"></p>
-      <p>La avaricia no se perdona. El diablo te lleva al infierno… <b>pero tu dinero se queda contigo.</b></p>
+      <p id="hellBody"></p>
       <div class="row">
-        <button class="btn" id="hellStay">Quedarme en el infierno y seguir</button>
-        <button class="btn ghost" id="hellReset">Reencarnar desde cero</button>
+        <button class="btn" id="hellStay"></button>
+        <button class="btn ghost" id="hellReset"></button>
       </div>
     </div>
   </div>
