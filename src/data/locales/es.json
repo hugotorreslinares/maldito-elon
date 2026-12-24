@@ -144,6 +144,16 @@
     "familyRefused": "🧑‍🤝‍🧑 Te negaste. La reunión familiar será incómoda. Karma −2",
     "familyRepay": "🧑‍🤝‍🧑 ¡Tu familiar pagó {amt} con gratitud!",
     "evilLbl": "Termómetro de maldad",
+    "ticker": [
+      "El 1% ya tiene el otro 99% en oferta",
+      "Multimillonario compra tercera mansión en selva protegida",
+      "Cohete privado tiñe el cielo de todos",
+      "Thu tuit mueve el mercado antes del desayuno",
+      "Isla artificial aprobada en arrecife 'sin importancia'",
+      "El yate más grande del mundo necesita otro yate",
+      "Filantropo dona espejos para que lo vean brillar",
+      "Agua embotellada local ahora 20% más cara"
+    ],
     "evilStates": ["Santo", "Bueno", "Neutro", "Malo", "Muy malo", "Diabólico"],
     "verdictBad": "😈 El diablo sonríe y toma nota.",
     "dilemmas": [

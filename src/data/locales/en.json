@@ -144,6 +144,16 @@
     "familyRefused": "🧑‍🤝‍🧑 You refused. The next family gathering will be awkward. Karma −2",
     "familyRepay": "🧑‍🤝‍🧑 Your relative repaid {amt} with gratitude!",
     "evilLbl": "Evil thermometer",
+    "ticker": [
+      "The 1% now owns the other 99% on sale",
+      "Billionaire buys third mansion in 'protected' jungle",
+      "Private rocket paints everyone's sky",
+      "One tweet moves the market before breakfast",
+      "Artificial island approved on 'unimportant' reef",
+      "World's biggest yacht demands a second yacht",
+      "Philanthropist donates mirrors so everyone can watch him shine",
+      "Local bottled water now 20% more expensive"
+    ],
     "evilStates": ["Saint", "Good", "Neutral", "Bad", "Very bad", "Diabolical"],
     "verdictBad": "😈 The devil smiles and takes note.",
     "dilemmas": [

@@ -540,6 +540,12 @@ function attachHumanCoin(id: string) {
 }
 attachHumanCoin("coin");
 attachHumanCoin("miniCoin");
+// Sin menu de clic derecho en la pagina (excepto campos de texto, para pegar el correo)
+addEventListener("contextmenu", (e: MouseEvent) => {
+  const tEl = e.target as HTMLElement;
+  if (tEl && (tEl.tagName === "INPUT" || tEl.tagName === "TEXTAREA")) return;
+  e.preventDefault();
+});
 addEventListener("pointermove", (e: PointerEvent) => {
   if (e.pointerType === "mouse" || e.pointerType === "pen") lastMoveAt = performance.now();
 }, { passive: true });
@@ -782,7 +788,7 @@ const DILEMMAS: DilemmaDef[] = [
   { id: "partido", icon: "🐘", choices: [{ moneyPct: 0, karma: -3, buffSecs: 300, buffFactor: 1.3 }, { moneyPct: 0, karma: 1 }] },
   { id: "mansion", icon: "🌴", choices: [{ moneyPct: 0.15, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
   { id: "paraiso", icon: "🧾", choices: [{ moneyPct: 0, karma: -3, buffSecs: 240, buffFactor: 1.25 }, { moneyPct: -0.05, karma: 2 }] },
-  { id": "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
+  { id: "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
   { id": "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
   { id: "agua", icon: "💧", choices: [{ moneyPct: 0.12, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
 ];
@@ -880,6 +886,8 @@ function applyStaticTexts() {
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
+  const tickItems = (t.ticker || []).map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>').join("");
+  $("tickerTrack").innerHTML = tickItems + tickItems;
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
   $("claimBtn").textContent = t.claimBtn;
