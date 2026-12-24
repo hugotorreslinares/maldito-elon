@@ -3,6 +3,7 @@ import generatorsData from "../data/generators.json";
 import upgradesData from "../data/click-upgrades.json";
 import config from "../data/config.json";
 import forbesData from "../data/forbes.json";
+import redemptionsData from "../data/redemptions.json";
 import es from "../data/locales/es.json";
 // El locale secundario (en) se carga bajo demanda en un chunk aparte:
 // el arranque solo descarga el idioma activo. Ver loadLocale().
@@ -965,6 +966,36 @@ function effPreview(rawEff: DilemmaChoice): string {
   if (eff.buffSecs) parts.push("×" + eff.buffFactor + " · " + eff.buffSecs + "s");
   return parts.join(" · ");
 }
+// ---------- Redencion: obras buenas que cuestan dinero y devuelven karma ----------
+const REDEMPTIONS: Array<{ id: string; icon: string; costPct: number; minCost: number; karma: number }> = redemptionsData as any;
+function redeemCost(d: { costPct: number; minCost: number }): number {
+  return Math.max(d.minCost, Math.floor(S.money * d.costPct));
+}
+function renderRedeemList() {
+  const list = $("redeemList");
+  list.innerHTML = REDEMPTIONS.map((d) => {
+    const loc = (t.redemptions || {})[d.id] || { name: d.id, desc: "" };
+    const cost = redeemCost(d);
+    const afford = S.money >= cost;
+    return '<div class="redeemRow"><div class="rIco">' + d.icon + '</div><div class="rInfo"><div class="rName">' + loc.name + '</div><div class="rDesc">' + loc.desc + '<span class="rMeta">' + fmt(cost) + " · Karma +" + d.karma + '</span></div></div><button class="buy" data-redeem="' + d.id + '"' + (afford ? "" : " disabled") + ">" + t.redeemDo + "</button></div>";
+  }).join("");
+  list.querySelectorAll("button[data-redeem]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const d = REDEMPTIONS.find((x) => x.id === (btn as HTMLElement).dataset.redeem);
+      if (!d) return;
+      const cost = redeemCost(d);
+      if (S.money < cost) return;
+      S.money -= cost;
+      S.karma = (S.karma || 0) + d.karma;
+      const loc = (t.redemptions || {})[d.id] || { name: d.id };
+      toast(tpl(t.redeemedToast, { name: loc.name, amt: fmt(cost), n: String(d.karma) }));
+      buzz([30, 20, 30]);
+      playCoin();
+      save(); render(); renderRedeemList();
+    });
+  });
+}
+function openRedeem() { renderRedeemList(); $("redeemModal").classList.add("show"); }
 function openDilemma() {
   const pool = DILEMMAS.filter((x) => !x.richOnly || S.totalEarned >= 1000000);
   const d = pool[Math.floor(Math.random() * pool.length)];
@@ -1060,6 +1091,10 @@ function applyStaticTexts() {
   $("forbesClose").textContent = t.forbesClose;
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
+  $("redeemBtn").textContent = t.redeemBtn;
+  $("redeemTitle").textContent = t.redeemTitle;
+  $("redeemText").textContent = t.redeemText;
+  $("redeemClose").textContent = t.redeemClose;
   $("chopLbl").textContent = t.chopBtn;
   $("hateLbl").textContent = t.hateLbl;
   $("evilLadderTitle").textContent = t.evilLadderTitle;
@@ -1108,6 +1143,11 @@ $("evilLadder").addEventListener("toggle", (ev: Event) => {
     if (cur) cur.scrollIntoView({ block: "nearest" });
   }
 });
+$("redeemBtn").addEventListener("click", openRedeem);
+$("redeemClose").addEventListener("click", () => $("redeemModal").classList.remove("show"));
+$("redeemModal").addEventListener("click", (e: MouseEvent) => {
+  if (e.target === $("redeemModal")) $("redeemModal").classList.remove("show");
+});
 $("ladderShow").addEventListener("click", () => {
   ladderHidden = false;
   try { localStorage.setItem("maldito-elon-ladder", "on"); } catch (e) {}
@@ -1126,7 +1166,7 @@ function doReset() {
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
   lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null; lastHateWhole = 0;
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
-  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal"].forEach((id) => $(id).classList.remove("show"));
+  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal", "redeemModal"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
   toast(t.resetToast);
 }

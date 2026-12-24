@@ -46,6 +46,16 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:1060px;margin
 #evilLadderList .lRow.cur{background:rgba(194,94,74,.30);border-radius:6px;font-weight:700;outline:1px solid rgba(255,140,90,.55);color:var(--txt)}
 #evilLadderList .lYou{font-family:var(--serif);color:var(--gold);font-weight:800;white-space:nowrap}
 #evilRung{margin-top:9px;font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.03em}
+#redeemBtn{margin-top:14px;background:transparent;border:1px solid var(--goldSoft);color:var(--gold);border-radius:999px;padding:10px 18px;min-height:44px;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+#redeemBtn:hover{background:rgba(217,180,91,.10)}
+#redeemModal .card{max-width:560px;text-align:left}
+#redeemList{margin:6px 0 16px}
+.redeemRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.redeemRow .rIco{font-size:26px;width:38px;text-align:center;flex:none}
+.redeemRow .rInfo{flex:1;min-width:0}
+.redeemRow .rName{font-family:var(--serif);font-size:16.5px;font-weight:560}
+.redeemRow .rDesc{color:var(--mut);font-size:12px;margin-top:2px;line-height:1.5}
+.redeemRow .rMeta{display:block;color:var(--gold);font-size:12px;font-weight:700;margin-top:3px}
 #ladderHide{background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px;display:block;margin-left:auto}
 #ladderShow{display:none;background:transparent;border:0;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 2px}
 #ladderZone{order:12;width:100%;max-width:430px;margin:20px auto 0;text-align:left}

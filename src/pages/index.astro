@@ -46,6 +46,7 @@ import "../styles/global.css";
       <div class="evilTop"><span id="evilLbl"></span><span id="evilState"></span></div>
       <div class="evilTrack"><div id="evilMarker"></div></div>
       <div id="evilRung"></div>
+      <button id="redeemBtn" type="button"></button>
     </div>
     <div id="hateBox">
       <div class="evilTop"><span id="hateLbl"></span><span id="hateVal">0/10</span></div>
@@ -172,6 +173,16 @@ import "../styles/global.css";
 </div>
 
 <div id="hellFire" aria-hidden="true"><div class="flame f1"></div><div class="flame f2"></div><div class="flame f3"></div><div class="flame f4"></div><div class="flame f5"></div></div>
+
+<div class="modal" id="redeemModal">
+  <div class="card">
+    <div class="devil">🕊️</div>
+    <h3 id="redeemTitle"></h3>
+    <p id="redeemText"></p>
+    <div id="redeemList"></div>
+    <button class="btn ghost" id="redeemClose"></button>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 

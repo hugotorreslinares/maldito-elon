@@ -1,0 +1,8 @@
+[
+  { "id": "donarComida",    "icon": "🍞", "costPct": 0.03, "minCost": 500,     "karma": 2 },
+  { "id": "remediarRio",    "icon": "🧹", "costPct": 0.08, "minCost": 20000,   "karma": 4 },
+  { "id": "becas",          "icon": "🎓", "costPct": 0.12, "minCost": 100000,  "karma": 5 },
+  { "id": "devolverTierras","icon": "🌿", "costPct": 0.20, "minCost": 1000000, "karma": 8 },
+  { "id": "deudasMedicas",  "icon": "🏥", "costPct": 0.30, "minCost": 5000000, "karma": 10 },
+  { "id": "fondoClima",     "icon": "🌍", "costPct": 0.45, "minCost": 25000000,"karma": 14 }
+]
