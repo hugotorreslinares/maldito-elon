@@ -1,25 +1,232 @@
 [
-  { "id": "remate",       "icon": "📦", "nameKey": "remate",       "tab": "workers",     "baseCost": 5,             "baseRate": 0.3,        "evil": 0 },
-  { "id": "pasante",      "icon": "🧑‍💻", "nameKey": "pasante",     "tab": "workers",     "baseCost": 15,            "baseRate": 1,          "evil": 0 },
-  { "id": "perro",        "icon": "🐶", "nameKey": "perro",       "tab": "workers",     "baseCost": 60,            "baseRate": 2,          "evil": 0 },
-  { "id": "limonada",     "icon": "🍋", "nameKey": "limonada",    "tab": "workers",     "baseCost": 100,           "baseRate": 5,          "evil": 0 },
-  { "id": "puesto",       "icon": "🏪", "nameKey": "puesto",      "tab": "workers",     "baseCost": 1100,          "baseRate": 40,         "evil": 0 },
-  { "id": "foodtruck",    "icon": "🚚", "nameKey": "foodtruck",   "tab": "workers",     "baseCost": 4500,          "baseRate": 90,         "evil": 0 },
-  { "id": "carro",        "icon": "🚗", "nameKey": "carro",       "tab": "workers",     "baseCost": 12000,         "baseRate": 235,        "evil": 0 },
-  { "id": "cafe",         "icon": "☕", "nameKey": "cafe",        "tab": "workers",     "baseCost": 48000,         "baseRate": 800,        "evil": 0 },
-  { "id": "cineRemake",   "icon": "🎬", "nameKey": "cineRemake",  "tab": "workers",     "baseCost": 60000,         "baseRate": 450,        "evil": 1 },
-  { "id": "impres3d",     "icon": "🖨️", "nameKey": "impres3d",    "tab": "workers",     "baseCost": 130000,        "baseRate": 1300,       "evil": 0 },
-  { "id": "startup",      "icon": "🤖", "nameKey": "startup",     "tab": "millionaires","baseCost": 1400000,       "baseRate": 7000,       "evil": 2 },
-  { "id": "logia",        "icon": "🔺", "nameKey": "logia",       "tab": "millionaires","baseCost": 2500000,       "baseRate": 9000,       "evil": 6 },
-  { "id": "minado",       "icon": "⛏️", "nameKey": "minado",      "tab": "millionaires","baseCost": 6000000,       "baseRate": 22000,      "evil": 3 },
-  { "id": "fabrica",      "icon": "🚀", "nameKey": "fabrica",     "tab": "millionaires","baseCost": 20000000,      "baseRate": 39000,      "evil": 3 },
-  { "id": "isla",         "icon": "🏝️", "nameKey": "isla",        "tab": "millionaires","baseCost": 110000000,     "baseRate": 700000,     "evil": 4 },
-  { "id": "realityRicos", "icon": "📺", "nameKey": "realityRicos","tab": "millionaires","baseCost": 180000000,     "baseRate": 1000000,    "evil": 3 },
-  { "id": "satelite",     "icon": "🛰️", "nameKey": "satelite",    "tab": "millionaires","baseCost": 330000000,     "baseRate": 2200000,    "evil": 5 },
-  { "id": "ojoTodo",      "icon": "👁️", "nameKey": "ojoTodo",     "tab": "mega",        "baseCost": 900000000,     "baseRate": 3500000,    "evil": 8 },
-  { "id": "redsocial",    "icon": "📱", "nameKey": "redsocial",   "tab": "mega",        "baseCost": 5100000000,    "baseRate": 13000000,   "evil": 6 },
-  { "id": "alfombra",     "icon": "✨", "nameKey": "alfombra",    "tab": "mega",        "baseCost": 12000000000,   "baseRate": 35000000,   "evil": 2 },
-  { "id": "monedaMundial","icon": "🌐", "nameKey": "monedaMundial","tab": "mega",       "baseCost": 30000000000,   "baseRate": 90000000,   "evil": 7 },
-  { "id": "marte",        "icon": "🔴", "nameKey": "marte",       "tab": "mega",        "baseCost": 75000000000,   "baseRate": 80000000,   "evil": 5 },
-  { "id": "estacion",     "icon": "🌌", "nameKey": "estacion",    "tab": "mega",        "baseCost": 900000000000,  "baseRate": 900000000,  "evil": 4 }
+  {
+    "id": "remate",
+    "icon": "📦",
+    "nameKey": "remate",
+    "tab": "workers",
+    "baseCost": 5,
+    "baseRate": 0.3,
+    "evil": 0,
+    "buildSecs": 1
+  },
+  {
+    "id": "pasante",
+    "icon": "🧑‍💻",
+    "nameKey": "pasante",
+    "tab": "workers",
+    "baseCost": 15,
+    "baseRate": 1,
+    "evil": 0,
+    "buildSecs": 1
+  },
+  {
+    "id": "perro",
+    "icon": "🐶",
+    "nameKey": "perro",
+    "tab": "workers",
+    "baseCost": 60,
+    "baseRate": 2,
+    "evil": 0,
+    "buildSecs": 2
+  },
+  {
+    "id": "limonada",
+    "icon": "🍋",
+    "nameKey": "limonada",
+    "tab": "workers",
+    "baseCost": 100,
+    "baseRate": 5,
+    "evil": 0,
+    "buildSecs": 2
+  },
+  {
+    "id": "puesto",
+    "icon": "🏪",
+    "nameKey": "puesto",
+    "tab": "workers",
+    "baseCost": 1100,
+    "baseRate": 40,
+    "evil": 0,
+    "buildSecs": 3
+  },
+  {
+    "id": "foodtruck",
+    "icon": "🚚",
+    "nameKey": "foodtruck",
+    "tab": "workers",
+    "baseCost": 4500,
+    "baseRate": 90,
+    "evil": 0,
+    "buildSecs": 4
+  },
+  {
+    "id": "carro",
+    "icon": "🚗",
+    "nameKey": "carro",
+    "tab": "workers",
+    "baseCost": 12000,
+    "baseRate": 235,
+    "evil": 0,
+    "buildSecs": 5
+  },
+  {
+    "id": "cafe",
+    "icon": "☕",
+    "nameKey": "cafe",
+    "tab": "workers",
+    "baseCost": 48000,
+    "baseRate": 800,
+    "evil": 0,
+    "buildSecs": 6
+  },
+  {
+    "id": "cineRemake",
+    "icon": "🎬",
+    "nameKey": "cineRemake",
+    "tab": "workers",
+    "baseCost": 60000,
+    "baseRate": 450,
+    "evil": 1,
+    "buildSecs": 8
+  },
+  {
+    "id": "impres3d",
+    "icon": "🖨️",
+    "nameKey": "impres3d",
+    "tab": "workers",
+    "baseCost": 130000,
+    "baseRate": 1300,
+    "evil": 0,
+    "buildSecs": 10
+  },
+  {
+    "id": "startup",
+    "icon": "🤖",
+    "nameKey": "startup",
+    "tab": "millionaires",
+    "baseCost": 1400000,
+    "baseRate": 7000,
+    "evil": 2,
+    "buildSecs": 12
+  },
+  {
+    "id": "logia",
+    "icon": "🔺",
+    "nameKey": "logia",
+    "tab": "millionaires",
+    "baseCost": 2500000,
+    "baseRate": 9000,
+    "evil": 6,
+    "buildSecs": 15
+  },
+  {
+    "id": "minado",
+    "icon": "⛏️",
+    "nameKey": "minado",
+    "tab": "millionaires",
+    "baseCost": 6000000,
+    "baseRate": 22000,
+    "evil": 3,
+    "buildSecs": 14
+  },
+  {
+    "id": "fabrica",
+    "icon": "🚀",
+    "nameKey": "fabrica",
+    "tab": "millionaires",
+    "baseCost": 20000000,
+    "baseRate": 39000,
+    "evil": 3,
+    "buildSecs": 18
+  },
+  {
+    "id": "isla",
+    "icon": "🏝️",
+    "nameKey": "isla",
+    "tab": "millionaires",
+    "baseCost": 110000000,
+    "baseRate": 700000,
+    "evil": 4,
+    "buildSecs": 25
+  },
+  {
+    "id": "realityRicos",
+    "icon": "📺",
+    "nameKey": "realityRicos",
+    "tab": "millionaires",
+    "baseCost": 180000000,
+    "baseRate": 1000000,
+    "evil": 3,
+    "buildSecs": 20
+  },
+  {
+    "id": "satelite",
+    "icon": "🛰️",
+    "nameKey": "satelite",
+    "tab": "millionaires",
+    "baseCost": 330000000,
+    "baseRate": 2200000,
+    "evil": 5,
+    "buildSecs": 30
+  },
+  {
+    "id": "ojoTodo",
+    "icon": "👁️",
+    "nameKey": "ojoTodo",
+    "tab": "mega",
+    "baseCost": 900000000,
+    "baseRate": 3500000,
+    "evil": 8,
+    "buildSecs": 35
+  },
+  {
+    "id": "redsocial",
+    "icon": "📱",
+    "nameKey": "redsocial",
+    "tab": "mega",
+    "baseCost": 5100000000,
+    "baseRate": 13000000,
+    "evil": 6,
+    "buildSecs": 45
+  },
+  {
+    "id": "alfombra",
+    "icon": "✨",
+    "nameKey": "alfombra",
+    "tab": "mega",
+    "baseCost": 12000000000,
+    "baseRate": 35000000,
+    "evil": 2,
+    "buildSecs": 30
+  },
+  {
+    "id": "monedaMundial",
+    "icon": "🌐",
+    "nameKey": "monedaMundial",
+    "tab": "mega",
+    "baseCost": 30000000000,
+    "baseRate": 90000000,
+    "evil": 7,
+    "buildSecs": 50
+  },
+  {
+    "id": "marte",
+    "icon": "🔴",
+    "nameKey": "marte",
+    "tab": "mega",
+    "baseCost": 75000000000,
+    "baseRate": 80000000,
+    "evil": 5,
+    "buildSecs": 60
+  },
+  {
+    "id": "estacion",
+    "icon": "🌌",
+    "nameKey": "estacion",
+    "tab": "mega",
+    "baseCost": 900000000000,
+    "baseRate": 900000000,
+    "evil": 4,
+    "buildSecs": 90
+  }
 ]

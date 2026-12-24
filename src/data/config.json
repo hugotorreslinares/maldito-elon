@@ -3,6 +3,7 @@
   "offlineCapHours": 8,
   "costGrowth": 1.2,
   "incomeScale": 0.55,
+  "chopCooldownSec": 5,
   "claimEndpoint": "",
   "leaderboardEndpoint": "",
   "evilLadderEnabled": true

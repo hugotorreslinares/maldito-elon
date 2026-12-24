@@ -124,6 +124,8 @@
     "etaInfinite": "⏱ A este ritmo aún no se puede estimar: compra tu primer negocio",
     "etaDone": "🚀 ¡Ya llegaste a la fortuna de Elon!",
     "dayWord": "días",
+    "constructing": "🏗️ Construyendo… {secs}s",
+    "chopCooldown": "Recargando… {secs}s",
     "redeemBtn": "🕊️ Redención",
     "redeemTitle": "🕊️ Camino a la redención",
     "redeemText": "El diablo acepta donaciones. Cada obra cuesta dinero de tu caja y te devuelve karma: tu termómetro de maldad bajará.",

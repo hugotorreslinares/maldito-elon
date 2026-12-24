@@ -14,8 +14,11 @@ const LANG_KEY = "maldito-elon-lang";
 const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
 const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
+const CHOP_COOLDOWN_MS: number = ((config as any).chopCooldownSec || 5) * 1000;
+const buildInfo: Record<string, { until: number; dur: number }> = {};
+let chopUntil = 0;
 
-interface GeneratorDef { id: string; icon: string; nameKey: string; tab: string; baseCost: number; baseRate: number; evil: number; }
+interface GeneratorDef { id: string; icon: string; nameKey: string; tab: string; baseCost: number; baseRate: number; evil: number; buildSecs: number; }
 interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
 
 // Para agregar un upgrade/negocio nuevo: SOLO agrega una entrada en
@@ -296,7 +299,11 @@ function render() {
   const chopEl2 = $("chopBtn") as HTMLElement;
   const chopOn = S.totalEarned >= 1000000;
   if (chopEl2.dataset.on !== String(chopOn)) { chopEl2.dataset.on = String(chopOn); chopEl2.style.display = chopOn ? "flex" : "none"; }
-  if (chopOn) setText("chopGain", tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }));
+  const chopRemain = Math.max(0, chopUntil - Date.now());
+  const chopPct = chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / CHOP_COOLDOWN_MS))) : "100";
+  if (chopEl2.dataset.pct !== chopPct) { chopEl2.dataset.pct = chopPct; chopEl2.style.setProperty("--p", chopPct); }
+  if (chopEl2.disabled !== chopRemain > 0) chopEl2.disabled = chopRemain > 0;
+  if (chopOn) setText("chopGain", chopRemain > 0 ? tpl(t.chopCooldown, { secs: String(Math.ceil(chopRemain / 1000)) }) : tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }));
   renderLadder(evilBucket(evil));
   const fireOn = Date.now() < fireUntil;
   const fireEl = $("hellFire") as HTMLElement;
@@ -372,11 +379,23 @@ function render() {
     setText("ico-" + g.id, locked ? "🔒" : g.icon);
     setText("own-" + g.id, cached.own);
     setText("rate-" + g.id, locked ? t.lockedRate : cached.rate);
-    setText("buy-" + g.id, cached.buy);
-    setDisabled("buy-" + g.id, locked || S.money < cost);
+    const bInfo = buildInfo[g.id];
+    const building = !!bInfo && Date.now() < bInfo.until;
+    const buyEl = $("buy-" + g.id) as HTMLButtonElement;
+    if (building && bInfo) {
+      const remainMs = bInfo.until - Date.now();
+      const pctB = String(Math.round(100 * (1 - remainMs / bInfo.dur)));
+      if (buyEl.dataset.pct !== pctB) { buyEl.dataset.pct = pctB; buyEl.style.setProperty("--p", pctB); }
+      setText("buy-" + g.id, tpl(t.constructing, { secs: String(Math.ceil(remainMs / 1000)) }));
+      setDisabled("buy-" + g.id, true);
+    } else {
+      if (buyEl.dataset.pct !== "0") { buyEl.dataset.pct = "0"; buyEl.style.setProperty("--p", "0"); }
+      setText("buy-" + g.id, cached.buy);
+      setDisabled("buy-" + g.id, locked || S.money < cost);
+    }
     const qNow = bulkQuote(g);
     setText("buyx-" + g.id, "x" + qNow.n);
-    setDisabled("buyx-" + g.id, qNow.n < 1);
+    setDisabled("buyx-" + g.id, building || qNow.n < 1);
     const mTarget = (Math.floor(own / 10) + 1) * 10;
     const fillEl = $("mfill-" + g.id) as HTMLElement;
     const pctM = String(Math.round(((own % 10) / 10) * 100));
@@ -653,7 +672,9 @@ function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
 function doChopClick(e: MouseEvent) {
   if (!e.isTrusted || document.hidden || S.runInvalid) return;
   if (Date.now() < sickDisabledUntil) return;
+  if (Date.now() < chopUntil) return;
   lastClickAt = Date.now();
+  chopUntil = Date.now() + CHOP_COOLDOWN_MS;
   const gain = effClickPow() * 2 + effPerSec() * 2;
   S.chops = (S.chops || 0) + 1;
   earn(gain); playCoin(); buzz(25);
@@ -716,11 +737,14 @@ function bulkQuote(g: GeneratorDef): { n: number; total: number } {
   return { n, total };
 }
 function buyGenMax(g: GeneratorDef) {
+  if (buildInfo[g.id] && Date.now() < buildInfo[g.id].until) return;
   const q = bulkQuote(g);
   if (q.n < 1) return;
   const before = S.owned[g.id] || 0;
   S.money -= q.total;
   S.owned[g.id] = before + q.n;
+  const durMax = Math.min(180000, (g.buildSecs || 3) * q.n * 1000);
+  buildInfo[g.id] = { until: Date.now() + durMax, dur: durMax };
   invalidateEcon();
   if ((g.evil || 0) >= 1) playEvilLaugh();
   const milestone = Math.floor((before + q.n) / 10);
@@ -729,8 +753,11 @@ function buyGenMax(g: GeneratorDef) {
   render(); save();
 }
 function buyGen(g: GeneratorDef) {
+  if (buildInfo[g.id] && Date.now() < buildInfo[g.id].until) return;
   const c = genCost(g); if (S.money < c) return;
   S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
+  const dur1 = (g.buildSecs || 3) * 1000;
+  buildInfo[g.id] = { until: Date.now() + dur1, dur: dur1 };
   invalidateEcon();
   if ((g.evil || 0) >= 1) playEvilLaugh();
   const n = S.owned[g.id];
@@ -1191,7 +1218,7 @@ $("hellBtn").addEventListener("click", () => {
 });
 function doReset() {
   S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
+  frenzyUntil = 0; pactUntil = 0; chopUntil = 0; Object.keys(buildInfo).forEach((k) => delete buildInfo[k]); debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
   lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
