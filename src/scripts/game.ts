@@ -2,6 +2,7 @@
 import generatorsData from "../data/generators.json";
 import upgradesData from "../data/click-upgrades.json";
 import config from "../data/config.json";
+import forbesData from "../data/forbes.json";
 import es from "../data/locales/es.json";
 // El locale secundario (en) se carga bajo demanda en un chunk aparte:
 // el arranque solo descarga el idioma activo. Ver loadLocale().
@@ -20,6 +21,10 @@ interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; 
 // src/data/locales/es.json y en.json. Cero código.
 const GENERATORS = generatorsData as GeneratorDef[];
 const CLICK_UPGRADES = upgradesData as UpgradeDef[];
+const FORBES_YEAR: string = (forbesData as any).asOf || "";
+const FORBES: Array<{ name: string; worthUsd: number }> = [...(forbesData as any).people].sort((a, b) => b.worthUsd - a.worthUsd);
+let forbesPtr = 0;
+function syncForbesPtr() { forbesPtr = FORBES.filter((p) => S.totalEarned >= p.worthUsd).length; }
 
 type Lang = "es" | "en";
 const LOCALES: Record<string, any> = { es };
@@ -53,11 +58,12 @@ interface SaveState {
   milestonesSeen: number[]; hellSeen: boolean; startedAt: number; lastSeen: number;
   claimedEmail: string; claimCode: string;
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
+  streakDays: number; lastVisitDay: string; achievements: string[];
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [] };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [] };
 }
 
 let S: SaveState = fresh();
@@ -106,8 +112,33 @@ function genRate(g: GeneratorDef): number {
   const n = S.owned[g.id] || 0;
   return g.baseRate * n * Math.pow(2, Math.floor(n / 10)); // x2 cada 10 unidades
 }
+const ACHIEVEMENTS: Array<{ id: string; test: () => boolean }> = [
+  { id: "firstClick", test: () => S.clicks >= 1 },
+  { id: "clicks100", test: () => S.clicks >= 100 },
+  { id: "clicks1000", test: () => S.clicks >= 1000 },
+  { id: "firstAuto", test: () => perSec() > 0 },
+  { id: "firstBuy", test: () => Object.values(S.owned).reduce((a, n) => a + n, 0) > 0 },
+  { id: "idle60", test: () => perSec() > 0 && Date.now() - lastClickAt >= 60000 },
+  { id: "trayBronze", test: () => S.totalEarned >= 1000000 },
+];
+function checkAchievements() {
+  for (const a of ACHIEVEMENTS) {
+    if (!S.achievements.includes(a.id) && a.test()) {
+      S.achievements.push(a.id);
+      toast((t.achievements || {})[a.id] || a.id);
+      buzz(15);
+    }
+  }
+}
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
+function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
+let frenzyUntil = 0, pactUntil = 0;
+function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1); }
+function effPerSec(): number { return perSec() * (Date.now() < pactUntil ? 3 : 1); }
+function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
+function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+let lastClickAt = Date.now();
 function perSec(): number {
   if (cachedPerSec === null) cachedPerSec = GENERATORS.reduce((a, g) => a + genRate(g), 0);
   return cachedPerSec;
@@ -122,9 +153,9 @@ const shopEl = $("shop"), upgEl = $("upgrades");
 
 function buildShop() {
   shopEl.innerHTML = GENERATORS.map((g) =>
-    '<div class="item">' +
-      '<div class="ico">' + g.icon + '</div>' +
-      '<div class="info"><div class="name">' + genName(g) + '</div>' +
+    '<div class="item" id="item-' + g.id + '">' +
+      '<div class="ico" id="ico-' + g.id + '">' + g.icon + '</div>' +
+      '<div class="info"><div class="name" id="name-' + g.id + '">' + genName(g) + '</div>' +
         '<div class="rate" id="rate-' + g.id + '"></div></div>' +
       '<div class="owned" id="own-' + g.id + '">0</div>' +
       '<button class="buy" id="buy-' + g.id + '"></button>' +
@@ -146,19 +177,44 @@ let renderedPct = "";
 function setText(id: string, v: string) { if (textCache.get(id) !== v) { textCache.set(id, v); $(id).textContent = v; } }
 function setHTML(id: string, v: string) { const k = "h:" + id; if (textCache.get(k) !== v) { textCache.set(k, v); $(id).innerHTML = v; } }
 function setDisabled(id: string, d: boolean) { const el = $(id) as HTMLButtonElement; if (el.disabled !== d) el.disabled = d; }
+const TRAY_TIERS = [0, 1000000, 1000000000, 100000000000];
+let lastTrayTier = -1;
+function trayTierIdx(): number { let i = 0; TRAY_TIERS.forEach((th, j) => { if (S.totalEarned >= th) i = j; }); return i; }
+let forbesSig = "";
+const unlockedSeen = new Set<string>();
+let unlocksPrimed = false;
 function render() {
   setText("balance", fmt(Math.floor(S.money)));
-  setText("perClick", fmt(S.clickPower) + " " + t.perClickSuffix);
-  setText("perSec", fmt(perSec()) + " " + t.perSecSuffix);
+  setText("perClick", fmt(effClickPow()) + " " + t.perClickSuffix);
+  setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
+  setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
+  const tier = trayTierIdx();
+  if (tier !== lastTrayTier) {
+    const prev = lastTrayTier; lastTrayTier = tier;
+    ($("tray") as HTMLElement).dataset.tier = String(tier);
+    setText("trayLbl", t.trayTiers[tier]);
+    if (prev >= 0 && tier > prev) { toast(tpl(t.tierUp, { tier: t.trayTiers[tier] })); buzz(25); }
+  }
   setText("clicks", S.clicks.toLocaleString(L.numberLocale));
   setText("elapsed", fmtClock(Date.now() - S.startedAt));
   const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
   const pctStr = pct.toFixed(2);
   if (renderedPct !== pctStr) { renderedPct = pctStr; ($("bar") as HTMLElement).style.width = pct + "%"; }
   setText("balanceMini", fmt(Math.floor(S.money)));
-  setText("perSecMini", fmt(perSec()) + " " + t.perSecSuffix);
+  setText("perSecMini", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("pctMini", pctStr + "%");
   setHTML("barLbl", tpl(t.progress, { pct: pctStr, goal: fmt(ELON_GOAL) }));
+  const passed = FORBES.filter((p) => S.totalEarned >= p.worthUsd);
+  const nextForbes = FORBES[passed.length];
+  setHTML("forbesNext", nextForbes
+    ? tpl(t.forbesNext, { name: nextForbes.name, amount: fmt(nextForbes.worthUsd), left: fmt(nextForbes.worthUsd - S.totalEarned) })
+    : t.forbesNextAll);
+  setHTML("forbesCount", tpl(t.forbesCount, { n: String(passed.length), total: String(FORBES.length) }));
+  const sig = passed.slice(-3).map((p) => p.name).join("|");
+  if (sig !== forbesSig) {
+    forbesSig = sig;
+    setHTML("forbesList", passed.slice(-3).reverse().map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>").join(""));
+  }
   GENERATORS.forEach((g) => {
     const cost = genCost(g), own = S.owned[g.id] || 0;
     const key = g.id + ":" + own + ":" + lang;
@@ -171,11 +227,21 @@ function render() {
       };
       genTextCache.set(key, cached);
     }
+    const locked = own === 0 && g.baseCost > Math.max(10000, S.totalEarned * 10);
+    const itemEl = $("item-" + g.id);
+    if (itemEl.classList.contains("locked") !== locked) itemEl.classList.toggle("locked", locked);
+    setText("name-" + g.id, locked ? "???" : genName(g));
+    setText("ico-" + g.id, locked ? "🔒" : g.icon);
     setText("own-" + g.id, cached.own);
-    setText("rate-" + g.id, cached.rate);
+    setText("rate-" + g.id, locked ? t.lockedRate : cached.rate);
     setText("buy-" + g.id, cached.buy);
-    setDisabled("buy-" + g.id, S.money < cost);
+    setDisabled("buy-" + g.id, locked || S.money < cost);
+    if (!locked) {
+      if (unlocksPrimed && !unlockedSeen.has(g.id)) { unlockedSeen.add(g.id); toast(tpl(t.unlockedToast, { name: genName(g) })); buzz(20); }
+      else unlockedSeen.add(g.id);
+    }
   });
+  if (!unlocksPrimed) unlocksPrimed = true;
   CLICK_UPGRADES.forEach((u) => {
     const bought = !!S.upgrades[u.id];
     setText("buyu-" + u.id, bought ? t.bought : tpl(t.buy, { cost: fmt(u.cost) }));
@@ -200,10 +266,17 @@ function earn(amount: number) {
   if (S.totalEarned >= ELON_GOAL && !S.hellSeen) {
     S.hellSeen = true;
     S.completions.push({ timeMs: Date.now() - S.startedAt, clicks: S.clicks, code: "", date: Date.now() });
-    save(); renderHall();
+    save(); renderHall(); buzz([80, 40, 80]);
     $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
     refreshClaimUI();
     setTimeout(() => $("hell").classList.add("show"), 600);
+  }
+  checkAchievements();
+  while (forbesPtr < FORBES.length && S.totalEarned >= FORBES[forbesPtr].worthUsd) {
+    toast(tpl(t.forbesPassed, { name: FORBES[forbesPtr].name }));
+    buzz(20);
+    forbesPtr++;
+    forbesSig = "";
   }
 }
 
@@ -254,15 +327,44 @@ function settleCoin() {
   if (pileCoins.length > PILE_MAX) { const old = pileCoins.shift(); if (old) old.remove(); }
 }
 
+let nextGoldenClick = 40 + Math.floor(Math.random() * 80);
+let goldenActive = false;
+function spawnGolden(zone: HTMLElement) {
+  goldenActive = true;
+  const b = document.createElement("div");
+  b.className = "bill golden"; b.textContent = "💰";
+  b.style.left = (20 + Math.random() * Math.max(40, zone.clientWidth - 90)) + "px";
+  b.style.top = "6px";
+  b.style.animationDuration = "3s";
+  const finish = (caught: boolean) => {
+    b.remove(); goldenActive = false;
+    nextGoldenClick = S.clicks + 60 + Math.floor(Math.random() * 120);
+    if (caught) {
+      frenzyUntil = Date.now() + 30000;
+      settleCoin(); settleCoin(); settleCoin();
+      buzz(45); playCoin();
+      toast(t.goldenToast);
+      render();
+    } else {
+      settleCoin();
+    }
+  };
+  b.addEventListener("animationend", () => finish(false), { once: true });
+  b.addEventListener("click", (ev: MouseEvent) => { ev.stopPropagation(); finish(true); });
+  zone.appendChild(b);
+}
 function doCoinClick(e: MouseEvent) {
-  S.clicks++; earn(S.clickPower); playCoin();
+  lastClickAt = Date.now();
+  S.clicks++; earn(effClickPow()); playCoin();
+  const zoneEl = $("clickZone");
+  if (!REDUCED_MOTION && !goldenActive && S.clicks >= nextGoldenClick) spawnGolden(zoneEl);
   const zone = $("clickZone"), r = zone.getBoundingClientRect();
   const x = Math.max(10, Math.min(r.width - 40, (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20)));
   const y = Math.max(10, Math.min(r.height - 90, e.clientY ? e.clientY - r.top : 200));
   if (!REDUCED_MOTION && activeFx < 24) {
     activeFx++;
     const f = document.createElement("div");
-    f.className = "floater"; f.textContent = "+" + fmt(S.clickPower);
+    f.className = "floater"; f.textContent = "+" + fmt(effClickPow());
     f.style.left = x + "px"; f.style.top = y + "px"; f.style.setProperty("--rot", (Math.random() * 24 - 12) + "deg");
     f.addEventListener("animationend", () => { f.remove(); activeFx--; }, { once: true });
     zone.appendChild(f);
@@ -289,6 +391,7 @@ function buyGen(g: GeneratorDef) {
   invalidateEcon();
   const n = S.owned[g.id];
   if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
+  checkAchievements();
   render(); save();
 }
 function buyUpgrade(u: UpgradeDef) {
@@ -301,16 +404,26 @@ function buyUpgrade(u: UpgradeDef) {
 function save() { S.lastSeen = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return;
-    const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer();
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) { S.lastVisitDay = dayStr(new Date()); S.streakDays = 1; save(); return; }
+    const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer(); syncForbesPtr();
+    const today = dayStr(new Date());
+    if (S.lastVisitDay !== today) {
+      const y = dayStr(new Date(Date.now() - 86400000));
+      S.streakDays = S.lastVisitDay === y ? (S.streakDays || 0) + 1 : 1;
+      S.lastVisitDay = today;
+    }
     const elapsedSec = Math.min(OFFLINE_CAP_SEC, Math.max(0, (Date.now() - (S.lastSeen || Date.now())) / 1000));
     const rate = perSec();
     if (elapsedSec >= 60 && rate > 0) {
-      const gained = rate * elapsedSec;
+      const gained = rate * elapsedSec * streakMult();
       earn(gained);
-      $("offlineTxt").innerHTML = tpl(t.offlineText, { time: fmtTime(elapsedSec * 1000), gained: fmt(gained), rate: fmt(rate) });
+      let txt = tpl(t.offlineText, { time: fmtTime(elapsedSec * 1000), gained: fmt(gained), rate: fmt(rate) });
+      if (S.streakDays > 1) txt += "<br>" + tpl(t.streakBonusLine, { days: String(S.streakDays), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) });
+      $("offlineTxt").innerHTML = txt;
       $("offlineModal").classList.add("show");
     }
+    save();
   } catch (e) { S = fresh(); }
 }
 $("offlineOk").addEventListener("click", () => { $("offlineModal").classList.remove("show"); render(); save(); });
@@ -381,6 +494,30 @@ function renderHall() {
   }).join("");
 }
 
+// ---------- Pacto con el diablo (evento aleatorio) ----------
+let nextPactAt = Date.now() + 90000 + Math.random() * 90000;
+function openPact() {
+  $("pactTitle").textContent = t.pactTitle;
+  $("pactText").innerHTML = tpl(t.pactText, { sec: "60" });
+  $("pactYes").textContent = t.pactAccept;
+  $("pactNo").textContent = t.pactDecline;
+  $("pactModal").classList.add("show");
+}
+$("pactYes").addEventListener("click", () => {
+  pactUntil = Date.now() + 60000;
+  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+  buzz([60, 40, 60]);
+  $("pactModal").classList.remove("show");
+  toast(tpl(t.pactAcceptToast, { sec: "60" }));
+  nextPactAt = Date.now() + 180000 + Math.random() * 180000;
+  render();
+});
+$("pactNo").addEventListener("click", () => {
+  $("pactModal").classList.remove("show");
+  buzz(10);
+  nextPactAt = Date.now() + 180000 + Math.random() * 180000;
+});
+
 // ---------- Textos estáticos + selector de idioma ----------
 function applyStaticTexts() {
   document.title = t.title;
@@ -411,7 +548,8 @@ function applyStaticTexts() {
   $("hellBody").innerHTML = t.hellBody;
   $("hellStay").textContent = t.hellStay;
   $("hellReset").textContent = t.hellReset;
-  $("trayLbl").textContent = t.trayLabel;
+  $("trayLbl").textContent = t.trayTiers[trayTierIdx()];
+  $("forbesTitle").textContent = tpl(t.forbesTitle, { year: FORBES_YEAR });
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
   $("claimBtn").textContent = t.claimBtn;
@@ -438,7 +576,10 @@ $("hellBtn").addEventListener("click", () => {
   if (confirm(t.resetConfirm)) doReset();
 });
 function doReset() {
-  S = fresh(); save(); syncMilestonePointer(); invalidateEcon(); textCache.clear(); renderedPct = "force";
+  S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = ""; invalidateEcon(); textCache.clear(); renderedPct = "force";
+  frenzyUntil = 0; pactUntil = 0; goldenActive = false;
+  nextGoldenClick = 40 + Math.floor(Math.random() * 80);
+  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now();
   pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
   ["offlineModal", "hell"].forEach((id) => $(id).classList.remove("show"));
   buildShop(); buildUpgrades(); render();
@@ -458,9 +599,14 @@ setInterval(() => {
   const now = Date.now();
   const dt = Math.max(0, Math.min(OFFLINE_CAP_SEC, (now - lastTick) / 1000));
   lastTick = now;
-  const r = perSec();
+  const r = effPerSec();
   const sec = Math.floor(now / 1000);
   if (r > 0 && dt > 0) { earn(r * dt); render(); }
+  checkAchievements();
+  if (now >= nextPactAt) {
+    if (document.hidden || $("pactModal").classList.contains("show") || $("hell").classList.contains("show")) nextPactAt = now + 30000;
+    else { nextPactAt = now + 180000 + Math.random() * 180000; openPact(); }
+  }
   else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
   lastSecRendered = sec;
   if (now - lastSave >= 5000) { lastSave = now; save(); }

@@ -85,6 +85,31 @@
     "clicksWord": "clicks",
     "hallTitle": "📜 Hall of Shame: times to a trillion",
     "hallEmpty": "Nobody has made it on this device yet. The devil is waiting…",
-    "hallNote": "Fastest to slowest. Without a global endpoint, these are this device's times. Reaching a trillion dollars takes days of idle play: in a real economy, that only happens by cheating."
+    "hallNote": "Fastest to slowest. Without a global endpoint, these are this device's times. Reaching a trillion dollars takes days of idle play: in a real economy, that only happens by cheating.",
+    "trayTiers": ["YOUR BOX", "YOUR CHEST", "YOUR VAULT", "ELON BANK"],
+    "tierUp": "🗳️ Your box evolved: now it's a {tier}!",
+    "goldenToast": "💰 Golden bill caught! Clicks ×7 for 30s",
+    "streakStat": "Streak 🔥{days} (×{mult} offline)",
+    "streakBonusLine": "🔥 {days}-day streak: your offline earnings are multiplied ×{mult}",
+    "lockedRate": "🔒 Unlocks as your fortune grows",
+    "unlockedToast": "🔓 Unlocked: {name}!",
+    "pactTitle": "😈 Deal with the devil",
+    "pactText": "The devil offers you <b>×3 on everything for {sec}s</b>, but empties your box instantly. Deal?",
+    "pactAccept": "Accept", "pactDecline": "No way",
+    "pactAcceptToast": "😈 Deal sealed: ×3 for {sec}s. Your box is empty…",
+    "forbesTitle": "📈 Forbes List (snapshot {year})",
+    "forbesNext": "Next up: <b>{name}</b> ({amount}) — you're {left} short",
+    "forbesNextAll": "You've beaten everyone on the list. Now all that's left is the trillion…",
+    "forbesCount": "You've overtaken <b>{n}</b> of {total} on the list",
+    "forbesPassed": "📈 You just overtook {name} on the Forbes list!",
+    "achievements": {
+      "firstClick": "🏅 First click: every empire starts like this",
+      "clicks100": "🏅 100 clicks",
+      "clicks1000": "🏅 1,000 clicks: steel finger",
+      "firstAuto": "🏅 First automatic income: money working on its own",
+      "firstBuy": "🏅 First purchase: you're a businessperson now",
+      "idle60": "🏅 One minute touching nothing: that's being rich",
+      "trayBronze": "🏅 Your chest already smells like money"
+    }
   }
 }

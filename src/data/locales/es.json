@@ -85,6 +85,31 @@
     "clicksWord": "clics",
     "hallTitle": "📜 Salón de la vergüenza: tiempos al billón",
     "hallEmpty": "Todavía nadie llegó en este dispositivo. El diablo está esperando…",
-    "hallNote": "Del más rápido al más lento. Sin endpoint global, son los tiempos de este dispositivo. Llegar a un trillón de dólares tarda días de juego idle: en la economía real, eso solo pasa con trampa."
+    "hallNote": "Del más rápido al más lento. Sin endpoint global, son los tiempos de este dispositivo. Llegar a un trillón de dólares tarda días de juego idle: en la economía real, eso solo pasa con trampa.",
+    "trayTiers": ["TU CAJITA", "TU COFRE", "TU BÓVEDA", "BANCO ELON"],
+    "tierUp": "🗳️ ¡Tu cajita evolucionó: ahora es {tier}!",
+    "goldenToast": "💰 ¡Billete dorado atrapado! Clics ×7 por 30 s",
+    "streakStat": "Racha 🔥{days} (×{mult} offline)",
+    "streakBonusLine": "🔥 Racha de {days} días: tu ganancia offline viene multiplicada ×{mult}",
+    "lockedRate": "🔒 Se desbloquea cuando tu fortuna crezca",
+    "unlockedToast": "🔓 ¡Desbloqueado: {name}!",
+    "pactTitle": "😈 Pacto con el diablo",
+    "pactText": "El diablo te ofrece <b>×3 en todo por {sec} s</b>, pero vacía tu cajita al instante. ¿Sellas el trato?",
+    "pactAccept": "Aceptar", "pactDecline": "Ni loco",
+    "pactAcceptToast": "😈 Pacto sellado: ×3 por {sec} s. Tu cajita quedó vacía…",
+    "forbesTitle": "📈 Lista Forbes (foto {year})",
+    "forbesNext": "Siguiente: <b>{name}</b> ({amount}) — te faltan {left}",
+    "forbesNextAll": "Superaste a todos en la lista. Ahora solo falta llegar al trillón…",
+    "forbesCount": "Has superado a <b>{n}</b> de {total} en la lista",
+    "forbesPassed": "📈 ¡Superaste a {name} en la lista Forbes!",
+    "achievements": {
+      "firstClick": "🏅 Primer clic: todo imperio empieza así",
+      "clicks100": "🏅 100 clics",
+      "clicks1000": "🏅 1.000 clics: dedo de acero",
+      "firstAuto": "🏅 Primera ganancia automática: el dinero trabaja solo",
+      "firstBuy": "🏅 Primera compra: ya eres negociante",
+      "idle60": "🏅 1 minuto sin tocar nada: eso es ser rico",
+      "trayBronze": "🏅 Tu cofre ya huele a billete"
+    }
   }
 }
