@@ -129,6 +129,7 @@
     "redeemText": "The devil accepts donations. Every deed costs cash from your box and earns karma back: your evil thermometer will drop.",
     "redeemClose": "Not now",
     "redeemDo": "Do it",
+    "redeemDone": "Done ✓",
     "redeemedToast": "🕊️ {name}: −{amt} · Karma +{n}",
     "redemptions": {
       "donarComida": { "name": "Donate food to 100 families", "desc": "Full grocery runs, no cameras." },

@@ -129,6 +129,7 @@
     "redeemText": "El diablo acepta donaciones. Cada obra cuesta dinero de tu caja y te devuelve karma: tu termómetro de maldad bajará.",
     "redeemClose": "Ahora no",
     "redeemDo": "Hacerla",
+    "redeemDone": "Hecha ✓",
     "redeemedToast": "🕊️ {name}: −{amt} · Karma +{n}",
     "redemptions": {
       "donarComida": { "name": "Donar comida a 100 familias", "desc": "Mercados completos, sin cámaras." },

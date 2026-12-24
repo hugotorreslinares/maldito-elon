@@ -62,12 +62,12 @@ interface SaveState {
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
   streakDays: number; lastVisitDay: string; achievements: string[];
   botScore: number; runInvalid: boolean; karma: number; chops: number;
-  pendingReturns: Array<{ dueAt: number; amt: number }>;
+  pendingReturns: Array<{ dueAt: number; amt: number }>; redeemedIds: string[];
 }
 
 function fresh(): SaveState {
   return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0, pendingReturns: [] };
+           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0, pendingReturns: [], redeemedIds: [] };
 }
 
 let S: SaveState = fresh();
@@ -1005,16 +1005,18 @@ function renderRedeemList() {
   list.innerHTML = REDEMPTIONS.map((d) => {
     const loc = (t.redemptions || {})[d.id] || { name: d.id, desc: "" };
     const cost = redeemCost(d);
-    const afford = S.money >= cost;
-    return '<div class="redeemRow"><div class="rIco">' + d.icon + '</div><div class="rInfo"><div class="rName">' + loc.name + '</div><div class="rDesc">' + loc.desc + '<span class="rMeta">' + fmt(cost) + " · Karma +" + d.karma + '</span></div></div><button class="buy" data-redeem="' + d.id + '"' + (afford ? "" : " disabled") + ">" + t.redeemDo + "</button></div>";
+    const done = S.redeemedIds.includes(d.id);
+    const afford = S.money >= cost && !done;
+    return '<div class="redeemRow"><div class="rIco">' + d.icon + '</div><div class="rInfo"><div class="rName">' + loc.name + '</div><div class="rDesc">' + loc.desc + '<span class="rMeta">' + fmt(cost) + " · Karma +" + d.karma + '</span></div></div><button class="buy" data-redeem="' + d.id + '"' + (afford ? "" : " disabled") + ">" + (done ? t.redeemDone : t.redeemDo) + "</button></div>";
   }).join("");
   list.querySelectorAll("button[data-redeem]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const d = REDEMPTIONS.find((x) => x.id === (btn as HTMLElement).dataset.redeem);
       if (!d) return;
       const cost = redeemCost(d);
-      if (S.money < cost) return;
+      if (S.money < cost || S.redeemedIds.includes(d.id)) return;
       S.money -= cost;
+      S.redeemedIds.push(d.id);
       S.karma = (S.karma || 0) + d.karma;
       const loc = (t.redemptions || {})[d.id] || { name: d.id };
       toast(tpl(t.redeemedToast, { name: loc.name, amt: fmt(cost), n: String(d.karma) }));
