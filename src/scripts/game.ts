@@ -14,7 +14,7 @@ const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
 const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
 
-interface GeneratorDef { id: string; icon: string; nameKey: string; baseCost: number; baseRate: number; }
+interface GeneratorDef { id: string; icon: string; nameKey: string; baseCost: number; baseRate: number; evil: number; }
 interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
 
 // Para agregar un upgrade/negocio nuevo: SOLO agrega una entrada en
@@ -138,17 +138,15 @@ let cachedPerSec: number | null = null;
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
 let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1;
 function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
-// Negocios "malos": todos despues de la cafeteria (su orden en generators.json)
-const CAFE_IDX = GENERATORS.findIndex((g) => g.id === "cafe");
-function badBusinessPoints(): number {
-  let units = 0, types = 0;
-  GENERATORS.forEach((g, i) => {
-    if (i > CAFE_IDX) { const n = S.owned[g.id] || 0; if (n > 0) { types++; units += n; } }
-  });
-  return Math.min(60, units * 2) + types * 3;
+// Cada negocio tiene su indice de maldad por unidad en generators.json ("evil").
+// Hasta la cafeteria todo es 0 (inocente); el taller de impresiones 3D tambien 0: negocio legitimo.
+function evilFromBusiness(): number {
+  let p = 0;
+  GENERATORS.forEach((g) => { p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10); });
+  return Math.min(115, p);
 }
 function evilScore(): number {
-  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + badBusinessPoints()));
+  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness()));
 }
 function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
 function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < buffUntil ? buffFactor : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
@@ -276,11 +274,12 @@ function render() {
   GENERATORS.forEach((g) => {
     const cost = genCost(g), own = S.owned[g.id] || 0;
     const key = g.id + ":" + own + ":" + lang;
+    const evilTag = (g.evil || 0) > 0 ? " · 😈+" + g.evil : "";
     let cached = genTextCache.get(key);
     if (!cached) {
       cached = {
         own: String(own),
-        rate: own > 0 ? tpl(t.rateTotal, { rate: fmt(genRate(g)), cost: fmt(cost) }) : tpl(t.rateEach, { rate: fmt(g.baseRate), cost: fmt(cost) }),
+        rate: (own > 0 ? tpl(t.rateTotal, { rate: fmt(genRate(g)), cost: fmt(cost) }) : tpl(t.rateEach, { rate: fmt(g.baseRate), cost: fmt(cost) })) + evilTag,
         buy: tpl(t.buy, { cost: fmt(cost) }),
       };
       genTextCache.set(key, cached);
@@ -591,7 +590,7 @@ function buyGen(g: GeneratorDef) {
   const c = genCost(g); if (S.money < c) return;
   S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
   invalidateEcon();
-  if (GENERATORS.indexOf(g) > CAFE_IDX) playEvilLaugh();
+  if ((g.evil || 0) >= 1) playEvilLaugh();
   const n = S.owned[g.id];
   if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
   checkAchievements();
