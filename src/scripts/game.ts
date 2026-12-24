@@ -1200,6 +1200,9 @@ function applyStaticTexts() {
   $("evilLadderTitle").textContent = t.evilLadderTitle;
   $("ladderHide").textContent = t.ladderHide;
   $("ladderShow").textContent = t.ladderShow;
+  $("menuLadder").textContent = t.menuLadder;
+  $("menuRedeem").textContent = t.menuRedeem;
+  $("menuUpgrades").textContent = t.menuUpgrades;
   $("tab-workers").textContent = t.tabWorkers;
   $("tab-millionaires").textContent = t.tabMillionaires;
   $("tab-mega").textContent = t.tabMega;
@@ -1247,6 +1250,15 @@ $("redeemBtn").addEventListener("click", openRedeem);
 $("redeemClose").addEventListener("click", () => $("redeemModal").classList.remove("show"));
 $("redeemModal").addEventListener("click", (e: MouseEvent) => {
   if (e.target === $("redeemModal")) $("redeemModal").classList.remove("show");
+});
+$("menuLadder").addEventListener("click", () => {
+  const det = $("evilLadder") as HTMLDetailsElement;
+  det.open = true;
+  $("ladderZone").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
+});
+$("menuRedeem").addEventListener("click", openRedeem);
+$("menuUpgrades").addEventListener("click", () => {
+  $("upgrades").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
 });
 $("ladderShow").addEventListener("click", () => {
   ladderHidden = false;
