@@ -183,6 +183,14 @@ function setHTML(id: string, v: string) { const k = "h:" + id; if (textCache.get
 function setDisabled(id: string, d: boolean) { const el = $(id) as HTMLButtonElement; if (el.disabled !== d) el.disabled = d; }
 const TRAY_TIERS = [0, 1000000, 1000000000, 100000000000];
 let lastTrayTier = -1;
+const FORBES_MIN = FORBES.length ? FORBES[FORBES.length - 1].worthUsd : 1000000000;
+const STAGE_ORDER: Record<string, number> = { napkin: 0, elegant: 1, diabolic: 2 };
+let lastStage: string | null = null;
+function uiStage(): string {
+  if (S.totalEarned >= FORBES_MIN) return "diabolic";
+  if (S.totalEarned >= 1000000) return "elegant";
+  return "napkin";
+}
 function trayTierIdx(): number { let i = 0; TRAY_TIERS.forEach((th, j) => { if (S.totalEarned >= th) i = j; }); return i; }
 let forbesSig = "";
 const unlockedSeen = new Set<string>();
@@ -200,6 +208,16 @@ function render() {
     ($("tray") as HTMLElement).dataset.tier = String(tier);
     setText("trayLbl", t.trayTiers[tier]);
     if (prev >= 0 && tier > prev) { toast(tpl(t.tierUp, { tier: t.trayTiers[tier] })); buzz(25); }
+  }
+  const stage = uiStage();
+  if (stage !== lastStage) {
+    const prevStage = lastStage;
+    lastStage = stage;
+    document.body.dataset.stage = stage;
+    if (prevStage !== null && STAGE_ORDER[stage] > STAGE_ORDER[prevStage]) {
+      toast(stage === "diabolic" ? t.stageDiabolic : t.stageElegant);
+      buzz(stage === "diabolic" ? [60, 40, 60] : 30);
+    }
   }
   setText("clicks", S.clicks.toLocaleString(L.numberLocale));
   setText("elapsed", fmtClock(Date.now() - S.startedAt));

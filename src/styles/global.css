@@ -1,4 +1,5 @@
 @import "@fontsource-variable/fraunces/wght.css";
+@import "@fontsource-variable/caveat/wght.css";
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#161310; --panel:#1d1a15; --panel2:#211e19;
@@ -159,3 +160,55 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   footer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.devil{animation:none}}
+/* ===== Etapas visuales por fortuna: servilleta -> elegante -> diabolica ===== */
+body::after{content:"";position:fixed;left:0;top:0;width:5px;height:5px;border-radius:50%;background:transparent;pointer-events:none;z-index:2;opacity:0;transition:opacity 1.2s;
+  box-shadow:6vw 92vh 0 0 rgba(240,162,74,.85),14vw 84vh 0 0 rgba(220,90,50,.7),24vw 95vh 0 0 rgba(240,162,74,.6),33vw 76vh 0 0 rgba(255,190,100,.75),44vw 90vh 0 0 rgba(220,90,50,.65),55vw 80vh 0 0 rgba(240,162,74,.8),64vw 94vh 0 0 rgba(255,150,70,.6),73vw 82vh 0 0 rgba(240,162,74,.7),83vw 96vh 0 0 rgba(220,90,50,.75),91vw 78vh 0 0 rgba(255,190,100,.65),18vw 60vh 0 0 rgba(240,162,74,.45),68vw 55vh 0 0 rgba(220,90,50,.4)}
+body[data-stage="diabolic"]::after{opacity:.55;animation:emberFloat 7s ease-in-out infinite alternate}
+@keyframes emberFloat{from{transform:translateY(0)}to{transform:translateY(-46px)}}
+@media(prefers-reduced-motion:reduce){body[data-stage="diabolic"]::after{animation:none}}
+body[data-stage="napkin"]{
+  --bg:#efe9da; --panel:#f7f2e4; --panel2:#f1ebdb;
+  --line:rgba(61,58,51,.22);
+  --gold:#9a7b2d; --gold2:#7d6529; --goldSoft:rgba(154,123,45,.55);
+  --green:#5f7a4a; --txt:#3d3a33; --mut:#857f6f;
+  background-color:#efe9da;
+  background-image:repeating-linear-gradient(transparent 0 26px,rgba(96,120,170,.17) 26px 27px);
+}
+body[data-stage="napkin"] h1{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:clamp(46px,8vw,70px);transform:rotate(-1deg)}
+body[data-stage="napkin"] .balance{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] .item .name{font-family:"Caveat Variable","Segoe Script",cursive;font-size:22px;font-weight:700}
+body[data-stage="napkin"] .item .owned{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] .card h3{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:32px}
+body[data-stage="napkin"] #clickZone{transform:rotate(-.5deg)}
+body[data-stage="napkin"] .shopPanel{transform:rotate(.4deg)}
+body[data-stage="napkin"] .item:nth-child(even){transform:rotate(.3deg)}
+body[data-stage="napkin"] .item:nth-child(odd){transform:rotate(-.3deg)}
+body[data-stage="napkin"] #coin{background:#f8f4e9;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] .buy,body[data-stage="napkin"] .btn,body[data-stage="napkin"] #claimEmail{border-radius:255px 15px 225px 15px/15px 225px 15px 255px;border-style:dashed}
+body[data-stage="napkin"] .buy{border-color:#6b6558;color:#4a463d;background:transparent}
+body[data-stage="napkin"] .buy:disabled{color:#a39a86;border-color:rgba(61,58,51,.3)}
+body[data-stage="napkin"] .barWrap{background:rgba(61,58,51,.15);height:3px}
+body[data-stage="napkin"] .bar{background:#6b6558}
+body[data-stage="napkin"] .barLbl b{color:#6b6558}
+body[data-stage="napkin"] .etaLbl b{color:#6b6558}
+body[data-stage="napkin"] #forbesTitle{color:#6b6558}
+body[data-stage="napkin"] #forbesBox{border:2px dashed rgba(61,58,51,.4);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+body[data-stage="napkin"] .card,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox{background:#f8f4e9;border:2px dashed #6b6558}
+body[data-stage="napkin"] .toast{background:#f8f4e9;color:#3d3a33;border:2px dashed #6b6558;font-family:"Caveat Variable","Segoe Script",cursive;font-size:20px}
+body[data-stage="napkin"] #mobileBar{background:rgba(244,239,227,.96);border-bottom:2px dashed rgba(61,58,51,.35)}
+body[data-stage="napkin"] #miniCoin{background:#f8f4e9;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive}
+body[data-stage="napkin"] #balanceMini{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:22px;color:#3d3a33}
+body[data-stage="napkin"] #tray{border:2px dashed #6b6558;background:rgba(255,255,255,.25)}
+body[data-stage="diabolic"]{
+  --bg:#140707; --panel:#1d0c08; --panel2:#241009;
+  --line:rgba(255,140,90,.16);
+  --gold:#f0a24a; --gold2:#c9722e; --goldSoft:rgba(240,162,74,.55);
+  --green:#e8a558; --txt:#f5e6d5; --mut:#b5907c;
+  background-color:#140707;
+  background-image:radial-gradient(1000px 520px at 50% -10%,rgba(170,45,22,.30),transparent 62%),radial-gradient(760px 420px at 85% 112%,rgba(240,162,74,.10),transparent 60%);
+}
+body[data-stage="diabolic"] h1{text-shadow:0 0 26px rgba(240,90,40,.45)}
+body[data-stage="diabolic"] .balance{text-shadow:0 0 20px rgba(240,162,74,.28)}
+body[data-stage="diabolic"] #coin{background:#221008;border-color:rgba(240,162,74,.7);box-shadow:inset 0 0 0 5px #140707,inset 0 0 0 6px rgba(240,162,74,.35),0 0 36px rgba(240,90,40,.35)}
+body[data-stage="diabolic"] .card{background:#1d0c08;border-color:rgba(240,162,74,.35)}
+body[data-stage="diabolic"] #miniCoin{background:#221008;border-color:rgba(240,162,74,.7);box-shadow:inset 0 0 0 3px #140707,inset 0 0 0 4px rgba(240,162,74,.35)}
