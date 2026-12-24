@@ -27,14 +27,24 @@
     "fabrica": "Fábrica de cohetes",
     "satelite": "Cadena de satélites",
     "redsocial": "Red social comprada a dedo",
-    "marte": "Colonia en Marte"
+    "marte": "Colonia en Marte",
+    "remate": "Remate de garage de tu tía",
+    "perro": "Perro influencer con gorra",
+    "foodtruck": "Food truck de obleas",
+    "cafe": "Cafetería con wifi lentísimo",
+    "minado": "Granja de minado que se sobrecalienta",
+    "isla": "Isla privada con bandera propia",
+    "estacion": "Estación espacial turística"
   },
   "upgrades": {
     "dedos":   { "name": "Dedos de acero", "desc": "Tu clic vale ×2" },
     "mouse":   { "name": "Mouse gamer RGB", "desc": "Tu clic vale ×2" },
     "guantes": { "name": "Guantes de oro macizo", "desc": "Tu clic vale ×3" },
     "iaClick": { "name": "IA que clickea por ti (y te enseña)", "desc": "Tu clic vale ×5" },
-    "tweet":   { "name": "Un tuit tuyo se vuelve viral", "desc": "Tu clic vale ×10" }
+    "tweet":   { "name": "Un tuit tuyo se vuelve viral", "desc": "Tu clic vale ×10" },
+    "dedoLaser":  { "name": "Puntero láser del jefe", "desc": "Tu clic vale ×3" },
+    "cafeTriple": { "name": "Triple shot de espresso", "desc": "Tu clic vale ×4" },
+    "manosDiablo": { "name": "Manos que no duermen (pacto)", "desc": "Tu clic vale ×5" }
   },
   "ui": {
     "title": "Maldito Elon — Clicker Idle",

@@ -27,14 +27,24 @@
     "fabrica": "Rocket factory",
     "satelite": "Satellite chain",
     "redsocial": "Social network bought on a whim",
-    "marte": "Mars colony"
+    "marte": "Mars colony",
+    "remate": "Auntie's garage sale",
+    "perro": "Influencer dog wearing a cap",
+    "foodtruck": "Wafer food truck",
+    "cafe": "Café with painfully slow Wi-Fi",
+    "minado": "Crypto mine that keeps overheating",
+    "isla": "Private island with its own flag",
+    "estacion": "Tourist space station"
   },
   "upgrades": {
     "dedos":   { "name": "Steel fingers", "desc": "Your click is worth ×2" },
     "mouse":   { "name": "RGB gaming mouse", "desc": "Your click is worth ×2" },
     "guantes": { "name": "Solid gold gloves", "desc": "Your click is worth ×3" },
     "iaClick": { "name": "AI that clicks for you (and teaches you)", "desc": "Your click is worth ×5" },
-    "tweet":   { "name": "One of your tweets goes viral", "desc": "Your click is worth ×10" }
+    "tweet":   { "name": "One of your tweets goes viral", "desc": "Your click is worth ×10" },
+    "dedoLaser":  { "name": "The boss's laser pointer", "desc": "Your click is worth ×3" },
+    "cafeTriple": { "name": "Triple espresso shot", "desc": "Your click is worth ×4" },
+    "manosDiablo": { "name": "Hands that never sleep (a deal)", "desc": "Your click is worth ×5" }
   },
   "ui": {
     "title": "Damned Elon — Clicker Idle",

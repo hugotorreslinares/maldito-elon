@@ -1,7 +1,10 @@
 [
-  { "id": "dedos",   "nameKey": "dedos",   "cost": 500,         "mult": 2 },
-  { "id": "mouse",   "nameKey": "mouse",   "cost": 10000,       "mult": 2 },
-  { "id": "guantes", "nameKey": "guantes", "cost": 500000,      "mult": 3 },
-  { "id": "iaClick", "nameKey": "iaClick", "cost": 50000000,    "mult": 5 },
-  { "id": "tweet",   "nameKey": "tweet",   "cost": 1000000000,  "mult": 10 }
+  { "id": "dedos",      "nameKey": "dedos",      "cost": 500,         "mult": 2 },
+  { "id": "mouse",      "nameKey": "mouse",      "cost": 10000,       "mult": 2 },
+  { "id": "guantes",    "nameKey": "guantes",    "cost": 500000,      "mult": 3 },
+  { "id": "iaClick",    "nameKey": "iaClick",    "cost": 50000000,    "mult": 5 },
+  { "id": "tweet",      "nameKey": "tweet",      "cost": 1000000000,  "mult": 10 },
+  { "id": "dedoLaser",  "nameKey": "dedoLaser",  "cost": 3000000000,  "mult": 3 },
+  { "id": "cafeTriple", "nameKey": "cafeTriple", "cost": 25000000000, "mult": 4 },
+  { "id": "manosDiablo","nameKey": "manosDiablo","cost": 200000000000,"mult": 5 }
 ]

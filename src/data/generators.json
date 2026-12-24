@@ -1,12 +1,19 @@
 [
+  { "id": "remate",    "icon": "📦",   "nameKey": "remate",    "baseCost": 5,             "baseRate": 0.3 },
   { "id": "pasante",   "icon": "🧑‍💻", "nameKey": "pasante",   "baseCost": 15,            "baseRate": 1 },
+  { "id": "perro",     "icon": "🐶",   "nameKey": "perro",     "baseCost": 60,            "baseRate": 2 },
   { "id": "limonada",  "icon": "🍋",   "nameKey": "limonada",  "baseCost": 100,           "baseRate": 5 },
   { "id": "puesto",    "icon": "🏪",   "nameKey": "puesto",    "baseCost": 1100,          "baseRate": 40 },
+  { "id": "foodtruck", "icon": "🚚",   "nameKey": "foodtruck", "baseCost": 4500,          "baseRate": 90 },
   { "id": "carro",     "icon": "🚗",   "nameKey": "carro",     "baseCost": 12000,         "baseRate": 235 },
+  { "id": "cafe",      "icon": "☕",   "nameKey": "cafe",      "baseCost": 48000,         "baseRate": 800 },
   { "id": "impres3d",  "icon": "🖨️",   "nameKey": "impres3d",  "baseCost": 130000,        "baseRate": 1300 },
   { "id": "startup",   "icon": "🤖",   "nameKey": "startup",   "baseCost": 1400000,       "baseRate": 7000 },
+  { "id": "minado",    "icon": "⛏️",   "nameKey": "minado",    "baseCost": 6000000,       "baseRate": 22000 },
   { "id": "fabrica",   "icon": "🚀",   "nameKey": "fabrica",   "baseCost": 20000000,      "baseRate": 39000 },
+  { "id": "isla",      "icon": "🏝️",   "nameKey": "isla",      "baseCost": 110000000,     "baseRate": 700000 },
   { "id": "satelite",  "icon": "🛰️",   "nameKey": "satelite",  "baseCost": 330000000,     "baseRate": 2200000 },
   { "id": "redsocial", "icon": "📱",   "nameKey": "redsocial", "baseCost": 5100000000,    "baseRate": 13000000 },
-  { "id": "marte",     "icon": "🔴",   "nameKey": "marte",     "baseCost": 75000000000,   "baseRate": 80000000 }
+  { "id": "marte",     "icon": "🔴",   "nameKey": "marte",     "baseCost": 75000000000,   "baseRate": 80000000 },
+  { "id": "estacion",  "icon": "🌌",   "nameKey": "estacion",  "baseCost": 900000000000,  "baseRate": 900000000 }
 ]
