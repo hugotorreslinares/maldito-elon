@@ -10,6 +10,7 @@
   --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{isolation:isolate}
 ::selection{background:rgba(217,180,91,.35)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 header{text-align:center;padding:36px 16px 10px;position:relative}
@@ -263,7 +264,7 @@ body[data-stage="napkin"] #balanceMini{font-family:"Caveat Variable","Segoe Scri
 body[data-stage="napkin"] #tray{border:2px dashed #6b6558;background:rgba(61,58,51,.07)}
 
 /* Servilleta sucia y triste: aro de cafe, manchas y esquinas rotas */
-body[data-stage="napkin"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.55;background-image:radial-gradient(circle at 88% 9%,transparent 24px,rgba(110,76,36,.40) 25px,rgba(110,76,36,.20) 29px,transparent 32px),radial-gradient(240px 170px at 12% 88%,rgba(96,78,46,.28),transparent 70%),radial-gradient(200px 150px at 78% 32%,rgba(96,78,46,.14),transparent 70%)}
+body[data-stage="napkin"]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.35;background-image:radial-gradient(circle at 88% 9%,transparent 24px,rgba(110,76,36,.40) 25px,rgba(110,76,36,.20) 29px,transparent 32px),radial-gradient(240px 170px at 12% 88%,rgba(96,78,46,.28),transparent 70%),radial-gradient(200px 150px at 78% 32%,rgba(96,78,46,.14),transparent 70%)}
 body[data-stage="napkin"] .card,body[data-stage="napkin"] #forbesBox,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox,body[data-stage="napkin"] .toast{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 12px))}
 body[data-stage="napkin"] .card{box-shadow:3px 4px 0 rgba(61,58,51,.20)}
 body[data-stage="napkin"] .settled{filter:saturate(.72) brightness(.93)}
@@ -301,6 +302,19 @@ body[data-stage="napkin"] #redeemBtn{display:none}
 body[data-stage="napkin"] #tray{display:none}
 body[data-stage="napkin"] #evilLadderWrap{display:none}
 body[data-stage="napkin"] #ladderShow{display:none}
+body[data-stage="napkin"] #evilBox{display:none}
+body[data-stage="napkin"] #hateBox{display:none}
+body[data-stage="napkin"] .stats{font-size:12px}
+body[data-stage="napkin"] button.buy:disabled{color:#57534a}
+body button.buy:disabled,body .buyX:disabled{color:#a8a294}
+body[data-stage="mega"] button.buy:disabled,body[data-stage="mega"] .buyX:disabled{color:#5c5c58;border-color:rgba(0,0,0,.25)}
+body[data-stage="diabolic"] button.buy:disabled,body[data-stage="diabolic"] .buyX:disabled{color:#b5907c}
+#upgradesBox{margin-top:6px}
+#upgradesBox summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#upgradesBox summary::-webkit-details-marker{display:none}
+#upgradesBox summary::after{content:"▾";color:var(--gold);font-size:15px;transition:transform .25s;flex:none}
+#upgradesBox[open] summary::after{transform:rotate(180deg)}
+#upgradesBox summary h2{margin-bottom:0}
 button.buy{--p:0;background-image:linear-gradient(90deg,rgba(217,180,91,.38) calc(var(--p)*1%),transparent calc(var(--p)*1%))}
 button.buy:disabled{cursor:wait}
 #chopBtn{--p:0;background-image:linear-gradient(90deg,rgba(150,175,110,.50) calc(var(--p)*1%),rgba(34,48,29,.55) calc(var(--p)*1%))}
