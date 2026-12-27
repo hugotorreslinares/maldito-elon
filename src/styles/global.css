@@ -410,3 +410,6 @@ body[data-stage="mega"] #mobileMenu{background:rgba(255,255,255,.95)}
   .item .buy{flex:1 1 150px}
   .item .buyX{flex:0 0 58px}
 }
+
+/* Fondo de papel arrugado real para el nivel trabajador */
+body[data-stage="napkin"]{background-image:linear-gradient(rgba(217,209,186,.22),rgba(217,209,186,.22)),url("/images/papel-servilleta.jpg");background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed}
