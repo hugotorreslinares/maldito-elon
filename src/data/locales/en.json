@@ -125,6 +125,17 @@
     "etaInfinite": "⏱ Can't estimate yet: buy your first business",
     "etaDone": "🚀 You've reached Elon's fortune!",
     "dayWord": "days",
+    "introTitle": "How to become the richest (and the most evil)",
+    "introText": "Click the coin, buy businesses that work on their own and pile up $1 trillion to surpass Elon Musk. Every decision has a price: karma, people's hatred and an evil thermometer that forgives nothing. And if you reach the trillion… the devil will come for you.",
+    "introPoints": [
+      "🖱️ Click the coin and catch golden bills.",
+      "🏭 Buy businesses across 3 levels: worker, millionaire and mega-millionaire.",
+      "⚖️ Dilemmas and pacts: choose between being bad or very, very bad.",
+      "🌙 You earn even while asleep: come back tomorrow and collect the night."
+    ],
+    "introBtn": "LET'S WORK!",
+    "introAlt": "Satirical cartoon of evil magnates beside a mountain of coins, a private rocket, an oil pumpjack, servers and a cracked planet.",
+    "introHelpAria": "View the game introduction",
     "postUnits": "units",
     "postEvents": [
       { "id": "demanda", "title": "⚖️ Worldwide class-action lawsuit", "text": "Thousands of customers sue you at once. Your lawyers sweat: pay everything now, or fight in court while the press tears you apart.", "choices": ["Pay the settlement now", "Fight it in court"] },

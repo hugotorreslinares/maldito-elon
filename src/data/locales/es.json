@@ -125,6 +125,17 @@
     "etaInfinite": "⏱ A este ritmo aún no se puede estimar: compra tu primer negocio",
     "etaDone": "🚀 ¡Ya llegaste a la fortuna de Elon!",
     "dayWord": "días",
+    "introTitle": "Cómo volverte el más rico (y el más malo)",
+    "introText": "Haz clic en la moneda, compra negocios que trabajen solos y acumula $1 billón para superar a Elon Musk. Cada decisión tiene precio: karma, odio de la gente y un termómetro de maldad que no perdona. Y si llegas al trillón… el diablo vendrá por ti.",
+    "introPoints": [
+      "🖱️ Clickea la moneda y atrapa los billetes dorados.",
+      "🏭 Compra negocios en 3 niveles: trabajador, millonario y megamillonario.",
+      "⚖️ Dilemas y pactos: elige entre ser malo o muy malo.",
+      "🌙 Ganas incluso dormido: vuelve mañana y cobra lo de la noche."
+    ],
+    "introBtn": "¡A TRABAJAR!",
+    "introAlt": "Caricatura satírica de magnates malvados junto a una montaña de monedas, un cohete privado, una taladradora petrolera, servidores y un planeta agrietado.",
+    "introHelpAria": "Ver la introducción del juego",
     "postUnits": "unidades",
     "postEvents": [
       { "id": "demanda", "title": "⚖️ Demanda colectiva mundial", "text": "Miles de clientes te demandan a la vez. Tus abogados sudan: pagar todo ahora, o pelear en tribunales mientras la prensa te destroza.", "choices": ["Pagar la indemnización ya", "Pelear en tribunales"] },

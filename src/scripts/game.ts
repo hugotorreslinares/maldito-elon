@@ -11,6 +11,7 @@ import es from "../data/locales/es.json";
 const ELON_GOAL: number = config.elonGoal;
 const SAVE_KEY = "maldito-elon-save-v1";
 const LANG_KEY = "maldito-elon-lang";
+const INTRO_KEY = "maldito-elon-intro-seen";
 const OFFLINE_CAP_SEC: number = config.offlineCapHours * 3600;
 const COST_GROWTH: number = config.costGrowth;
 const INCOME_SCALE: number = (config as any).incomeScale ?? 1;
@@ -1277,6 +1278,12 @@ function applyStaticTexts() {
   $("lblKarma").textContent = t.karmaLbl;
   $("evilLbl").textContent = t.evilLbl;
   $("endStatsTitle").textContent = t.endStatsTitle;
+  $("introTitle").textContent = t.introTitle;
+  $("introText").textContent = t.introText;
+  $("introBtn").textContent = t.introBtn;
+  $("introImg").setAttribute("alt", t.introAlt);
+  $("introHelp").setAttribute("aria-label", t.introHelpAria);
+  $("introList").innerHTML = (t.introPoints || []).map((p: string) => "<li>" + p + "</li>").join("");
   $("redeemBtn").textContent = t.redeemBtn;
   $("redeemTitle").textContent = t.redeemTitle;
   $("redeemText").textContent = t.redeemText;
@@ -1374,6 +1381,12 @@ if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t
 if (window.innerWidth > 820) ($("upgradesBox") as HTMLDetailsElement).open = true;
 applyStaticTexts();
 buildShop(); buildUpgrades(); load(); rebuildPileFromProgress(); render(); refreshClaimUI();
+$("introBtn").addEventListener("click", () => {
+  $("introModal").classList.remove("show");
+  try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+});
+$("introHelp").addEventListener("click", () => $("introModal").classList.add("show"));
+try { if (!localStorage.getItem(INTRO_KEY)) $("introModal").classList.add("show"); } catch (e) {}
 void fetchGlobalHall().then(() => renderHall());
 // Loop único de 250 ms: devenga por delta real de tiempo y render() solo
 // escribe al DOM si el valor cambió. Cero trabajo en reposo si no hay ingreso.

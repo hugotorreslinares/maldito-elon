@@ -17,6 +17,7 @@ import "../styles/global.css";
   <header>
     <h1>Maldito <span class="elon">Elon</span></h1>
     <div id="langSwitch"><button id="langEs" type="button">ES</button><button id="langEn" type="button">EN</button></div>
+    <button id="introHelp" type="button" aria-label="">?</button>
     <p class="sub"><span id="sub1"></span> <b>Elon Musk</b>: <b id="goalLbl"></b>.<br /><span id="sub2"></span></p>
     <div class="ticker"><div class="tickerTrack" id="tickerTrack"></div></div>
 </header>
@@ -201,6 +202,16 @@ import "../styles/global.css";
       <button class="btn" id="postA"></button>
       <button class="btn ghost" id="postB"></button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="introModal">
+  <div class="card introCard">
+    <img id="introImg" src="/images/inicio-ilustracion.svg" alt="" />
+    <h3 id="introTitle"></h3>
+    <p id="introText"></p>
+    <ul id="introList"></ul>
+    <button class="btn" id="introBtn"></button>
   </div>
 </div>
 
