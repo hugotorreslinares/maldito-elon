@@ -1,5 +1,6 @@
 @import "@fontsource-variable/fraunces/wght.css";
 @import "@fontsource-variable/caveat/wght.css";
+@font-face{font-family:"Skinny";src:url("/fonts/skinny-regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#161310; --panel:#1d1a15; --panel2:#211e19;
@@ -237,16 +238,16 @@ body[data-stage="napkin"]{
   background-color:#d9d1ba;
   background-image:radial-gradient(420px 300px at 0% 0%,rgba(112,88,50,.30),transparent 70%),radial-gradient(460px 340px at 100% 0%,rgba(96,74,40,.26),transparent 70%),radial-gradient(520px 360px at 0% 100%,rgba(90,78,52,.30),transparent 70%),radial-gradient(480px 320px at 100% 100%,rgba(112,88,50,.24),transparent 70%),radial-gradient(300px 220px at 50% 55%,rgba(120,100,60,.10),transparent 70%),repeating-linear-gradient(transparent 0 26px,rgba(84,102,150,.20) 26px 27px);
 }
-body[data-stage="napkin"] h1{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:clamp(46px,8vw,70px);transform:rotate(-1deg)}
-body[data-stage="napkin"] .balance{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
-body[data-stage="napkin"] .item .name{font-family:"Caveat Variable","Segoe Script",cursive;font-size:22px;font-weight:700}
-body[data-stage="napkin"] .item .owned{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
-body[data-stage="napkin"] .card h3{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:32px}
+body[data-stage="napkin"] h1{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:400;font-size:clamp(54px,9vw,84px);transform:rotate(-1deg)}
+body[data-stage="napkin"] .balance{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] .item .name{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-size:27px;font-weight:400;line-height:1.15}
+body[data-stage="napkin"] .item .owned{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] .card h3{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:32px}
 body[data-stage="napkin"] #clickZone{transform:rotate(-.5deg)}
 body[data-stage="napkin"] .shopPanel{transform:rotate(.4deg)}
 body[data-stage="napkin"] .item:nth-child(even){transform:rotate(.3deg)}
 body[data-stage="napkin"] .item:nth-child(odd){transform:rotate(-.3deg)}
-body[data-stage="napkin"] #coin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] #coin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700}
 body[data-stage="napkin"] .buy,body[data-stage="napkin"] .btn,body[data-stage="napkin"] #claimEmail{border-radius:255px 15px 225px 15px/15px 225px 15px 255px;border-style:dashed}
 body[data-stage="napkin"] .buy{border-color:#6b6558;color:#4a463d;background:transparent}
 body[data-stage="napkin"] .buy:disabled{color:#a39a86;border-color:rgba(61,58,51,.3)}
@@ -257,10 +258,10 @@ body[data-stage="napkin"] .etaLbl b{color:#6b6558}
 body[data-stage="napkin"] #forbesTitle{color:#6b6558}
 body[data-stage="napkin"] #forbesBox{border:2px dashed rgba(61,58,51,.4);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
 body[data-stage="napkin"] .card,body[data-stage="napkin"] #claimBox,body[data-stage="napkin"] #hallBox{background:#ddd4bc;border:2px dashed #6b6558}
-body[data-stage="napkin"] .toast{background:#ddd4bc;color:#3d3a33;border:2px dashed #6b6558;font-family:"Caveat Variable","Segoe Script",cursive;font-size:20px}
+body[data-stage="napkin"] .toast{background:#ddd4bc;color:#3d3a33;border:2px dashed #6b6558;font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-size:20px}
 body[data-stage="napkin"] #mobileBar{background:rgba(216,207,182,.97);border-bottom:2px dashed rgba(61,58,51,.35)}
-body[data-stage="napkin"] #miniCoin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Caveat Variable","Segoe Script",cursive}
-body[data-stage="napkin"] #balanceMini{font-family:"Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:22px;color:#3d3a33}
+body[data-stage="napkin"] #miniCoin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Skinny","Caveat Variable","Segoe Script",cursive}
+body[data-stage="napkin"] #balanceMini{font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700;font-size:22px;color:#3d3a33}
 body[data-stage="napkin"] #tray{border:2px dashed #6b6558;background:rgba(61,58,51,.07)}
 
 /* Servilleta sucia y triste: aro de cafe, manchas y esquinas rotas */
