@@ -247,7 +247,7 @@ body[data-stage="napkin"] #clickZone{transform:rotate(-.5deg)}
 body[data-stage="napkin"] .shopPanel{transform:rotate(.4deg)}
 body[data-stage="napkin"] .item:nth-child(even){transform:rotate(.3deg)}
 body[data-stage="napkin"] .item:nth-child(odd){transform:rotate(-.3deg)}
-body[data-stage="napkin"] #coin{background:#ddd4bc;border:2px dashed #6b6558;box-shadow:none;color:#4a463d;font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700}
+body[data-stage="napkin"] #coin{background:transparent;border:none;box-shadow:none;color:#4a463d;font-family:"Skinny","Caveat Variable","Segoe Script",cursive;font-weight:700}
 body[data-stage="napkin"] .buy,body[data-stage="napkin"] .btn,body[data-stage="napkin"] #claimEmail{border-radius:255px 15px 225px 15px/15px 225px 15px 255px;border-style:dashed}
 body[data-stage="napkin"] .buy{border-color:#6b6558;color:#4a463d;background:transparent}
 body[data-stage="napkin"] .buy:disabled{color:#a39a86;border-color:rgba(61,58,51,.3)}
