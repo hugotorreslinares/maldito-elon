@@ -295,7 +295,7 @@ function render() {
   setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
   setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
-  setText("karmaVal", ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
+  setText("karmaVal", ((S.karma || 0) > 0 ? "😇 +" : (S.karma || 0) < 0 ? "😈 " : "😐 ") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
   const sickOff = Date.now() < sickDisabledUntil;
   const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement, chopEl3 = $("chopBtn") as HTMLElement;
   if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); chopEl3.classList.toggle("sickOff", sickOff); }
@@ -347,12 +347,17 @@ function render() {
   setText("clicks", S.clicks.toLocaleString(L.numberLocale));
   setText("elapsed", fmtClock(Date.now() - S.startedAt));
   const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
-  const pctStr = pct.toFixed(2);
-  if (renderedPct !== pctStr) { renderedPct = pctStr; ($("bar") as HTMLElement).style.width = pct + "%"; }
+  const pctLog = S.totalEarned <= 1 ? 0 : Math.max(0, Math.min(100, (Math.log10(S.totalEarned) / 12) * 100));
+  const pctStr = pctLog.toFixed(1);
+  if (renderedPct !== pctStr) {
+    renderedPct = pctStr;
+    ($("bar") as HTMLElement).style.width = pctLog + "%";
+    ($("journeyRocket") as HTMLElement).style.left = pctLog + "%";
+  }
   setText("balanceMini", fmt(Math.floor(S.money)));
   setText("perSecMini", fmt(effPerSec()) + " " + t.perSecSuffix);
   setText("pctMini", pctStr + "%");
-  setHTML("barLbl", tpl(t.progress, { pct: pctStr, goal: fmt(ELON_GOAL) }));
+  setHTML("barLbl", tpl(t.progress, { pct: pct.toFixed(2), goal: fmt(ELON_GOAL) }));
   const remaining = ELON_GOAL - S.totalEarned;
   if (remaining <= 0) {
     setHTML("etaLbl", t.etaDone);
