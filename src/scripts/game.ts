@@ -412,8 +412,10 @@ function render() {
       if (buyEl.dataset.pct !== pctB) { buyEl.dataset.pct = pctB; buyEl.style.setProperty("--p", pctB); }
       setText("buy-" + g.id, tpl(t.constructing, { secs: String(Math.ceil(remainMs / 1000)) }));
       setDisabled("buy-" + g.id, true);
+      buyEl.classList.add("constructing");
     } else {
       if (buyEl.dataset.pct !== "0") { buyEl.dataset.pct = "0"; buyEl.style.setProperty("--p", "0"); }
+      if (buyEl.classList.contains("constructing")) buyEl.classList.remove("constructing");
       setText("buy-" + g.id, cached.buy);
       setDisabled("buy-" + g.id, locked || S.money < cost);
     }
