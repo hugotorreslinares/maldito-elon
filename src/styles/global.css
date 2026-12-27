@@ -472,3 +472,21 @@ body[data-stage="napkin"] button.buy:not(:disabled){background:#3d3a33;color:#f4
 body[data-stage="napkin"] button.buy:disabled{background-color:transparent;border:2px dashed rgba(61,58,51,.45);color:#57534a}
 body[data-stage="napkin"] button.buy:disabled.constructing{background-image:repeating-linear-gradient(45deg,rgba(109,85,22,.35) 0 10px,rgba(109,85,22,.12) 10px 20px),linear-gradient(90deg,rgba(109,85,22,.45) calc(var(--p)*1%),transparent calc(var(--p)*1%));border-style:solid;border-color:#3d3a33}
 body[data-stage="napkin"] .buyX:not(:disabled){background:#3d3a33;color:#f4efe3;border:2px solid #3d3a33}
+
+/* Correcciones de la captura: journey en su sitio, $ legible, iconos y karma con etiqueta */
+#journey{order:4;margin:4px 8px 0}
+#clickZone .barLbl{order:5}
+.etaLbl{order:6}
+#evilBox{order:7}
+#hateBox{order:8}
+#coin{order:9}
+#chopBtn{order:10}
+#tagline{order:11}
+#forbesBox{order:12}
+#ladderZone{order:13}
+body[data-stage="napkin"] .balance{font-family:"Caveat Variable","Segoe Script",cursive}
+#lblKarma{display:inline}
+#perSec::before{content:"⚡ "}
+#clicks::before{content:"🔘 "}
+.jFlag{font-size:10px}
+body[data-stage="napkin"] .stats>span{border-color:rgba(51,48,42,.45)}

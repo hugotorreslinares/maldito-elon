@@ -108,7 +108,7 @@
     "trayTiers": ["TU CAJITA", "TU COFRE", "TU BÓVEDA", "BANCO ELON"],
     "tierUp": "🗳️ ¡Tu cajita evolucionó: ahora es {tier}!",
     "goldenToast": "💰 ¡Billete dorado atrapado! Clics ×7 por 30 s",
-    "streakStat": "🔥{days} ×{mult}",
+    "streakStat": "Racha 🔥{days} ×{mult}",
     "streakBonusLine": "🔥 Racha de {days} días: tu ganancia offline viene multiplicada ×{mult}",
     "lockedRate": "🔒 Se desbloquea cuando tu fortuna crezca",
     "unlockedToast": "🔓 ¡Desbloqueado: {name}!",
