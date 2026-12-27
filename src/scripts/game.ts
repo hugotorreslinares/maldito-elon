@@ -442,7 +442,7 @@ function render() {
     const bought = !!S.upgrades[u.id];
     setText("buyu-" + u.id, bought ? t.bought : tpl(t.buy, { cost: fmt(u.cost) }));
     setDisabled("buyu-" + u.id, bought || S.money < u.cost);
-    const row = $("upg-" + u.id) as HTMLElement, want = bought ? ".55" : "";
+    const row = $("upg-" + u.id) as HTMLElement, want = bought ? ".75" : "";
     if (row.style.opacity !== want) row.style.opacity = want;
   });
 }
