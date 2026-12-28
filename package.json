@@ -5,7 +5,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "check": "bun check",
+    "lint": "bun lint",
+    "fmt": "bun fmt",
+    "fmt:check": "bun fmt --check"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.1",
