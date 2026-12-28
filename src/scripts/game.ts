@@ -21,8 +21,22 @@ let chopUntil = 0;
 let chopDurMs = CHOP_COOLDOWN_MS;
 let chopTimes: number[] = [];
 
-interface GeneratorDef { id: string; icon: string; nameKey: string; tab: string; baseCost: number; baseRate: number; evil: number; buildSecs: number; }
-interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; }
+interface GeneratorDef {
+  id: string;
+  icon: string;
+  nameKey: string;
+  tab: string;
+  baseCost: number;
+  baseRate: number;
+  evil: number;
+  buildSecs: number;
+}
+interface UpgradeDef {
+  id: string;
+  nameKey: string;
+  cost: number;
+  mult: number;
+}
 
 // Para agregar un upgrade/negocio nuevo: SOLO agrega una entrada en
 // src/data/generators.json o click-upgrades.json + su texto en
@@ -30,9 +44,13 @@ interface UpgradeDef { id: string; nameKey: string; cost: number; mult: number; 
 const GENERATORS = generatorsData as GeneratorDef[];
 const CLICK_UPGRADES = upgradesData as UpgradeDef[];
 const FORBES_YEAR: string = (forbesData as any).asOf || "";
-const FORBES: Array<{ name: string; worthUsd: number }> = [...(forbesData as any).people].sort((a, b) => b.worthUsd - a.worthUsd);
+const FORBES: Array<{ name: string; worthUsd: number }> = [...(forbesData as any).people].sort(
+  (a, b) => b.worthUsd - a.worthUsd,
+);
 let forbesPtr = 0;
-function syncForbesPtr() { forbesPtr = FORBES.filter((p) => S.totalEarned >= p.worthUsd).length; }
+function syncForbesPtr() {
+  forbesPtr = FORBES.filter((p) => S.totalEarned >= p.worthUsd).length;
+}
 
 type Lang = "es" | "en";
 const LOCALES: Record<string, any> = { es };
@@ -41,7 +59,9 @@ async function loadLocale(l: Lang): Promise<boolean> {
   try {
     LOCALES[l] = l === "en" ? (await import("../data/locales/en.json")).default : es;
     return true;
-  } catch (err) { return false; }
+  } catch (err) {
+    return false;
+  }
 }
 function detectLang(): Lang {
   try {
@@ -51,29 +71,67 @@ function detectLang(): Lang {
   return (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
 }
 let lang: Lang = detectLang();
-let L: any = LOCALES[lang];       // locale activo completo
-let t: any = L.ui;                // textos de UI del locale activo
+let L: any = LOCALES[lang]; // locale activo completo
+let t: any = L.ui; // textos de UI del locale activo
 
 function tpl(str: string, vars: Record<string, string>): string {
   return Object.entries(vars).reduce((acc, [k, v]) => acc.split("{" + k + "}").join(v), str);
 }
 
-const MILESTONE_THRESHOLDS = [1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 500000000000, 900000000000];
+const MILESTONE_THRESHOLDS = [
+  1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 500000000000, 900000000000,
+];
 
 interface SaveState {
-  money: number; totalEarned: number; clicks: number; clickPower: number;
-  owned: Record<string, number>; upgrades: Record<string, boolean>;
-  milestonesSeen: number[]; hellSeen: boolean; startedAt: number; lastSeen: number;
-  claimedEmail: string; claimCode: string;
+  money: number;
+  totalEarned: number;
+  clicks: number;
+  clickPower: number;
+  owned: Record<string, number>;
+  upgrades: Record<string, boolean>;
+  milestonesSeen: number[];
+  hellSeen: boolean;
+  startedAt: number;
+  lastSeen: number;
+  claimedEmail: string;
+  claimCode: string;
   completions: Array<{ timeMs: number; clicks: number; code: string; date: number }>;
-  streakDays: number; lastVisitDay: string; achievements: string[];
-  botScore: number; runInvalid: boolean; karma: number; chops: number;
-  pendingReturns: Array<{ dueAt: number; amt: number }>; redeemedIds: string[];
+  streakDays: number;
+  lastVisitDay: string;
+  achievements: string[];
+  botScore: number;
+  runInvalid: boolean;
+  karma: number;
+  chops: number;
+  pendingReturns: Array<{ dueAt: number; amt: number }>;
+  redeemedIds: string[];
 }
 
 function fresh(): SaveState {
-  return { money: 0, totalEarned: 0, clicks: 0, clickPower: 1, owned: {}, upgrades: {},
-           milestonesSeen: [], hellSeen: false, startedAt: Date.now(), lastSeen: Date.now(), claimedEmail: "", claimCode: "", completions: [], streakDays: 0, lastVisitDay: "", achievements: [], botScore: 0, runInvalid: false, karma: 0, chops: 0, pendingReturns: [], redeemedIds: [] };
+  return {
+    money: 0,
+    totalEarned: 0,
+    clicks: 0,
+    clickPower: 1,
+    owned: {},
+    upgrades: {},
+    milestonesSeen: [],
+    hellSeen: false,
+    startedAt: Date.now(),
+    lastSeen: Date.now(),
+    claimedEmail: "",
+    claimCode: "",
+    completions: [],
+    streakDays: 0,
+    lastVisitDay: "",
+    achievements: [],
+    botScore: 0,
+    runInvalid: false,
+    karma: 0,
+    chops: 0,
+    pendingReturns: [],
+    redeemedIds: [],
+  };
 }
 
 let S: SaveState = fresh();
@@ -81,7 +139,8 @@ let S: SaveState = fresh();
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 function toast(msg: string) {
   const el = document.getElementById("toast")!;
-  el.textContent = msg; el.classList.add("show");
+  el.textContent = msg;
+  el.classList.add("show");
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
 }
@@ -93,7 +152,10 @@ function fmt(n: number): string {
   for (let i = 0; i < steps.length; i++) {
     if (n >= steps[i]) {
       const x = n / steps[i];
-      const num = x >= 100 ? Math.round(x).toLocaleString(loc) : x.toLocaleString(loc, { maximumFractionDigits: 2 });
+      const num =
+        x >= 100
+          ? Math.round(x).toLocaleString(loc)
+          : x.toLocaleString(loc, { maximumFractionDigits: 2 });
       return "$" + num + (x === 1 ? L.units[i][0] : L.units[i][1]);
     }
   }
@@ -118,7 +180,9 @@ function fmtTime(ms: number): string {
   return Math.floor(s / 3600) + " " + L.timeUnits[2];
 }
 
-function genCost(g: GeneratorDef): number { return Math.ceil(g.baseCost * Math.pow(COST_GROWTH, S.owned[g.id] || 0)); }
+function genCost(g: GeneratorDef): number {
+  return Math.ceil(g.baseCost * Math.pow(COST_GROWTH, S.owned[g.id] || 0));
+}
 function genRate(g: GeneratorDef): number {
   const n = S.owned[g.id] || 0;
   return g.baseRate * INCOME_SCALE * n * Math.pow(2, Math.floor(n / 10)); // x2 cada 10 unidades
@@ -143,14 +207,31 @@ function checkAchievements() {
 }
 const genTextCache = new Map<string, { own: string; rate: string; buy: string }>();
 let cachedPerSec: number | null = null;
-function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch (e) {} }
-let frenzyUntil = 0, pactUntil = 0, debuffUntil = 0, debuffFactor = 1, sickUntil = 0, loanUntil = 0, sickDisabledUntil = 0, buffUntil = 0, buffFactor = 1, fireUntil = 0;
-function karmaMult(): number { return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02)); }
+function buzz(p: number | number[]) {
+  try {
+    navigator.vibrate?.(p);
+  } catch (e) {}
+}
+let frenzyUntil = 0,
+  pactUntil = 0,
+  debuffUntil = 0,
+  debuffFactor = 1,
+  sickUntil = 0,
+  loanUntil = 0,
+  sickDisabledUntil = 0,
+  buffUntil = 0,
+  buffFactor = 1,
+  fireUntil = 0;
+function karmaMult(): number {
+  return Math.max(0.5, Math.min(1.5, 1 + (S.karma || 0) * 0.02));
+}
 // Cada negocio tiene su indice de maldad por unidad en generators.json ("evil").
 // Hasta la cafeteria todo es 0 (inocente); el taller de impresiones 3D tambien 0: negocio legitimo.
 function evilFromBusiness(): number {
   let p = 0;
-  GENERATORS.forEach((g) => { p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10) * 0.35; });
+  GENERATORS.forEach((g) => {
+    p += (g.evil || 0) * Math.min(S.owned[g.id] || 0, 10) * 0.35;
+  });
   return Math.min(70, p);
 }
 const LADDER_ENABLED = (config as any).evilLadderEnabled !== false;
@@ -162,7 +243,9 @@ let ladderHidden = (() => {
       return false;
     }
     return localStorage.getItem("maldito-elon-ladder") === "off";
-  } catch (e) { return false; }
+  } catch (e) {
+    return false;
+  }
 })();
 let ladderSig = "";
 function evilStateIdx(evil: number): number {
@@ -170,68 +253,190 @@ function evilStateIdx(evil: number): number {
 }
 function evilBucket(evil: number): number {
   const raw = Math.max(0, Math.min(29, Math.round(((evil + 15) / 110) * 29)));
-  const cap = S.totalEarned < 1000000 ? 9 : S.totalEarned < 100000000 ? 16 : S.totalEarned < FORBES_MIN ? 22 : 29;
-  const floors: Array<[number, number]> = [[1000000000000, 28], [FORBES[0] ? FORBES[0].worthUsd : 342000000000, 26], [100000000000, 24], [10000000000, 20], [1000000000, 16], [100000000, 9], [1000000, 4]];
+  const cap =
+    S.totalEarned < 1000000
+      ? 9
+      : S.totalEarned < 100000000
+        ? 16
+        : S.totalEarned < FORBES_MIN
+          ? 22
+          : 29;
+  const floors: Array<[number, number]> = [
+    [1000000000000, 28],
+    [FORBES[0] ? FORBES[0].worthUsd : 342000000000, 26],
+    [100000000000, 24],
+    [10000000000, 20],
+    [1000000000, 16],
+    [100000000, 9],
+    [1000000, 4],
+  ];
   let floor = 0;
-  for (const [th, fl] of floors) { if (S.totalEarned >= th) { floor = fl; break; } }
+  for (const [th, fl] of floors) {
+    if (S.totalEarned >= th) {
+      floor = fl;
+      break;
+    }
+  }
   return Math.min(cap, Math.max(raw, floor));
 }
 function renderLadder(bucket: number) {
   const wrap = $("evilLadderWrap") as HTMLElement;
   const stageNapkin = uiStage() === "napkin";
   wrap.style.display = !LADDER_ENABLED || ladderHidden || stageNapkin ? "none" : "";
-  ($("ladderShow") as HTMLElement).style.display = LADDER_ENABLED && ladderHidden && !stageNapkin ? "block" : "none";
+  ($("ladderShow") as HTMLElement).style.display =
+    LADDER_ENABLED && ladderHidden && !stageNapkin ? "block" : "none";
   if (!LADDER_ENABLED || ladderHidden || stageNapkin) return;
   const sig = bucket + ":" + lang;
   if (sig === ladderSig) return;
   ladderSig = sig;
   const rows = t.evilLadder || [];
-  $("evilLadderList").innerHTML = rows.map((r: any, i: number) => {
-    const cls = "lRow" + (i === bucket ? " cur" : i < bucket ? " done" : "");
-    const marker = i === bucket ? '<span class="lYou">▼ ' + t.evilYou + "</span>" : "";
-    return '<li class="' + cls + '"><span class="lRank">#' + (i + 1) + '</span><span class="lName">' + r.name + '<span class="lDesc">' + r.desc + "</span></span>" + marker + "</li>";
-  }).join("");
-  setText("evilRung", tpl(t.evilRungNow, { n: String(bucket + 1), total: String(rows.length), name: (rows[bucket] || {}).name || "" }));
+  $("evilLadderList").innerHTML = rows
+    .map((r: any, i: number) => {
+      const cls = "lRow" + (i === bucket ? " cur" : i < bucket ? " done" : "");
+      const marker = i === bucket ? '<span class="lYou">▼ ' + t.evilYou + "</span>" : "";
+      return (
+        '<li class="' +
+        cls +
+        '"><span class="lRank">#' +
+        (i + 1) +
+        '</span><span class="lName">' +
+        r.name +
+        '<span class="lDesc">' +
+        r.desc +
+        "</span></span>" +
+        marker +
+        "</li>"
+      );
+    })
+    .join("");
+  setText(
+    "evilRung",
+    tpl(t.evilRungNow, {
+      n: String(bucket + 1),
+      total: String(rows.length),
+      name: (rows[bucket] || {}).name || "",
+    }),
+  );
   const cur = $("evilLadderList").querySelector(".lRow.cur") as HTMLElement | null;
   const det = $("evilLadder") as HTMLDetailsElement;
   if (cur && det.open) cur.scrollIntoView({ block: "nearest" });
 }
 function evilScore(): number {
-  return Math.max(-100, Math.min(100, -15 - (S.karma || 0) * 3 + evilFromBusiness() + Math.min(35, (S.chops || 0) * 0.5)));
+  return Math.max(
+    -100,
+    Math.min(
+      100,
+      -15 - (S.karma || 0) * 3 + evilFromBusiness() + Math.min(35, (S.chops || 0) * 0.5),
+    ),
+  );
 }
 function hateLevel(): number {
   if (S.totalEarned < 1000000) return 0;
-  const base = S.totalEarned >= 1e12 ? 7 : S.totalEarned >= 1e11 ? 6 : S.totalEarned >= 1e9 ? 5 : S.totalEarned >= 1e8 ? 4 : S.totalEarned >= 1e7 ? 3 : 2;
+  const base =
+    S.totalEarned >= 1e12
+      ? 7
+      : S.totalEarned >= 1e11
+        ? 6
+        : S.totalEarned >= 1e9
+          ? 5
+          : S.totalEarned >= 1e8
+            ? 4
+            : S.totalEarned >= 1e7
+              ? 3
+              : 2;
   const adj = Math.max(-1, Math.min(3, evilScore() / 35));
   return Math.max(0, Math.min(10, Math.round((base + adj) * 10) / 10));
 }
 let lastHateWhole = 0;
-function effClickPow(): number { const now = Date.now(); return S.clickPower * (now < frenzyUntil ? 7 : 1) * (now < pactUntil ? 3 : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
-function effPerSec(): number { const now = Date.now(); return perSec() * (now < pactUntil ? 3 : 1) * (now < buffUntil ? buffFactor : 1) * (now < debuffUntil ? debuffFactor : 1) * (now < loanUntil ? 0.6 : 1) * karmaMult(); }
-function streakMult(): number { return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1)); }
-function dayStr(d: Date): string { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function effClickPow(): number {
+  const now = Date.now();
+  return (
+    S.clickPower *
+    (now < frenzyUntil ? 7 : 1) *
+    (now < pactUntil ? 3 : 1) *
+    (now < loanUntil ? 0.6 : 1) *
+    karmaMult()
+  );
+}
+function effPerSec(): number {
+  const now = Date.now();
+  return (
+    perSec() *
+    (now < pactUntil ? 3 : 1) *
+    (now < buffUntil ? buffFactor : 1) *
+    (now < debuffUntil ? debuffFactor : 1) *
+    (now < loanUntil ? 0.6 : 1) *
+    karmaMult()
+  );
+}
+function streakMult(): number {
+  return Math.min(1.5, 1 + 0.25 * (Math.max(1, S.streakDays || 1) - 1));
+}
+function dayStr(d: Date): string {
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0")
+  );
+}
 let lastClickAt = Date.now();
 function perSec(): number {
   if (cachedPerSec === null) cachedPerSec = GENERATORS.reduce((a, g) => a + genRate(g), 0);
   return cachedPerSec;
 }
-function invalidateEcon() { cachedPerSec = null; genTextCache.clear(); }
-function genName(g: GeneratorDef): string { return L.generators[g.nameKey] || g.nameKey; }
-function upgName(u: UpgradeDef): string { return (L.upgrades[u.nameKey] || {}).name || u.nameKey; }
-function upgDesc(u: UpgradeDef): string { return (L.upgrades[u.nameKey] || {}).desc || ""; }
+function invalidateEcon() {
+  cachedPerSec = null;
+  genTextCache.clear();
+}
+function genName(g: GeneratorDef): string {
+  return L.generators[g.nameKey] || g.nameKey;
+}
+function upgName(u: UpgradeDef): string {
+  return (L.upgrades[u.nameKey] || {}).name || u.nameKey;
+}
+function upgDesc(u: UpgradeDef): string {
+  return (L.upgrades[u.nameKey] || {}).desc || "";
+}
 
 const $ = (id: string) => document.getElementById(id)!;
-const shopEl = $("shop"), upgEl = $("upgrades");
+const shopEl = $("shop"),
+  upgEl = $("upgrades");
 
 function buildShop() {
-  shopEl.innerHTML = GENERATORS.map((g) =>
-    '<div class="item" id="item-' + g.id + '">' +
-      '<div class="ico" id="ico-' + g.id + '">' + g.icon + '</div>' +
-      '<div class="info"><div class="name" id="name-' + g.id + '">' + genName(g) + '</div>' +
-        '<div class="rate" id="rate-' + g.id + '"></div><div class="mBar"><div class="mFill" id="mfill-' + g.id + '"></div></div><div class="mLbl" id="mlbl-' + g.id + '"></div></div>' +
-      '<div class="owned" id="own-' + g.id + '">0</div>' +
-      '<button class="buy" id="buy-' + g.id + '"></button><button class="buyX" id="buyx-' + g.id + '" type="button"></button>' +
-    '</div>').join("");
+  shopEl.innerHTML = GENERATORS.map(
+    (g) =>
+      '<div class="item" id="item-' +
+      g.id +
+      '">' +
+      '<div class="ico" id="ico-' +
+      g.id +
+      '">' +
+      g.icon +
+      "</div>" +
+      '<div class="info"><div class="name" id="name-' +
+      g.id +
+      '">' +
+      genName(g) +
+      "</div>" +
+      '<div class="rate" id="rate-' +
+      g.id +
+      '"></div><div class="mBar"><div class="mFill" id="mfill-' +
+      g.id +
+      '"></div></div><div class="mLbl" id="mlbl-' +
+      g.id +
+      '"></div></div>' +
+      '<div class="owned" id="own-' +
+      g.id +
+      '">0</div>' +
+      '<button class="buy" id="buy-' +
+      g.id +
+      '"></button><button class="buyX" id="buyx-' +
+      g.id +
+      '" type="button"></button>' +
+      "</div>",
+  ).join("");
   GENERATORS.forEach((g) => {
     $("buy-" + g.id).addEventListener("click", () => buyGen(g));
     $("buyx-" + g.id).addEventListener("click", () => buyGenMax(g));
@@ -244,12 +449,18 @@ TAB_IDS.forEach((tb) => {
   TAB_MIN_COST[tb] = costs.length ? Math.min(...costs) : 0;
 });
 let activeTab = (() => {
-  try { const s = localStorage.getItem("maldito-elon-tab"); return TAB_IDS.includes(s || "") ? (s as string) : "workers"; }
-  catch (e) { return "workers"; }
+  try {
+    const s = localStorage.getItem("maldito-elon-tab");
+    return TAB_IDS.includes(s || "") ? (s as string) : "workers";
+  } catch (e) {
+    return "workers";
+  }
 })();
 function setTab(tb: string) {
   activeTab = tb;
-  try { localStorage.setItem("maldito-elon-tab", tb); } catch (e) {}
+  try {
+    localStorage.setItem("maldito-elon-tab", tb);
+  } catch (e) {}
   TAB_IDS.forEach((id) => {
     const b = $("tab-" + id);
     b.classList.toggle("active", id === tb);
@@ -259,20 +470,44 @@ function setTab(tb: string) {
 }
 TAB_IDS.forEach((id) => $("tab-" + id).addEventListener("click", () => setTab(id)));
 function buildUpgrades() {
-  upgEl.innerHTML = CLICK_UPGRADES.map((u) =>
-    '<div class="upg" id="upg-' + u.id + '">' +
-      '<div><div style="font-weight:700">' + upgName(u) + '</div><div class="rate">' + upgDesc(u) + '</div></div>' +
-      '<button class="buy" id="buyu-' + u.id + '"></button>' +
-    '</div>').join("");
+  upgEl.innerHTML = CLICK_UPGRADES.map(
+    (u) =>
+      '<div class="upg" id="upg-' +
+      u.id +
+      '">' +
+      '<div><div style="font-weight:700">' +
+      upgName(u) +
+      '</div><div class="rate">' +
+      upgDesc(u) +
+      "</div></div>" +
+      '<button class="buy" id="buyu-' +
+      u.id +
+      '"></button>' +
+      "</div>",
+  ).join("");
   CLICK_UPGRADES.forEach((u) => $("buyu-" + u.id).addEventListener("click", () => buyUpgrade(u)));
 }
 
 // Writes al DOM solo si el valor cambió: en reposo el loop no toca el layout.
 const textCache = new Map<string, string>();
 let renderedPct = "";
-function setText(id: string, v: string) { if (textCache.get(id) !== v) { textCache.set(id, v); $(id).textContent = v; } }
-function setHTML(id: string, v: string) { const k = "h:" + id; if (textCache.get(k) !== v) { textCache.set(k, v); $(id).innerHTML = v; } }
-function setDisabled(id: string, d: boolean) { const el = $(id) as HTMLButtonElement; if (el.disabled !== d) el.disabled = d; }
+function setText(id: string, v: string) {
+  if (textCache.get(id) !== v) {
+    textCache.set(id, v);
+    $(id).textContent = v;
+  }
+}
+function setHTML(id: string, v: string) {
+  const k = "h:" + id;
+  if (textCache.get(k) !== v) {
+    textCache.set(k, v);
+    $(id).innerHTML = v;
+  }
+}
+function setDisabled(id: string, d: boolean) {
+  const el = $(id) as HTMLButtonElement;
+  if (el.disabled !== d) el.disabled = d;
+}
 const TRAY_TIERS = [0, 1000000, 1000000000, 100000000000];
 let lastTrayTier = -1;
 const FORBES_MIN = FORBES.length ? FORBES[FORBES.length - 1].worthUsd : 1000000000;
@@ -284,54 +519,117 @@ function uiStage(): string {
   if (S.totalEarned >= 1000000) return "elegant";
   return "napkin";
 }
-function trayTierIdx(): number { let i = 0; TRAY_TIERS.forEach((th, j) => { if (S.totalEarned >= th) i = j; }); return i; }
+function trayTierIdx(): number {
+  let i = 0;
+  TRAY_TIERS.forEach((th, j) => {
+    if (S.totalEarned >= th) i = j;
+  });
+  return i;
+}
 let forbesSig = "";
 const unlockedSeen = new Set<string>();
 let unlocksPrimed = false;
 function render() {
-  if (activeTab !== "workers" && S.totalEarned < (TAB_MIN_COST[activeTab] || 0)) activeTab = "workers";
+  if (activeTab !== "workers" && S.totalEarned < (TAB_MIN_COST[activeTab] || 0))
+    activeTab = "workers";
   setText("balance", fmt(Math.floor(S.money)));
   setText("perClick", fmt(effClickPow()) + " " + t.perClickSuffix);
   setText("perSec", fmt(effPerSec()) + " " + t.perSecSuffix);
-  setText("streakVal", tpl(t.streakStat, { days: String(Math.max(1, S.streakDays || 1)), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) }));
+  setText(
+    "streakVal",
+    tpl(t.streakStat, {
+      days: String(Math.max(1, S.streakDays || 1)),
+      mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }),
+    }),
+  );
   setText("humanVal", S.runInvalid ? t.humanBad : t.humanOk);
-  setText("karmaVal", ((S.karma || 0) > 0 ? "😇 +" : (S.karma || 0) < 0 ? "😈 " : "😐 ") + (S.karma || 0) + " (×" + karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) + ")");
+  setText(
+    "karmaVal",
+    ((S.karma || 0) > 0 ? "😇 +" : (S.karma || 0) < 0 ? "😈 " : "😐 ") +
+      (S.karma || 0) +
+      " (×" +
+      karmaMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) +
+      ")",
+  );
   const sickOff = Date.now() < sickDisabledUntil;
-  const coinEl = $("coin") as HTMLElement, miniEl = $("miniCoin") as HTMLElement, chopEl3 = $("chopBtn") as HTMLElement;
-  if (coinEl.dataset.sick !== String(sickOff)) { coinEl.dataset.sick = String(sickOff); coinEl.classList.toggle("sickOff", sickOff); miniEl.classList.toggle("sickOff", sickOff); chopEl3.classList.toggle("sickOff", sickOff); }
+  const coinEl = $("coin") as HTMLElement,
+    miniEl = $("miniCoin") as HTMLElement,
+    chopEl3 = $("chopBtn") as HTMLElement;
+  if (coinEl.dataset.sick !== String(sickOff)) {
+    coinEl.dataset.sick = String(sickOff);
+    coinEl.classList.toggle("sickOff", sickOff);
+    miniEl.classList.toggle("sickOff", sickOff);
+    chopEl3.classList.toggle("sickOff", sickOff);
+  }
   const evil = evilScore();
   const marker = $("evilMarker") as HTMLElement;
   const ePct = String(Math.round(((evil + 100) / 200) * 100));
-  if (marker.dataset.pct !== ePct) { marker.dataset.pct = ePct; marker.style.left = ePct + "%"; }
+  if (marker.dataset.pct !== ePct) {
+    marker.dataset.pct = ePct;
+    marker.style.left = ePct + "%";
+  }
   const eIdx = evilStateIdx(evil);
   setText("evilState", (t.evilStates || [])[eIdx] || "");
   const hate = hateLevel();
-  setText("hateVal", hate.toLocaleString(L.numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) + "/10");
+  setText(
+    "hateVal",
+    hate.toLocaleString(L.numberLocale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }) +
+      "/10",
+  );
   const hateFill = $("hateFill") as HTMLElement;
   const hatePct = String(Math.round(hate * 10));
-  if (hateFill.dataset.pct !== hatePct) { hateFill.dataset.pct = hatePct; hateFill.style.width = hatePct + "%"; }
+  if (hateFill.dataset.pct !== hatePct) {
+    hateFill.dataset.pct = hatePct;
+    hateFill.style.width = hatePct + "%";
+  }
   const hateWhole = Math.floor(hate);
-  if (hateWhole > lastHateWhole) { toast(tpl(t.hateUp, { n: String(hateWhole) })); buzz([40, 30, 40]); }
+  if (hateWhole > lastHateWhole) {
+    toast(tpl(t.hateUp, { n: String(hateWhole) }));
+    buzz([40, 30, 40]);
+  }
   lastHateWhole = hateWhole;
   const chopEl2 = $("chopBtn") as HTMLElement;
-  const megaOwned = GENERATORS.filter((g) => g.tab === "mega").reduce((a, g) => a + (S.owned[g.id] || 0), 0);
+  const megaOwned = GENERATORS.filter((g) => g.tab === "mega").reduce(
+    (a, g) => a + (S.owned[g.id] || 0),
+    0,
+  );
   const chopOn = megaOwned > 0;
-  if (chopEl2.dataset.on !== String(chopOn)) { chopEl2.dataset.on = String(chopOn); chopEl2.style.display = chopOn ? "flex" : "none"; }
+  if (chopEl2.dataset.on !== String(chopOn)) {
+    chopEl2.dataset.on = String(chopOn);
+    chopEl2.style.display = chopOn ? "flex" : "none";
+  }
   const chopRemain = Math.max(0, chopUntil - Date.now());
-  const chopPct = chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / Math.max(1, chopDurMs)))) : "100";
-  if (chopEl2.dataset.pct !== chopPct) { chopEl2.dataset.pct = chopPct; chopEl2.style.setProperty("--p", chopPct); }
+  const chopPct =
+    chopRemain > 0 ? String(Math.round(100 * (1 - chopRemain / Math.max(1, chopDurMs)))) : "100";
+  if (chopEl2.dataset.pct !== chopPct) {
+    chopEl2.dataset.pct = chopPct;
+    chopEl2.style.setProperty("--p", chopPct);
+  }
   if (chopEl2.disabled !== chopRemain > 0) chopEl2.disabled = chopRemain > 0;
-  if (chopOn) setText("chopGain", chopRemain > 0 ? tpl(t.chopCooldown, { secs: String(Math.ceil(chopRemain / 1000)) }) : tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }));
+  if (chopOn)
+    setText(
+      "chopGain",
+      chopRemain > 0
+        ? tpl(t.chopCooldown, { secs: String(Math.ceil(chopRemain / 1000)) })
+        : tpl(t.chopGain, { amt: fmt(effClickPow() * 2 + effPerSec() * 2) }),
+    );
   renderLadder(evilBucket(evil));
   const fireOn = Date.now() < fireUntil;
   const fireEl = $("hellFire") as HTMLElement;
-  if (fireEl.dataset.on !== String(fireOn)) { fireEl.dataset.on = String(fireOn); fireEl.classList.toggle("on", fireOn); }
+  if (fireEl.dataset.on !== String(fireOn)) {
+    fireEl.dataset.on = String(fireOn);
+    fireEl.classList.toggle("on", fireOn);
+  }
   const tier = trayTierIdx();
   if (tier !== lastTrayTier) {
-    const prev = lastTrayTier; lastTrayTier = tier;
+    const prev = lastTrayTier;
+    lastTrayTier = tier;
     ($("tray") as HTMLElement).dataset.tier = String(tier);
     setText("trayLbl", t.trayTiers[tier]);
-    if (prev >= 0 && tier > prev) { toast(tpl(t.tierUp, { tier: t.trayTiers[tier] })); buzz(25); }
+    if (prev >= 0 && tier > prev) {
+      toast(tpl(t.tierUp, { tier: t.trayTiers[tier] }));
+      buzz(25);
+    }
   }
   const stage = uiStage();
   if (stage !== lastStage) {
@@ -340,14 +638,17 @@ function render() {
     document.body.dataset.stage = stage;
     setText("coinLbl", stage === "napkin" ? t.clickWork : t.clickHere);
     if (prevStage !== null && STAGE_ORDER[stage] > STAGE_ORDER[prevStage]) {
-      toast(stage === "diabolic" ? t.stageDiabolic : stage === "mega" ? t.stageMega : t.stageElegant);
+      toast(
+        stage === "diabolic" ? t.stageDiabolic : stage === "mega" ? t.stageMega : t.stageElegant,
+      );
       buzz(stage === "diabolic" ? [60, 40, 60] : 30);
     }
   }
   setText("clicks", S.clicks.toLocaleString(L.numberLocale));
   setText("elapsed", fmtClock(Date.now() - S.startedAt));
-  const pct = Math.min(100, S.totalEarned / ELON_GOAL * 100);
-  const pctLog = S.totalEarned <= 1 ? 0 : Math.max(0, Math.min(100, (Math.log10(S.totalEarned) / 12) * 100));
+  const pct = Math.min(100, (S.totalEarned / ELON_GOAL) * 100);
+  const pctLog =
+    S.totalEarned <= 1 ? 0 : Math.max(0, Math.min(100, (Math.log10(S.totalEarned) / 12) * 100));
   const pctStr = pctLog.toFixed(1);
   if (renderedPct !== pctStr) {
     renderedPct = pctStr;
@@ -366,29 +667,57 @@ function render() {
     while (clickTimes.length && nowMs - clickTimes[0] > 15000) clickTimes.shift();
     const clickIncome = (clickTimes.length / 15) * effClickPow();
     const rateNow = effPerSec() + clickIncome;
-    setHTML("etaLbl", rateNow > 0 ? tpl(t.etaText, { time: fmtDuration((remaining / rateNow) * 1000) }) : t.etaInfinite);
+    setHTML(
+      "etaLbl",
+      rateNow > 0
+        ? tpl(t.etaText, { time: fmtDuration((remaining / rateNow) * 1000) })
+        : t.etaInfinite,
+    );
   }
   const passed = FORBES.filter((p) => S.totalEarned >= p.worthUsd);
   const nextForbes = [...FORBES].reverse().find((p) => S.totalEarned < p.worthUsd);
-  setHTML("forbesNext", nextForbes
-    ? tpl(t.forbesNext, { name: nextForbes.name, amount: fmt(nextForbes.worthUsd), left: fmt(nextForbes.worthUsd - S.totalEarned) })
-    : t.forbesNextAll);
-  setHTML("forbesCount", tpl(t.forbesCount, { n: String(passed.length), total: String(FORBES.length) }));
-  const sig = passed.slice(0, 3).map((p) => p.name).join("|");
+  setHTML(
+    "forbesNext",
+    nextForbes
+      ? tpl(t.forbesNext, {
+          name: nextForbes.name,
+          amount: fmt(nextForbes.worthUsd),
+          left: fmt(nextForbes.worthUsd - S.totalEarned),
+        })
+      : t.forbesNextAll,
+  );
+  setHTML(
+    "forbesCount",
+    tpl(t.forbesCount, { n: String(passed.length), total: String(FORBES.length) }),
+  );
+  const sig = passed
+    .slice(0, 3)
+    .map((p) => p.name)
+    .join("|");
   if (sig !== forbesSig) {
     forbesSig = sig;
-    setHTML("forbesList", passed.slice(0, 3).map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>").join(""));
+    setHTML(
+      "forbesList",
+      passed
+        .slice(0, 3)
+        .map((p) => "<li>✓ " + p.name + " · " + fmt(p.worthUsd) + "</li>")
+        .join(""),
+    );
   }
   const affordableTabs: Record<string, boolean> = {};
   GENERATORS.forEach((g) => {
-    const cost = genCost(g), own = S.owned[g.id] || 0;
+    const cost = genCost(g),
+      own = S.owned[g.id] || 0;
     const key = g.id + ":" + own + ":" + lang;
     const evilTag = (g.evil || 0) > 0 ? " · 😈+" + g.evil : "";
     let cached = genTextCache.get(key);
     if (!cached) {
       cached = {
         own: String(own),
-        rate: (own > 0 ? tpl(t.rateTotal, { rate: fmt(genRate(g)), cost: fmt(cost) }) : tpl(t.rateEach, { rate: fmt(g.baseRate), cost: fmt(cost) })) + evilTag,
+        rate:
+          (own > 0
+            ? tpl(t.rateTotal, { rate: fmt(genRate(g)), cost: fmt(cost) })
+            : tpl(t.rateEach, { rate: fmt(g.baseRate), cost: fmt(cost) })) + evilTag,
         buy: tpl(t.buy, { cost: fmt(cost) }),
       };
       genTextCache.set(key, cached);
@@ -397,7 +726,10 @@ function render() {
     const itemEl = $("item-" + g.id);
     if (itemEl.classList.contains("locked") !== locked) itemEl.classList.toggle("locked", locked);
     const showItem = g.tab === activeTab;
-    if (itemEl.dataset.show !== String(showItem)) { itemEl.dataset.show = String(showItem); itemEl.style.display = showItem ? "" : "none"; }
+    if (itemEl.dataset.show !== String(showItem)) {
+      itemEl.dataset.show = String(showItem);
+      itemEl.style.display = showItem ? "" : "none";
+    }
     if (!locked && S.money >= cost) affordableTabs[g.tab] = true;
     setText("name-" + g.id, locked ? "???" : genName(g));
     setText("ico-" + g.id, locked ? "🔒" : g.icon);
@@ -409,12 +741,18 @@ function render() {
     if (building && bInfo) {
       const remainMs = bInfo.until - Date.now();
       const pctB = String(Math.round(100 * (1 - remainMs / bInfo.dur)));
-      if (buyEl.dataset.pct !== pctB) { buyEl.dataset.pct = pctB; buyEl.style.setProperty("--p", pctB); }
+      if (buyEl.dataset.pct !== pctB) {
+        buyEl.dataset.pct = pctB;
+        buyEl.style.setProperty("--p", pctB);
+      }
       setText("buy-" + g.id, tpl(t.constructing, { secs: String(Math.ceil(remainMs / 1000)) }));
       setDisabled("buy-" + g.id, true);
       buyEl.classList.add("constructing");
     } else {
-      if (buyEl.dataset.pct !== "0") { buyEl.dataset.pct = "0"; buyEl.style.setProperty("--p", "0"); }
+      if (buyEl.dataset.pct !== "0") {
+        buyEl.dataset.pct = "0";
+        buyEl.style.setProperty("--p", "0");
+      }
       if (buyEl.classList.contains("constructing")) buyEl.classList.remove("constructing");
       setText("buy-" + g.id, cached.buy);
       setDisabled("buy-" + g.id, locked || S.money < cost);
@@ -422,25 +760,48 @@ function render() {
     const qNow = bulkQuote(g);
     const bxEl = $("buyx-" + g.id) as HTMLElement;
     const showBx = !building && qNow.n >= 2;
-    if (bxEl.dataset.show !== String(showBx)) { bxEl.dataset.show = String(showBx); bxEl.style.display = showBx ? "" : "none"; }
+    if (bxEl.dataset.show !== String(showBx)) {
+      bxEl.dataset.show = String(showBx);
+      bxEl.style.display = showBx ? "" : "none";
+    }
     setText("buyx-" + g.id, "x" + qNow.n);
     setDisabled("buyx-" + g.id, building || qNow.n < 1);
     const mTarget = (Math.floor(own / 10) + 1) * 10;
     const fillEl = $("mfill-" + g.id) as HTMLElement;
     const pctM = String(Math.round(((own % 10) / 10) * 100));
-    if (fillEl.dataset.pct !== pctM) { fillEl.dataset.pct = pctM; fillEl.style.width = pctM + "%"; }
-    setText("mlbl-" + g.id, tpl(t.milestoneProgress, { owned: String(own), target: String(mTarget), left: String(mTarget - own) }));
+    if (fillEl.dataset.pct !== pctM) {
+      fillEl.dataset.pct = pctM;
+      fillEl.style.width = pctM + "%";
+    }
+    setText(
+      "mlbl-" + g.id,
+      tpl(t.milestoneProgress, {
+        owned: String(own),
+        target: String(mTarget),
+        left: String(mTarget - own),
+      }),
+    );
     if (!locked) {
-      if (unlocksPrimed && !unlockedSeen.has(g.id)) { unlockedSeen.add(g.id); toast(tpl(t.unlockedToast, { name: genName(g) })); buzz(20); }
-      else unlockedSeen.add(g.id);
+      if (unlocksPrimed && !unlockedSeen.has(g.id)) {
+        unlockedSeen.add(g.id);
+        toast(tpl(t.unlockedToast, { name: genName(g) }));
+        buzz(20);
+      } else unlockedSeen.add(g.id);
     }
   });
   TAB_IDS.forEach((tb) => {
-    const btn = $("tab-" + tb) as HTMLButtonElement, has = !!affordableTabs[tb];
-    if (btn.dataset.aff !== String(has)) { btn.dataset.aff = String(has); btn.classList.toggle("hasAffordable", has); }
+    const btn = $("tab-" + tb) as HTMLButtonElement,
+      has = !!affordableTabs[tb];
+    if (btn.dataset.aff !== String(has)) {
+      btn.dataset.aff = String(has);
+      btn.classList.toggle("hasAffordable", has);
+    }
     const unlocked = S.totalEarned >= (TAB_MIN_COST[tb] || 0);
     if (btn.disabled === unlocked) btn.disabled = !unlocked;
-    if (btn.dataset.locked !== String(unlocked)) { btn.dataset.locked = String(unlocked); btn.style.display = unlocked ? "" : "none"; }
+    if (btn.dataset.locked !== String(unlocked)) {
+      btn.dataset.locked = String(unlocked);
+      btn.style.display = unlocked ? "" : "none";
+    }
     btn.classList.toggle("active", tb === activeTab);
     btn.setAttribute("aria-selected", String(tb === activeTab));
   });
@@ -449,7 +810,8 @@ function render() {
     const bought = !!S.upgrades[u.id];
     setText("buyu-" + u.id, bought ? t.bought : tpl(t.buy, { cost: fmt(u.cost) }));
     setDisabled("buyu-" + u.id, bought || S.money < u.cost);
-    const row = $("upg-" + u.id) as HTMLElement, want = bought ? ".75" : "";
+    const row = $("upg-" + u.id) as HTMLElement,
+      want = bought ? ".75" : "";
     if (row.style.opacity !== want) row.style.opacity = want;
   });
 }
@@ -460,17 +822,32 @@ function syncMilestonePointer() {
   nextMilestoneIdx = i < 0 ? MILESTONE_THRESHOLDS.length : i;
 }
 function earn(amount: number) {
-  S.money += amount; S.totalEarned += amount;
-  while (nextMilestoneIdx < MILESTONE_THRESHOLDS.length && S.totalEarned >= MILESTONE_THRESHOLDS[nextMilestoneIdx]) {
+  S.money += amount;
+  S.totalEarned += amount;
+  while (
+    nextMilestoneIdx < MILESTONE_THRESHOLDS.length &&
+    S.totalEarned >= MILESTONE_THRESHOLDS[nextMilestoneIdx]
+  ) {
     S.milestonesSeen.push(MILESTONE_THRESHOLDS[nextMilestoneIdx]);
     toast(L.milestones[nextMilestoneIdx]);
     nextMilestoneIdx++;
   }
   if (S.totalEarned >= ELON_GOAL && !S.hellSeen) {
     S.hellSeen = true;
-    S.completions.push({ timeMs: Date.now() - S.startedAt, clicks: S.clicks, code: "", date: Date.now() });
-    save(); renderHall(); buzz([80, 40, 80]);
-    $("hellTxt").innerHTML = tpl(t.hellText, { money: fmt(S.totalEarned), time: fmtTime(Date.now() - S.startedAt), clicks: S.clicks.toLocaleString(L.numberLocale) });
+    S.completions.push({
+      timeMs: Date.now() - S.startedAt,
+      clicks: S.clicks,
+      code: "",
+      date: Date.now(),
+    });
+    save();
+    renderHall();
+    buzz([80, 40, 80]);
+    $("hellTxt").innerHTML = tpl(t.hellText, {
+      money: fmt(S.totalEarned),
+      time: fmtTime(Date.now() - S.startedAt),
+      clicks: S.clicks.toLocaleString(L.numberLocale),
+    });
     refreshClaimUI();
     fillEndStats();
     setTimeout(() => $("hell").classList.add("show"), 600);
@@ -488,13 +865,21 @@ function earn(amount: number) {
 
 // ---------- Sonido de moneda (WebAudio, sintetizado) ----------
 let audioCtx: AudioContext | null = null;
-let soundOn = (() => { try { return localStorage.getItem("maldito-elon-sound") !== "off"; } catch (e) { return true; } })();
+let soundOn = (() => {
+  try {
+    return localStorage.getItem("maldito-elon-sound") !== "off";
+  } catch (e) {
+    return true;
+  }
+})();
 function ensureAudio(): AudioContext | null {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
     if (audioCtx.state === "suspended") void audioCtx.resume();
     return audioCtx;
-  } catch (e) { return null; }
+  } catch (e) {
+    return null;
+  }
 }
 function playCoin() {
   if (!soundOn) return;
@@ -503,14 +888,17 @@ function playCoin() {
     const t0 = audioCtx.currentTime;
     const base = 1900 + Math.random() * 500;
     [1, 1.335].forEach((f, i) => {
-      const o = audioCtx!.createOscillator(), g = audioCtx!.createGain();
-      o.type = "triangle"; o.frequency.value = base * f;
+      const o = audioCtx!.createOscillator(),
+        g = audioCtx!.createGain();
+      o.type = "triangle";
+      o.frequency.value = base * f;
       const tt = t0 + i * 0.07;
       g.gain.setValueAtTime(0.0001, tt);
       g.gain.exponentialRampToValueAtTime(0.16, tt + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.22);
       o.connect(g).connect(audioCtx!.destination);
-      o.start(tt); o.stop(tt + 0.25);
+      o.start(tt);
+      o.stop(tt + 0.25);
     });
   } catch (e) {}
 }
@@ -521,26 +909,39 @@ function playEvilLaugh() {
   try {
     const t0 = ctx.currentTime;
     for (let i = 0; i < 6; i++) {
-      const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+      const o = ctx.createOscillator(),
+        g = ctx.createGain(),
+        f = ctx.createBiquadFilter();
       o.type = "sawtooth";
       const at = t0 + i * 0.13;
       const base = 340 - i * 22;
       o.frequency.setValueAtTime(base, at);
       o.frequency.exponentialRampToValueAtTime(base * 0.55, at + 0.1);
-      f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 1.2;
+      f.type = "bandpass";
+      f.frequency.value = 900;
+      f.Q.value = 1.2;
       g.gain.setValueAtTime(0.0001, at);
       g.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
-      o.connect(f); f.connect(g); g.connect(ctx.destination);
-      o.start(at); o.stop(at + 0.14);
+      o.connect(f);
+      f.connect(g);
+      g.connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.14);
     }
   } catch (e) {}
 }
-function renderSoundBtn() { $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; $("soundBtn").title = t.soundTitle; }
+function renderSoundBtn() {
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  $("soundBtn").title = t.soundTitle;
+}
 $("soundBtn").addEventListener("click", () => {
   soundOn = !soundOn;
-  try { localStorage.setItem("maldito-elon-sound", soundOn ? "on" : "off"); } catch (e) {}
-  renderSoundBtn(); if (soundOn) playCoin();
+  try {
+    localStorage.setItem("maldito-elon-sound", soundOn ? "on" : "off");
+  } catch (e) {}
+  renderSoundBtn();
+  if (soundOn) playCoin();
 });
 
 // ---------- Cajita: el dinero que cae se apila ----------
@@ -548,7 +949,8 @@ let activeFx = 0; // tope de nodos FX vivos: spam de clics no crea DOM infinito
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pileEl = $("pile");
 const pileCoins: HTMLElement[] = [];
-const PILE_COLS = 14, PILE_MAX = PILE_COLS * 3;
+const PILE_COLS = 14,
+  PILE_MAX = PILE_COLS * 3;
 function moneyEl(kind: string, cls: string): HTMLElement {
   const d = document.createElement("div");
   d.className = cls + " " + kind;
@@ -558,35 +960,55 @@ function moneyEl(kind: string, cls: string): HTMLElement {
   return d;
 }
 function settleCoin() {
-  const c = moneyEl(uiStage() === "elegant" || uiStage() === "mega" ? "settledNote" : Math.random() < 0.7 ? "settledCoin" : "settledNote", "settled");
+  const c = moneyEl(
+    uiStage() === "elegant" || uiStage() === "mega"
+      ? "settledNote"
+      : Math.random() < 0.7
+        ? "settledCoin"
+        : "settledNote",
+    "settled",
+  );
   const n = pileCoins.length;
-  const col = n % PILE_COLS, row = Math.floor(n / PILE_COLS) % 3;
-  c.style.left = (col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1)) + "%";
-  c.style.bottom = (3 + row * 18) + "px";
-  pileEl.appendChild(c); pileCoins.push(c);
-  if (pileCoins.length > PILE_MAX) { const old = pileCoins.shift(); if (old) old.remove(); }
+  const col = n % PILE_COLS,
+    row = Math.floor(n / PILE_COLS) % 3;
+  c.style.left = col * (100 / PILE_COLS) + 1 + (Math.random() * 2 - 1) + "%";
+  c.style.bottom = 3 + row * 18 + "px";
+  pileEl.appendChild(c);
+  pileCoins.push(c);
+  if (pileCoins.length > PILE_MAX) {
+    const old = pileCoins.shift();
+    if (old) old.remove();
+  }
 }
 // Al recargar, la cajita se reconstruye desde la fortuna total (sin guardar
 // posiciones): escala logaritmica dentro de cada nivel de cajita.
 function rebuildPileFromProgress() {
-  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+  pileCoins.forEach((c) => c.remove());
+  pileCoins.length = 0;
   const tier = trayTierIdx();
   const segCum = [8, 18, 30, 42];
   const lows = [1, 1000000, 1000000000, 100000000000];
   const highs = [1000000, 1000000000, 100000000000, 1000000000000];
   const total = Math.max(1, S.totalEarned);
-  let frac = (Math.log10(total) - Math.log10(lows[tier])) / (Math.log10(highs[tier]) - Math.log10(lows[tier]));
+  let frac =
+    (Math.log10(total) - Math.log10(lows[tier])) /
+    (Math.log10(highs[tier]) - Math.log10(lows[tier]));
   frac = Math.max(0, Math.min(1, frac));
   const prev = tier === 0 ? 0 : segCum[tier - 1];
   const target = Math.min(PILE_MAX, prev + Math.floor(frac * (segCum[tier] - prev)));
   const kinds = ["settledCoin", "settledNote", "settledCoin", "settledCoin"];
   for (let i = 0; i < target; i++) {
-    const c = moneyEl(uiStage() === "elegant" || uiStage() === "mega" ? "settledNote" : kinds[i % 4], "settled");
-    const col = i % PILE_COLS, row = Math.floor(i / PILE_COLS) % 3;
-    const jitter = ((i * 37) % 5 - 2) * 0.4;
-    c.style.left = (col * (100 / PILE_COLS) + 1 + jitter) + "%";
-    c.style.bottom = (3 + row * 18) + "px";
-    pileEl.appendChild(c); pileCoins.push(c);
+    const c = moneyEl(
+      uiStage() === "elegant" || uiStage() === "mega" ? "settledNote" : kinds[i % 4],
+      "settled",
+    );
+    const col = i % PILE_COLS,
+      row = Math.floor(i / PILE_COLS) % 3;
+    const jitter = (((i * 37) % 5) - 2) * 0.4;
+    c.style.left = col * (100 / PILE_COLS) + 1 + jitter + "%";
+    c.style.bottom = 3 + row * 18 + "px";
+    pileEl.appendChild(c);
+    pileCoins.push(c);
   }
 }
 
@@ -595,19 +1017,25 @@ let goldenActive = false;
 function spawnGolden(zone: HTMLElement) {
   goldenActive = true;
   const b = document.createElement("div");
-  b.className = "bill golden" + (REDUCED_MOTION ? " gentle" : ""); b.textContent = "💰";
-  b.style.left = (20 + Math.random() * Math.max(40, zone.clientWidth - 90)) + "px";
+  b.className = "bill golden" + (REDUCED_MOTION ? " gentle" : "");
+  b.textContent = "💰";
+  b.style.left = 20 + Math.random() * Math.max(40, zone.clientWidth - 90) + "px";
   b.style.top = "6px";
   b.style.animationDuration = "4s";
   let goldenDone = false;
   const finish = (caught: boolean) => {
-    if (goldenDone) return; goldenDone = true;
-    b.remove(); goldenActive = false;
+    if (goldenDone) return;
+    goldenDone = true;
+    b.remove();
+    goldenActive = false;
     nextGoldenClick = S.clicks + 60 + Math.floor(Math.random() * 120);
     if (caught) {
       frenzyUntil = Date.now() + 30000;
-      settleCoin(); settleCoin(); settleCoin();
-      buzz(45); playCoin();
+      settleCoin();
+      settleCoin();
+      settleCoin();
+      buzz(45);
+      playCoin();
       toast(t.goldenToast);
       render();
     } else {
@@ -615,30 +1043,59 @@ function spawnGolden(zone: HTMLElement) {
     }
   };
   b.addEventListener("animationend", () => finish(false), { once: true });
-  b.addEventListener("pointerdown", (ev: PointerEvent) => { ev.preventDefault(); ev.stopPropagation(); finish(true); });
-  b.addEventListener("click", (ev: MouseEvent) => { ev.stopPropagation(); finish(true); });
+  b.addEventListener("pointerdown", (ev: PointerEvent) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    finish(true);
+  });
+  b.addEventListener("click", (ev: MouseEvent) => {
+    ev.stopPropagation();
+    finish(true);
+  });
   zone.appendChild(b);
 }
 function fallingKind(): string {
-  return uiStage() === "elegant" || uiStage() === "mega" ? "noteFall" : Math.random() < 0.5 ? "coinFall" : "noteFall";
+  return uiStage() === "elegant" || uiStage() === "mega"
+    ? "noteFall"
+    : Math.random() < 0.5
+      ? "coinFall"
+      : "noteFall";
 }
 function doCoinClick(e: MouseEvent) {
   if (!e.isTrusted) return; // clicks sintetizados por JS no cuentan jamas
   if (Date.now() < sickDisabledUntil) return; // enfermo en cama: boton bloqueado
   lastClickAt = Date.now();
-  S.clicks++; clickTimes.push(Date.now()); earn(effClickPow()); playCoin();
+  S.clicks++;
+  clickTimes.push(Date.now());
+  earn(effClickPow());
+  playCoin();
   const zoneEl = $("clickZone");
   if (!goldenActive && S.clicks >= nextGoldenClick) spawnGolden(zoneEl);
-  const zone = $("clickZone"), r = zone.getBoundingClientRect();
-  const x = Math.max(10, Math.min(r.width - 40, (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20)));
+  const zone = $("clickZone"),
+    r = zone.getBoundingClientRect();
+  const x = Math.max(
+    10,
+    Math.min(
+      r.width - 40,
+      (e.clientX ? e.clientX - r.left : r.width / 2) + (Math.random() * 40 - 20),
+    ),
+  );
   const y = Math.max(10, Math.min(r.height - 90, e.clientY ? e.clientY - r.top : 200));
   if (activeFx < 24) {
     activeFx++;
     const f = document.createElement("div");
-    f.className = "floater" + (REDUCED_MOTION ? " gentle" : ""); f.textContent = "+" + fmt(effClickPow());
-    f.style.left = x + "px"; f.style.top = y + "px"; f.style.setProperty("--rot", (Math.random() * 24 - 12) + "deg");
+    f.className = "floater" + (REDUCED_MOTION ? " gentle" : "");
+    f.textContent = "+" + fmt(effClickPow());
+    f.style.left = x + "px";
+    f.style.top = y + "px";
+    f.style.setProperty("--rot", Math.random() * 24 - 12 + "deg");
     let fDone = false;
-    const fFinish = () => { if (fDone) return; fDone = true; f.remove(); activeFx--; };
+    const fFinish = () => {
+      if (fDone) return;
+      fDone = true;
+      f.remove();
+      activeFx--;
+    };
     f.addEventListener("animationend", fFinish, { once: true });
     setTimeout(fFinish, REDUCED_MOTION ? 700 : 1200);
     zone.appendChild(f);
@@ -647,11 +1104,19 @@ function doCoinClick(e: MouseEvent) {
     activeFx++;
     const b = moneyEl(fallingKind(), "bill");
     if (REDUCED_MOTION) b.classList.add("gentle");
-    b.style.left = (x - 15 + Math.random() * 30) + "px"; b.style.top = y + "px";
+    b.style.left = x - 15 + Math.random() * 30 + "px";
+    b.style.top = y + "px";
     const dur = 0.9 + Math.random() * 0.9;
     b.style.animationDuration = dur + "s";
     let bDone = false;
-    const bFinish = () => { if (bDone) return; bDone = true; b.remove(); activeFx--; settleCoin(); playCoin(); };
+    const bFinish = () => {
+      if (bDone) return;
+      bDone = true;
+      b.remove();
+      activeFx--;
+      settleCoin();
+      playCoin();
+    };
     b.addEventListener("animationend", bFinish, { once: true });
     setTimeout(bFinish, dur * 1000 + 600);
     zone.appendChild(b);
@@ -664,7 +1129,11 @@ function doCoinClick(e: MouseEvent) {
 // Esto detiene JS (isTrusted=false) y auto-clickers comunes; un cliente
 // modificado siempre puede falsificar senales locales (ver claimEndpoint).
 const pressMap = new Map<number, { t: number }>();
-let lastMoveAt = 0, lastCountedAt = 0, samePosStreak = 0, lastClickX = -9999, lastClickY = -9999;
+let lastMoveAt = 0,
+  lastCountedAt = 0,
+  samePosStreak = 0,
+  lastClickX = -9999,
+  lastClickY = -9999;
 const clickIntervals: number[] = [];
 let periodicScored = false;
 const clickTimes: number[] = [];
@@ -683,12 +1152,17 @@ function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
   if (!e.isTrusted || document.hidden || S.runInvalid) return false;
   const now = performance.now();
   if (p && now - p.t < 12) addBotPoints(5);
-  if (lastCountedAt && now - lastCountedAt < 20) { addBotPoints(5); return false; }
+  if (lastCountedAt && now - lastCountedAt < 20) {
+    addBotPoints(5);
+    return false;
+  }
   // Mouse quieto sobre la moneda y siempre al centro: comportamiento HUMANO
   // normal al clickear rapido. No suma puntos (solo se registra la racha).
-  if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2) samePosStreak++;
+  if (Math.abs(e.clientX - lastClickX) <= 2 && Math.abs(e.clientY - lastClickY) <= 2)
+    samePosStreak++;
   else samePosStreak = 0;
-  lastClickX = e.clientX; lastClickY = e.clientY;
+  lastClickX = e.clientX;
+  lastClickY = e.clientY;
   if (lastCountedAt) {
     clickIntervals.push(now - lastCountedAt);
     if (clickIntervals.length > 24) clickIntervals.shift();
@@ -699,8 +1173,12 @@ function humanPressOk(e: PointerEvent, p: { t: number } | undefined): boolean {
       const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
       if (mean > 0 && mean < 150) {
         const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length);
-        if (sd / mean < 0.015) { if (!periodicScored) { addBotPoints(10); periodicScored = true; } }
-        else if (sd / mean >= 0.05) periodicScored = false;
+        if (sd / mean < 0.015) {
+          if (!periodicScored) {
+            addBotPoints(10);
+            periodicScored = true;
+          }
+        } else if (sd / mean >= 0.05) periodicScored = false;
       } else periodicScored = false;
     }
   }
@@ -720,9 +1198,14 @@ function doChopClick(e: MouseEvent) {
   chopUntil = nowMs + chopDurMs;
   const gain = effClickPow() * 2 + effPerSec() * 2;
   S.chops = (S.chops || 0) + 1;
-  earn(gain); playCoin(); buzz(25);
-  const zone = $("clickZone"), zr = zone.getBoundingClientRect(), br = ($("chopBtn") as HTMLElement).getBoundingClientRect();
-  const cx = br.left - zr.left + br.width / 2, cy = br.top - zr.top;
+  earn(gain);
+  playCoin();
+  buzz(25);
+  const zone = $("clickZone"),
+    zr = zone.getBoundingClientRect(),
+    br = ($("chopBtn") as HTMLElement).getBoundingClientRect();
+  const cx = br.left - zr.left + br.width / 2,
+    cy = br.top - zr.top;
   if (activeFx < 24) {
     activeFx++;
     const b = moneyEl(fallingKind(), "bill");
@@ -732,7 +1215,14 @@ function doChopClick(e: MouseEvent) {
     const dur = 0.9 + Math.random() * 0.8;
     b.style.animationDuration = dur + "s";
     let done = false;
-    const fin = () => { if (done) return; done = true; b.remove(); activeFx--; settleCoin(); playCoin(); };
+    const fin = () => {
+      if (done) return;
+      done = true;
+      b.remove();
+      activeFx--;
+      settleCoin();
+      playCoin();
+    };
     b.addEventListener("animationend", fin, { once: true });
     setTimeout(fin, dur * 1000 + 600);
     zone.appendChild(b);
@@ -750,7 +1240,9 @@ function attachHumanCoin(id: string, cb: (e: MouseEvent) => void = doCoinClick) 
     pressMap.delete(e.pointerId);
     if (humanPressOk(e, p)) cb(e);
   });
-  el.addEventListener("pointercancel", (e: PointerEvent) => { pressMap.delete(e.pointerId); });
+  el.addEventListener("pointercancel", (e: PointerEvent) => {
+    pressMap.delete(e.pointerId);
+  });
   // Respaldo teclado/switches accesibles: click confiable sin pointer (detail 0).
   el.addEventListener("click", (e: MouseEvent) => {
     if (e.detail === 0 && e.isTrusted && !document.hidden && !S.runInvalid) cb(e);
@@ -765,17 +1257,23 @@ addEventListener("contextmenu", (e: MouseEvent) => {
   if (tEl && (tEl.tagName === "INPUT" || tEl.tagName === "TEXTAREA")) return;
   e.preventDefault();
 });
-addEventListener("pointermove", (e: PointerEvent) => {
-  if (e.pointerType === "mouse" || e.pointerType === "pen") lastMoveAt = performance.now();
-}, { passive: true });
+addEventListener(
+  "pointermove",
+  (e: PointerEvent) => {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") lastMoveAt = performance.now();
+  },
+  { passive: true },
+);
 
 function bulkQuote(g: GeneratorDef): { n: number; total: number } {
-  let n = 0, total = 0;
+  let n = 0,
+    total = 0;
   const owned = S.owned[g.id] || 0;
   while (n < 1000) {
     const c = Math.ceil(g.baseCost * Math.pow(COST_GROWTH, owned + n));
     if (total + c > S.money) break;
-    total += c; n++;
+    total += c;
+    n++;
   }
   return { n, total };
 }
@@ -791,14 +1289,18 @@ function buyGenMax(g: GeneratorDef) {
   invalidateEcon();
   if ((g.evil || 0) >= 1) playEvilLaugh();
   const milestone = Math.floor((before + q.n) / 10);
-  if (milestone > Math.floor(before / 10)) toast(tpl(t.milestone2x, { name: genName(g), n: String(milestone * 10) }));
+  if (milestone > Math.floor(before / 10))
+    toast(tpl(t.milestone2x, { name: genName(g), n: String(milestone * 10) }));
   checkAchievements();
-  render(); save();
+  render();
+  save();
 }
 function buyGen(g: GeneratorDef) {
   if (buildInfo[g.id] && Date.now() < buildInfo[g.id].until) return;
-  const c = genCost(g); if (S.money < c) return;
-  S.money -= c; S.owned[g.id] = (S.owned[g.id] || 0) + 1;
+  const c = genCost(g);
+  if (S.money < c) return;
+  S.money -= c;
+  S.owned[g.id] = (S.owned[g.id] || 0) + 1;
   const dur1 = (g.buildSecs || 3) * 1000;
   buildInfo[g.id] = { until: Date.now() + dur1, dur: dur1 };
   invalidateEcon();
@@ -806,45 +1308,87 @@ function buyGen(g: GeneratorDef) {
   const n = S.owned[g.id];
   if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
   checkAchievements();
-  render(); save();
+  render();
+  save();
 }
 function buyUpgrade(u: UpgradeDef) {
   if (S.upgrades[u.id] || S.money < u.cost) return;
-  S.money -= u.cost; S.upgrades[u.id] = true; S.clickPower *= u.mult;
+  S.money -= u.cost;
+  S.upgrades[u.id] = true;
+  S.clickPower *= u.mult;
   toast(tpl(t.clickUpgradeToast, { name: upgName(u), power: fmt(S.clickPower) }));
-  render(); save();
+  render();
+  save();
 }
 
-function save() { S.lastSeen = Date.now(); S.pendingReturns = pendingReturns; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  S.lastSeen = Date.now();
+  S.pendingReturns = pendingReturns;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  } catch (e) {}
+}
 function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) { S.lastVisitDay = dayStr(new Date()); S.streakDays = 1; save(); return; }
-    const data = JSON.parse(raw); S = Object.assign(fresh(), data); syncMilestonePointer(); syncForbesPtr();
+    if (!raw) {
+      S.lastVisitDay = dayStr(new Date());
+      S.streakDays = 1;
+      save();
+      return;
+    }
+    const data = JSON.parse(raw);
+    S = Object.assign(fresh(), data);
+    syncMilestonePointer();
+    syncForbesPtr();
     pendingReturns = Array.isArray(S.pendingReturns) ? S.pendingReturns : [];
-    if (S.runInvalid && (S.botScore || 0) < 200) { S.runInvalid = false; S.botScore = 0; } // rescate: scores viejos venian de reglas mas estrictas
+    if (S.runInvalid && (S.botScore || 0) < 200) {
+      S.runInvalid = false;
+      S.botScore = 0;
+    } // rescate: scores viejos venian de reglas mas estrictas
     const today = dayStr(new Date());
     if (S.lastVisitDay !== today) {
       const y = dayStr(new Date(Date.now() - 86400000));
       S.streakDays = S.lastVisitDay === y ? (S.streakDays || 0) + 1 : 1;
       S.lastVisitDay = today;
     }
-    const elapsedSec = Math.min(OFFLINE_CAP_SEC, Math.max(0, (Date.now() - (S.lastSeen || Date.now())) / 1000));
+    const elapsedSec = Math.min(
+      OFFLINE_CAP_SEC,
+      Math.max(0, (Date.now() - (S.lastSeen || Date.now())) / 1000),
+    );
     const rate = perSec();
     if (elapsedSec >= 60 && rate > 0) {
       const gained = rate * elapsedSec * streakMult();
       earn(gained);
-      let txt = tpl(t.offlineText, { time: fmtTime(elapsedSec * 1000), gained: fmt(gained), rate: fmt(rate) });
-      if (S.streakDays > 1) txt += "<br>" + tpl(t.streakBonusLine, { days: String(S.streakDays), mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }) });
+      let txt = tpl(t.offlineText, {
+        time: fmtTime(elapsedSec * 1000),
+        gained: fmt(gained),
+        rate: fmt(rate),
+      });
+      if (S.streakDays > 1)
+        txt +=
+          "<br>" +
+          tpl(t.streakBonusLine, {
+            days: String(S.streakDays),
+            mult: streakMult().toLocaleString(L.numberLocale, { maximumFractionDigits: 2 }),
+          });
       $("offlineTxt").innerHTML = txt;
       $("offlineModal").classList.add("show");
     }
     save();
-  } catch (e) { S = fresh(); }
+  } catch (e) {
+    S = fresh();
+  }
 }
-$("offlineOk").addEventListener("click", () => { $("offlineModal").classList.remove("show"); render(); save(); });
+$("offlineOk").addEventListener("click", () => {
+  $("offlineModal").classList.remove("show");
+  render();
+  save();
+});
 addEventListener("beforeunload", save);
-document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) save();
+});
 
 // ---------- Reclamo del Art Toy (primero en llegar al billón) ----------
 function fillEndStats() {
@@ -862,10 +1406,13 @@ function fillEndStats() {
     [t.endHate, hateLevel().toLocaleString(L.numberLocale, { maximumFractionDigits: 1 }) + "/10"],
     [t.endKarma, ((S.karma || 0) > 0 ? "+" : "") + (S.karma || 0)],
   ];
-  $("endStatsGrid").innerHTML = rows.map((r) => '<div class="endRow"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>").join("");
+  $("endStatsGrid").innerHTML = rows
+    .map((r) => '<div class="endRow"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>")
+    .join("");
 }
 function refreshClaimUI() {
-  const form = $("claimForm"), msg = $("claimMsg");
+  const form = $("claimForm"),
+    msg = $("claimMsg");
   if (S.runInvalid) {
     form.style.display = "none";
     msg.classList.add("error");
@@ -881,27 +1428,49 @@ function refreshClaimUI() {
 }
 $("claimForm").addEventListener("submit", (e: Event) => {
   e.preventDefault();
-  if (S.runInvalid) { const m = $("claimMsg"); m.textContent = t.claimBlocked; m.classList.add("error"); return; }
+  if (S.runInvalid) {
+    const m = $("claimMsg");
+    m.textContent = t.claimBlocked;
+    m.classList.add("error");
+    return;
+  }
   const input = $("claimEmail") as HTMLInputElement;
   const email = input.value.trim();
   const msg = $("claimMsg");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msg.textContent = t.claimInvalid; msg.classList.add("error"); return;
+    msg.textContent = t.claimInvalid;
+    msg.classList.add("error");
+    return;
   }
   const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
-  S.claimedEmail = email; S.claimCode = "ELON-" + rand;
+  S.claimedEmail = email;
+  S.claimCode = "ELON-" + rand;
   save();
   const endpoint = (config as any).claimEndpoint as string;
   if (endpoint) {
-    void fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code: S.claimCode, totalEarned: Math.floor(S.totalEarned), clicks: S.clicks, timeMs: Date.now() - S.startedAt, humanVerified: !S.runInvalid, botScore: S.botScore, lang, claimedAt: new Date().toISOString() }) }).catch(() => {});
+    void fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        code: S.claimCode,
+        totalEarned: Math.floor(S.totalEarned),
+        clicks: S.clicks,
+        timeMs: Date.now() - S.startedAt,
+        humanVerified: !S.runInvalid,
+        botScore: S.botScore,
+        lang,
+        claimedAt: new Date().toISOString(),
+      }),
+    }).catch(() => {});
   }
   msg.classList.remove("error");
   msg.innerHTML = tpl(t.claimSuccess, { code: S.claimCode });
   $("claimForm").style.display = "none";
   const last = S.completions[S.completions.length - 1];
   if (last && !last.code) last.code = S.claimCode;
-  save(); renderHall();
+  save();
+  renderHall();
 });
 
 // ---------- Salón de la vergüenza: tiempos para llegar al billón ----------
@@ -914,40 +1483,92 @@ async function fetchGlobalHall() {
     const data = await res.json();
     const arr = Array.isArray(data) ? data : data.entries;
     if (Array.isArray(arr)) {
-      globalEntries = arr.filter((e: any) => e && typeof e.timeMs === "number")
-        .map((e: any) => ({ timeMs: e.timeMs, clicks: e.clicks || 0, code: e.code || "", date: e.date || 0 }));
+      globalEntries = arr
+        .filter((e: any) => e && typeof e.timeMs === "number")
+        .map((e: any) => ({
+          timeMs: e.timeMs,
+          clicks: e.clicks || 0,
+          code: e.code || "",
+          date: e.date || 0,
+        }));
     }
   } catch (err) {}
 }
 function renderHall() {
   const rows = [...S.completions, ...globalEntries].sort((a, b) => a.timeMs - b.timeMs);
   const list = $("hallList");
-  if (!rows.length) { list.innerHTML = '<li style="justify-content:center;color:var(--mut)">' + t.hallEmpty + "</li>"; return; }
+  if (!rows.length) {
+    list.innerHTML = '<li style="justify-content:center;color:var(--mut)">' + t.hallEmpty + "</li>";
+    return;
+  }
   const latestDate = Math.max(...rows.map((r) => r.date));
-  list.innerHTML = rows.slice(0, 15).map((r, i) => {
-    const code = r.code ? r.code : "—";
-    const date = r.date ? new Date(r.date).toLocaleDateString(L.numberLocale) : "";
-    const latest = r.date === latestDate && latestDate > 0 ? ' class="hLatest"' : "";
-    return "<li" + latest + '><span class="hRank">' + (i === 0 ? "👑" : "#" + (i + 1)) + '</span><span class="hTime">' + fmtDuration(r.timeMs) + '</span><span class="hMeta">' + r.clicks.toLocaleString(L.numberLocale) + " " + t.clicksWord + (date ? " · " + date : "") + '</span><span class="hMeta" style="flex:none;text-align:right">' + code + "</span></li>";
-  }).join("");
+  list.innerHTML = rows
+    .slice(0, 15)
+    .map((r, i) => {
+      const code = r.code ? r.code : "—";
+      const date = r.date ? new Date(r.date).toLocaleDateString(L.numberLocale) : "";
+      const latest = r.date === latestDate && latestDate > 0 ? ' class="hLatest"' : "";
+      return (
+        "<li" +
+        latest +
+        '><span class="hRank">' +
+        (i === 0 ? "👑" : "#" + (i + 1)) +
+        '</span><span class="hTime">' +
+        fmtDuration(r.timeMs) +
+        '</span><span class="hMeta">' +
+        r.clicks.toLocaleString(L.numberLocale) +
+        " " +
+        t.clicksWord +
+        (date ? " · " + date : "") +
+        '</span><span class="hMeta" style="flex:none;text-align:right">' +
+        code +
+        "</span></li>"
+      );
+    })
+    .join("");
 }
 
 // ---------- Modal Forbes: lista completa con tu posicion ----------
 function buildForbesModal() {
-  const rows = [...FORBES.map((p) => ({ name: p.name, worth: p.worthUsd, you: false })),
-    { name: t.forbesYou, worth: S.totalEarned, you: true }]
-    .sort((a, b) => b.worth - a.worth);
-  $("forbesFullList").innerHTML = rows.map((r, i) => {
-    const passed = !r.you && S.totalEarned >= r.worth;
-    const state = r.you ? "" : passed ? t.forbesBeaten : tpl(t.forbesLeft, { left: fmt(r.worth - S.totalEarned) });
-    const cls = "fRow" + (r.you ? " youRow" : passed ? " passed" : "");
-    return '<li class="' + cls + '"><span class="fRank">#' + (i + 1) + '</span><span class="fName">' + r.name + '</span><span class="fWorth">' + fmt(r.worth) + '</span><span class="fState">' + state + "</span></li>";
-  }).join("");
+  const rows = [
+    ...FORBES.map((p) => ({ name: p.name, worth: p.worthUsd, you: false })),
+    { name: t.forbesYou, worth: S.totalEarned, you: true },
+  ].sort((a, b) => b.worth - a.worth);
+  $("forbesFullList").innerHTML = rows
+    .map((r, i) => {
+      const passed = !r.you && S.totalEarned >= r.worth;
+      const state = r.you
+        ? ""
+        : passed
+          ? t.forbesBeaten
+          : tpl(t.forbesLeft, { left: fmt(r.worth - S.totalEarned) });
+      const cls = "fRow" + (r.you ? " youRow" : passed ? " passed" : "");
+      return (
+        '<li class="' +
+        cls +
+        '"><span class="fRank">#' +
+        (i + 1) +
+        '</span><span class="fName">' +
+        r.name +
+        '</span><span class="fWorth">' +
+        fmt(r.worth) +
+        '</span><span class="fState">' +
+        state +
+        "</span></li>"
+      );
+    })
+    .join("");
 }
-function openForbes() { buildForbesModal(); $("forbesModal").classList.add("show"); }
+function openForbes() {
+  buildForbesModal();
+  $("forbesModal").classList.add("show");
+}
 $("forbesBox").addEventListener("click", openForbes);
 $("forbesBox").addEventListener("keydown", (e: KeyboardEvent) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openForbes(); }
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    openForbes();
+  }
 });
 $("forbesClose").addEventListener("click", () => $("forbesModal").classList.remove("show"));
 $("forbesModal").addEventListener("click", (e: MouseEvent) => {
@@ -973,14 +1594,18 @@ function openMundane() {
   if (ev.id === "terremoto") {
     const lost = Math.floor(S.money * 0.25);
     S.money -= lost;
-    pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+    pileCoins.forEach((c) => c.remove());
+    pileCoins.length = 0;
     text = tpl(text, { amt: fmt(lost) });
   }
   currentMundaneAmt = 0;
   if (ev.id === "enfermedad") currentMundaneAmt = Math.max(150, Math.floor(S.money * 0.25));
   if (ev.id === "prestamo") currentMundaneAmt = Math.max(200, Math.floor(S.money * 1.5));
   if (ev.id === "familiar") currentMundaneAmt = Math.max(250, Math.floor(S.money * 0.3));
-  if (ev.id === "luz") { debuffUntil = Date.now() + 60000; debuffFactor = 0.5; }
+  if (ev.id === "luz") {
+    debuffUntil = Date.now() + 60000;
+    debuffFactor = 0.5;
+  }
   $("mundaneIcon").textContent = ev.icon;
   $("mundaneTitle").textContent = loc.title;
   $("mundaneText").innerHTML = tpl(text, { amt: currentMundaneAmt ? fmt(currentMundaneAmt) : "" });
@@ -988,10 +1613,21 @@ function openMundane() {
   if (ev.kind === "choice") {
     currentMundane = ev.id;
     const mp = t.mundanePrev || {};
-    const prevA = ev.id === "prestamo" ? mp.loanTake : ev.id === "enfermedad" ? mp.sickPay : mp.familyTake;
-    const prevB = ev.id === "prestamo" ? mp.loanRefuse : ev.id === "enfermedad" ? mp.sickWait : mp.familyRefuse;
-    $("mundaneA").innerHTML = tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) }) + '<small class="effPrev">' + (prevA || "") + "</small>";
-    btnB.style.display = ""; btnB.innerHTML = tpl(loc.choices[1], { amt: fmt(currentMundaneAmt) }) + '<small class="effPrev">' + (prevB || "") + "</small>";
+    const prevA =
+      ev.id === "prestamo" ? mp.loanTake : ev.id === "enfermedad" ? mp.sickPay : mp.familyTake;
+    const prevB =
+      ev.id === "prestamo" ? mp.loanRefuse : ev.id === "enfermedad" ? mp.sickWait : mp.familyRefuse;
+    $("mundaneA").innerHTML =
+      tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) }) +
+      '<small class="effPrev">' +
+      (prevA || "") +
+      "</small>";
+    btnB.style.display = "";
+    btnB.innerHTML =
+      tpl(loc.choices[1], { amt: fmt(currentMundaneAmt) }) +
+      '<small class="effPrev">' +
+      (prevB || "") +
+      "</small>";
   } else {
     currentMundane = null;
     $("mundaneA").textContent = loc.btn || "OK";
@@ -999,7 +1635,8 @@ function openMundane() {
   }
   $("mundaneModal").classList.add("show");
   buzz([50, 30, 50]);
-  save(); render();
+  save();
+  render();
 }
 function chooseMundane(take: boolean) {
   if (currentMundane === "enfermedad") {
@@ -1037,44 +1674,246 @@ function chooseMundane(take: boolean) {
   }
   currentMundane = null;
   $("mundaneModal").classList.remove("show");
-  save(); render();
+  save();
+  render();
 }
 $("mundaneA").addEventListener("click", () => {
   if (currentMundane) chooseMundane(true);
-  else { $("mundaneModal").classList.remove("show"); render(); }
+  else {
+    $("mundaneModal").classList.remove("show");
+    render();
+  }
 });
 $("mundaneB").addEventListener("click", () => chooseMundane(false));
 
 // ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
-interface DilemmaChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; buffSecs?: number; buffFactor?: number; }
-interface DilemmaDef { id: string; icon: string; richOnly?: boolean; choices: [DilemmaChoice, DilemmaChoice]; }
+interface DilemmaChoice {
+  moneyPct: number;
+  karma: number;
+  debuffSecs?: number;
+  factor?: number;
+  buffSecs?: number;
+  buffFactor?: number;
+}
+interface DilemmaDef {
+  id: string;
+  icon: string;
+  richOnly?: boolean;
+  choices: [DilemmaChoice, DilemmaChoice];
+}
 const DILEMMAS: DilemmaDef[] = [
-  { id: "tuit", icon: "🐦", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.10, karma: -2 }] },
-  { id: "filtracion", icon: "🔓", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.05, karma: -3 }] },
-  { id: "soborno", icon: "💼", choices: [{ moneyPct: -0.03, karma: 2 }, { moneyPct: 0.12, karma: -3, debuffSecs: 60, factor: 0.7 }] },
-  { id: "ia", icon: "🤖", choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.08, karma: -2 }] },
-  { id: "salarios", icon: "🧑‍🏭", choices: [{ moneyPct: -0.12, karma: 3 }, { moneyPct: 0.06, karma: -3 }] },
-  { id: "cohete", icon: "🌍", choices: [{ moneyPct: -0.06, karma: 2 }, { moneyPct: 0.10, karma: -2, debuffSecs: 90, factor: 0.7 }] },
-  { id: "partido", icon: "🐘", choices: [{ moneyPct: 0, karma: -3, buffSecs: 300, buffFactor: 1.3 }, { moneyPct: 0, karma: 1 }] },
-  { id: "mansion", icon: "🌴", choices: [{ moneyPct: 0.15, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
-  { id: "paraiso", icon: "🧾", choices: [{ moneyPct: 0, karma: -3, buffSecs: 240, buffFactor: 1.25 }, { moneyPct: -0.05, karma: 2 }] },
-  { id: "medios", icon: "🎙️", choices: [{ moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 }, { moneyPct: 0, karma: 2 }] },
-  { id: "sindicatos", icon: "🏭", choices: [{ moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: -0.05, karma: 3 }] },
-  { id: "agua", icon: "💧", choices: [{ moneyPct: 0.12, karma: -4 }, { moneyPct: -0.03, karma: 2 }] },
-  { id: "presidencia", icon: "🏛️", richOnly: true, choices: [{ moneyPct: -0.02, karma: 2 }, { moneyPct: 0.08, karma: -4, buffSecs: 300, buffFactor: 1.25 }] },
-  { id: "museo", icon: "🗿", richOnly: true, choices: [{ moneyPct: -0.10, karma: 3 }, { moneyPct: 0.15, karma: -4, debuffSecs: 90, factor: 0.7 }] },
-  { id: "entrevista", icon: "🌴", richOnly: true, choices: [{ moneyPct: -0.06, karma: 3 }, { moneyPct: 0.12, karma: -4, buffSecs: 180, buffFactor: 1.2 }] },
-  { id: "luna", icon: "🌕", richOnly: true, choices: [{ moneyPct: 0, karma: 1 }, { moneyPct: -0.20, karma: -3, buffSecs: 300, buffFactor: 1.4 }] },
-  { id: "ceoNvidia", icon: "💻", choices: [{ moneyPct: -0.08, karma: 2, buffSecs: 180, buffFactor: 1.25 }, { moneyPct: 0.10, karma: -3 }] },
-  { id: "caidaBolsa", icon: "📉", choices: [{ moneyPct: -0.12, karma: 1, buffSecs: 300, buffFactor: 1.35 }, { moneyPct: 0.08, karma: -2 }] },
-  { id: "guerraOriente", icon: "🛢️", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.14, karma: -5, debuffSecs: 120, factor: 0.8 }] },
-  { id: "leyIA", icon: "⚖️", choices: [{ moneyPct: -0.06, karma: 2 }, { moneyPct: 0.06, karma: -3, buffSecs: 180, buffFactor: 1.2 }] },
-  { id: "criptoColapso", icon: "🪙", choices: [{ moneyPct: -0.15, karma: 4 }, { moneyPct: 0.07, karma: -4 }] },
-  { id: "jetPrivado", icon: "✈️", choices: [{ moneyPct: -0.05, karma: 2 }, { moneyPct: 0.05, karma: -3, buffSecs: 180, buffFactor: 1.15 }] },
-  { id: "olaCalor", icon: "🌡️", choices: [{ moneyPct: -0.07, karma: 3 }, { moneyPct: 0.12, karma: -4, debuffSecs: 90, factor: 0.7 }] },
-  { id: "huelgaTech", icon: "🪧", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.10, karma: -4, buffSecs: 240, buffFactor: 1.25 }] },
-  { id: "rivalChino", icon: "🚗", choices: [{ moneyPct: -0.09, karma: 1, buffSecs: 240, buffFactor: 1.3 }, { moneyPct: 0.06, karma: -3 }] },
-  { id: "memeViral", icon: "😂", choices: [{ moneyPct: -0.03, karma: 2, buffSecs: 180, buffFactor: 1.2 }, { moneyPct: 0.04, karma: -4 }] },
+  {
+    id: "tuit",
+    icon: "🐦",
+    choices: [
+      { moneyPct: -0.05, karma: 2 },
+      { moneyPct: 0.1, karma: -2 },
+    ],
+  },
+  {
+    id: "filtracion",
+    icon: "🔓",
+    choices: [
+      { moneyPct: -0.08, karma: 3 },
+      { moneyPct: 0.05, karma: -3 },
+    ],
+  },
+  {
+    id: "soborno",
+    icon: "💼",
+    choices: [
+      { moneyPct: -0.03, karma: 2 },
+      { moneyPct: 0.12, karma: -3, debuffSecs: 60, factor: 0.7 },
+    ],
+  },
+  {
+    id: "ia",
+    icon: "🤖",
+    choices: [
+      { moneyPct: -0.1, karma: 3 },
+      { moneyPct: 0.08, karma: -2 },
+    ],
+  },
+  {
+    id: "salarios",
+    icon: "🧑‍🏭",
+    choices: [
+      { moneyPct: -0.12, karma: 3 },
+      { moneyPct: 0.06, karma: -3 },
+    ],
+  },
+  {
+    id: "cohete",
+    icon: "🌍",
+    choices: [
+      { moneyPct: -0.06, karma: 2 },
+      { moneyPct: 0.1, karma: -2, debuffSecs: 90, factor: 0.7 },
+    ],
+  },
+  {
+    id: "partido",
+    icon: "🐘",
+    choices: [
+      { moneyPct: 0, karma: -3, buffSecs: 300, buffFactor: 1.3 },
+      { moneyPct: 0, karma: 1 },
+    ],
+  },
+  {
+    id: "mansion",
+    icon: "🌴",
+    choices: [
+      { moneyPct: 0.15, karma: -4 },
+      { moneyPct: -0.03, karma: 2 },
+    ],
+  },
+  {
+    id: "paraiso",
+    icon: "🧾",
+    choices: [
+      { moneyPct: 0, karma: -3, buffSecs: 240, buffFactor: 1.25 },
+      { moneyPct: -0.05, karma: 2 },
+    ],
+  },
+  {
+    id: "medios",
+    icon: "🎙️",
+    choices: [
+      { moneyPct: -0.08, karma: -3, buffSecs: 300, buffFactor: 1.2 },
+      { moneyPct: 0, karma: 2 },
+    ],
+  },
+  {
+    id: "sindicatos",
+    icon: "🏭",
+    choices: [
+      { moneyPct: 0, karma: -4, buffSecs: 240, buffFactor: 1.3 },
+      { moneyPct: -0.05, karma: 3 },
+    ],
+  },
+  {
+    id: "agua",
+    icon: "💧",
+    choices: [
+      { moneyPct: 0.12, karma: -4 },
+      { moneyPct: -0.03, karma: 2 },
+    ],
+  },
+  {
+    id: "presidencia",
+    icon: "🏛️",
+    richOnly: true,
+    choices: [
+      { moneyPct: -0.02, karma: 2 },
+      { moneyPct: 0.08, karma: -4, buffSecs: 300, buffFactor: 1.25 },
+    ],
+  },
+  {
+    id: "museo",
+    icon: "🗿",
+    richOnly: true,
+    choices: [
+      { moneyPct: -0.1, karma: 3 },
+      { moneyPct: 0.15, karma: -4, debuffSecs: 90, factor: 0.7 },
+    ],
+  },
+  {
+    id: "entrevista",
+    icon: "🌴",
+    richOnly: true,
+    choices: [
+      { moneyPct: -0.06, karma: 3 },
+      { moneyPct: 0.12, karma: -4, buffSecs: 180, buffFactor: 1.2 },
+    ],
+  },
+  {
+    id: "luna",
+    icon: "🌕",
+    richOnly: true,
+    choices: [
+      { moneyPct: 0, karma: 1 },
+      { moneyPct: -0.2, karma: -3, buffSecs: 300, buffFactor: 1.4 },
+    ],
+  },
+  {
+    id: "ceoNvidia",
+    icon: "💻",
+    choices: [
+      { moneyPct: -0.08, karma: 2, buffSecs: 180, buffFactor: 1.25 },
+      { moneyPct: 0.1, karma: -3 },
+    ],
+  },
+  {
+    id: "caidaBolsa",
+    icon: "📉",
+    choices: [
+      { moneyPct: -0.12, karma: 1, buffSecs: 300, buffFactor: 1.35 },
+      { moneyPct: 0.08, karma: -2 },
+    ],
+  },
+  {
+    id: "guerraOriente",
+    icon: "🛢️",
+    choices: [
+      { moneyPct: -0.08, karma: 3 },
+      { moneyPct: 0.14, karma: -5, debuffSecs: 120, factor: 0.8 },
+    ],
+  },
+  {
+    id: "leyIA",
+    icon: "⚖️",
+    choices: [
+      { moneyPct: -0.06, karma: 2 },
+      { moneyPct: 0.06, karma: -3, buffSecs: 180, buffFactor: 1.2 },
+    ],
+  },
+  {
+    id: "criptoColapso",
+    icon: "🪙",
+    choices: [
+      { moneyPct: -0.15, karma: 4 },
+      { moneyPct: 0.07, karma: -4 },
+    ],
+  },
+  {
+    id: "jetPrivado",
+    icon: "✈️",
+    choices: [
+      { moneyPct: -0.05, karma: 2 },
+      { moneyPct: 0.05, karma: -3, buffSecs: 180, buffFactor: 1.15 },
+    ],
+  },
+  {
+    id: "olaCalor",
+    icon: "🌡️",
+    choices: [
+      { moneyPct: -0.07, karma: 3 },
+      { moneyPct: 0.12, karma: -4, debuffSecs: 90, factor: 0.7 },
+    ],
+  },
+  {
+    id: "huelgaTech",
+    icon: "🪧",
+    choices: [
+      { moneyPct: -0.08, karma: 3 },
+      { moneyPct: 0.1, karma: -4, buffSecs: 240, buffFactor: 1.25 },
+    ],
+  },
+  {
+    id: "rivalChino",
+    icon: "🚗",
+    choices: [
+      { moneyPct: -0.09, karma: 1, buffSecs: 240, buffFactor: 1.3 },
+      { moneyPct: 0.06, karma: -3 },
+    ],
+  },
+  {
+    id: "memeViral",
+    icon: "😂",
+    choices: [
+      { moneyPct: -0.03, karma: 2, buffSecs: 180, buffFactor: 1.2 },
+      { moneyPct: 0.04, karma: -4 },
+    ],
+  },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;
@@ -1093,7 +1932,13 @@ function effPreview(rawEff: DilemmaChoice): string {
   return parts.join(" · ");
 }
 // ---------- Redencion: obras buenas que cuestan dinero y devuelven karma ----------
-const REDEMPTIONS: Array<{ id: string; icon: string; costPct: number; minCost: number; karma: number }> = redemptionsData as any;
+const REDEMPTIONS: Array<{
+  id: string;
+  icon: string;
+  costPct: number;
+  minCost: number;
+  karma: number;
+}> = redemptionsData as any;
 function redeemCost(d: { costPct: number; minCost: number }): number {
   return Math.max(d.minCost, Math.floor(S.money * d.costPct));
 }
@@ -1104,7 +1949,25 @@ function renderRedeemList() {
     const cost = redeemCost(d);
     const done = S.redeemedIds.includes(d.id);
     const afford = S.money >= cost && !done;
-    return '<div class="redeemRow"><div class="rIco">' + d.icon + '</div><div class="rInfo"><div class="rName">' + loc.name + '</div><div class="rDesc">' + loc.desc + '<span class="rMeta">' + fmt(cost) + " · Karma +" + d.karma + '</span></div></div><button class="buy" data-redeem="' + d.id + '"' + (afford ? "" : " disabled") + ">" + (done ? t.redeemDone : t.redeemDo) + "</button></div>";
+    return (
+      '<div class="redeemRow"><div class="rIco">' +
+      d.icon +
+      '</div><div class="rInfo"><div class="rName">' +
+      loc.name +
+      '</div><div class="rDesc">' +
+      loc.desc +
+      '<span class="rMeta">' +
+      fmt(cost) +
+      " · Karma +" +
+      d.karma +
+      '</span></div></div><button class="buy" data-redeem="' +
+      d.id +
+      '"' +
+      (afford ? "" : " disabled") +
+      ">" +
+      (done ? t.redeemDone : t.redeemDo) +
+      "</button></div>"
+    );
   }).join("");
   list.querySelectorAll("button[data-redeem]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1119,21 +1982,32 @@ function renderRedeemList() {
       toast(tpl(t.redeemedToast, { name: loc.name, amt: fmt(cost), n: String(d.karma) }));
       buzz([30, 20, 30]);
       playCoin();
-      save(); render(); renderRedeemList();
+      save();
+      render();
+      renderRedeemList();
     });
   });
 }
-function openRedeem() { renderRedeemList(); $("redeemModal").classList.add("show"); }
+function openRedeem() {
+  renderRedeemList();
+  $("redeemModal").classList.add("show");
+}
 function openDilemma() {
   const pool = DILEMMAS.filter((x) => !x.richOnly || S.totalEarned >= 1000000);
   const d = pool[Math.floor(Math.random() * pool.length)];
-  const loc = (t.dilemmas || []).find((x: any) => x.id === d.id) || { title: d.id, text: "", choices: ["", ""] };
+  const loc = (t.dilemmas || []).find((x: any) => x.id === d.id) || {
+    title: d.id,
+    text: "",
+    choices: ["", ""],
+  };
   currentDilemma = d;
   $("dilemmaIcon").textContent = d.icon;
   $("dilemmaTitle").textContent = loc.title;
   $("dilemmaText").textContent = loc.text;
-  $("dChoiceA").innerHTML = loc.choices[0] + '<small class="effPrev">' + effPreview(d.choices[0]) + "</small>";
-  $("dChoiceB").innerHTML = loc.choices[1] + '<small class="effPrev">' + effPreview(d.choices[1]) + "</small>";
+  $("dChoiceA").innerHTML =
+    loc.choices[0] + '<small class="effPrev">' + effPreview(d.choices[0]) + "</small>";
+  $("dChoiceB").innerHTML =
+    loc.choices[1] + '<small class="effPrev">' + effPreview(d.choices[1]) + "</small>";
   $("dilemmaModal").classList.add("show");
 }
 function chooseDilemma(i: number) {
@@ -1143,8 +2017,14 @@ function chooseDilemma(i: number) {
   const eff = effectiveChoice(eff0);
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
-  if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.7; }
-  if (eff.buffSecs) { buffUntil = Date.now() + eff.buffSecs * 1000; buffFactor = eff.buffFactor || 1.3; }
+  if (eff.debuffSecs) {
+    debuffUntil = Date.now() + eff.debuffSecs * 1000;
+    debuffFactor = eff.factor || 0.7;
+  }
+  if (eff.buffSecs) {
+    buffUntil = Date.now() + eff.buffSecs * 1000;
+    buffFactor = eff.buffFactor || 1.3;
+  }
   S.karma = (S.karma || 0) + eff.karma;
   const verdict = eff0.karma > 0 ? (rich ? t.verdictGrey : t.verdictGood) : t.verdictBad;
   const amtPart = delta !== 0 ? " (" + (delta > 0 ? "+" : "") + fmt(delta) + ")" : "";
@@ -1152,25 +2032,110 @@ function chooseDilemma(i: number) {
   buzz(eff.karma > 0 ? [30, 20, 30] : [70, 40, 70]);
   $("dilemmaModal").classList.remove("show");
   currentDilemma = null;
-  save(); render();
+  save();
+  render();
 }
 $("dChoiceA").addEventListener("click", () => chooseDilemma(0));
 $("dChoiceB").addEventListener("click", () => chooseDilemma(1));
 
 // ---------- Postgame: solo eventos negativos (caer para tener que volver a subir) ----------
-interface PostChoice { moneyPct: number; karma: number; debuffSecs?: number; factor?: number; destroyPct?: number; sickBlockSecs?: number; }
+interface PostChoice {
+  moneyPct: number;
+  karma: number;
+  debuffSecs?: number;
+  factor?: number;
+  destroyPct?: number;
+  sickBlockSecs?: number;
+}
 const POST_EVENTS: Array<{ id: string; icon: string; choices: [PostChoice, PostChoice] }> = [
-  { id: "demanda", icon: "⚖️", choices: [{ moneyPct: -0.15, karma: -2 }, { moneyPct: -0.05, karma: -1, debuffSecs: 120, factor: 0.6 }] },
-  { id: "guerraPrecios", icon: "📉", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.5 }] },
-  { id: "escandaloGlobal", icon: "📰", choices: [{ moneyPct: 0, karma: -3, debuffSecs: 90, factor: 0.7 }, { moneyPct: -0.10, karma: -6 }] },
-  { id: "desastreCohete", icon: "🚀", choices: [{ moneyPct: -0.25, karma: -2 }, { moneyPct: 0, karma: -3, destroyPct: 0.1 }] },
-  { id: "odioViral", icon: "🔥", choices: [{ moneyPct: -0.18, karma: -1 }, { moneyPct: 0, karma: -4, debuffSecs: 240, factor: 0.5 }] },
-  { id: "enfermedadGrave", icon: "🏥", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, sickBlockSecs: 120 }] },
-  { id: "divorcio", icon: "💔", choices: [{ moneyPct: -0.50, karma: -3 }, { moneyPct: -0.25, karma: -2, debuffSecs: 240, factor: 0.7 }] },
-  { id: "archivos", icon: "🗂️", choices: [{ moneyPct: -0.30, karma: -5 }, { moneyPct: 0, karma: -4, debuffSecs: 300, factor: 0.5 }] },
-  { id: "secuestro", icon: "🦹", choices: [{ moneyPct: -0.20, karma: -1 }, { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.6 }] },
-  { id: "rumorMuerte", icon: "⚰️", choices: [{ moneyPct: -0.15, karma: -2 }, { moneyPct: 0, karma: -3, debuffSecs: 240, factor: 0.5 }] },
-  { id: "embargo", icon: "🔒", choices: [{ moneyPct: -0.35, karma: -2 }, { moneyPct: 0, karma: -3, debuffSecs: 300, factor: 0.4 }] },
+  {
+    id: "demanda",
+    icon: "⚖️",
+    choices: [
+      { moneyPct: -0.15, karma: -2 },
+      { moneyPct: -0.05, karma: -1, debuffSecs: 120, factor: 0.6 },
+    ],
+  },
+  {
+    id: "guerraPrecios",
+    icon: "📉",
+    choices: [
+      { moneyPct: -0.2, karma: -1 },
+      { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.5 },
+    ],
+  },
+  {
+    id: "escandaloGlobal",
+    icon: "📰",
+    choices: [
+      { moneyPct: 0, karma: -3, debuffSecs: 90, factor: 0.7 },
+      { moneyPct: -0.1, karma: -6 },
+    ],
+  },
+  {
+    id: "desastreCohete",
+    icon: "🚀",
+    choices: [
+      { moneyPct: -0.25, karma: -2 },
+      { moneyPct: 0, karma: -3, destroyPct: 0.1 },
+    ],
+  },
+  {
+    id: "odioViral",
+    icon: "🔥",
+    choices: [
+      { moneyPct: -0.18, karma: -1 },
+      { moneyPct: 0, karma: -4, debuffSecs: 240, factor: 0.5 },
+    ],
+  },
+  {
+    id: "enfermedadGrave",
+    icon: "🏥",
+    choices: [
+      { moneyPct: -0.2, karma: -1 },
+      { moneyPct: 0, karma: -2, sickBlockSecs: 120 },
+    ],
+  },
+  {
+    id: "divorcio",
+    icon: "💔",
+    choices: [
+      { moneyPct: -0.5, karma: -3 },
+      { moneyPct: -0.25, karma: -2, debuffSecs: 240, factor: 0.7 },
+    ],
+  },
+  {
+    id: "archivos",
+    icon: "🗂️",
+    choices: [
+      { moneyPct: -0.3, karma: -5 },
+      { moneyPct: 0, karma: -4, debuffSecs: 300, factor: 0.5 },
+    ],
+  },
+  {
+    id: "secuestro",
+    icon: "🦹",
+    choices: [
+      { moneyPct: -0.2, karma: -1 },
+      { moneyPct: 0, karma: -2, debuffSecs: 180, factor: 0.6 },
+    ],
+  },
+  {
+    id: "rumorMuerte",
+    icon: "⚰️",
+    choices: [
+      { moneyPct: -0.15, karma: -2 },
+      { moneyPct: 0, karma: -3, debuffSecs: 240, factor: 0.5 },
+    ],
+  },
+  {
+    id: "embargo",
+    icon: "🔒",
+    choices: [
+      { moneyPct: -0.35, karma: -2 },
+      { moneyPct: 0, karma: -3, debuffSecs: 300, factor: 0.4 },
+    ],
+  },
 ];
 let nextPostAt = Date.now() + 90000 + Math.random() * 60000;
 let currentPost: (typeof POST_EVENTS)[number] | null = null;
@@ -1186,13 +2151,19 @@ function postPreview(c: PostChoice): string {
 }
 function openPostEvent() {
   const ev = POST_EVENTS[Math.floor(Math.random() * POST_EVENTS.length)];
-  const loc = (t.postEvents || []).find((x: any) => x.id === ev.id) || { title: ev.id, text: "", choices: ["", ""] };
+  const loc = (t.postEvents || []).find((x: any) => x.id === ev.id) || {
+    title: ev.id,
+    text: "",
+    choices: ["", ""],
+  };
   currentPost = ev;
   $("postIcon").textContent = ev.icon;
   $("postTitle").textContent = loc.title;
   $("postText").textContent = loc.text;
-  $("postA").innerHTML = loc.choices[0] + '<small class="effPrev">' + postPreview(ev.choices[0]) + "</small>";
-  $("postB").innerHTML = loc.choices[1] + '<small class="effPrev">' + postPreview(ev.choices[1]) + "</small>";
+  $("postA").innerHTML =
+    loc.choices[0] + '<small class="effPrev">' + postPreview(ev.choices[0]) + "</small>";
+  $("postB").innerHTML =
+    loc.choices[1] + '<small class="effPrev">' + postPreview(ev.choices[1]) + "</small>";
   $("postModal").classList.add("show");
   buzz([60, 30, 60]);
 }
@@ -1201,7 +2172,10 @@ function applyPost(i: number) {
   const eff = currentPost.choices[i];
   const delta = Math.floor(S.money * eff.moneyPct);
   S.money = Math.max(0, S.money + delta);
-  if (eff.debuffSecs) { debuffUntil = Date.now() + eff.debuffSecs * 1000; debuffFactor = eff.factor || 0.5; }
+  if (eff.debuffSecs) {
+    debuffUntil = Date.now() + eff.debuffSecs * 1000;
+    debuffFactor = eff.factor || 0.5;
+  }
   if (eff.sickBlockSecs) sickDisabledUntil = Date.now() + eff.sickBlockSecs * 1000;
   if (eff.destroyPct) {
     const cand = GENERATORS.filter((g) => (S.owned[g.id] || 0) > 0);
@@ -1217,7 +2191,8 @@ function applyPost(i: number) {
   toast(t.verdictBad + amtPart + " Karma " + eff.karma);
   $("postModal").classList.remove("show");
   currentPost = null;
-  save(); render();
+  save();
+  render();
 }
 $("postA").addEventListener("click", () => applyPost(0));
 $("postB").addEventListener("click", () => applyPost(1));
@@ -1234,7 +2209,8 @@ function openPact() {
 $("pactYes").addEventListener("click", () => {
   pactUntil = Date.now() + 60000;
   fireUntil = Date.now() + 4000;
-  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
+  pileCoins.forEach((c) => c.remove());
+  pileCoins.length = 0;
   buzz([60, 40, 60]);
   playEvilLaugh();
   $("pactModal").classList.remove("show");
@@ -1290,7 +2266,9 @@ function applyStaticTexts() {
   $("introBtn").textContent = t.introBtn;
   $("introImg").setAttribute("alt", t.introAlt);
   $("introHelp").setAttribute("aria-label", t.introHelpAria);
-  $("introList").innerHTML = (t.introPoints || []).map((p: string) => "<li>" + p + "</li>").join("");
+  $("introList").innerHTML = (t.introPoints || [])
+    .map((p: string) => "<li>" + p + "</li>")
+    .join("");
   $("redeemBtn").textContent = t.redeemBtn;
   $("redeemTitle").textContent = t.redeemTitle;
   $("redeemText").textContent = t.redeemText;
@@ -1311,8 +2289,11 @@ function applyStaticTexts() {
     b.classList.toggle("active", id === activeTab);
     b.setAttribute("aria-selected", String(id === activeTab));
   });
-  ladderSig = ""; renderLadder(evilBucket(evilScore()));
-  const tickItems = (t.ticker || []).map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>').join("");
+  ladderSig = "";
+  renderLadder(evilBucket(evilScore()));
+  const tickItems = (t.ticker || [])
+    .map((h: string) => '<span class="tickItem">' + h + '</span><span class="tickSep">✦</span>')
+    .join("");
   $("tickerTrack").innerHTML = tickItems + tickItems;
   $("claimTitle").textContent = t.claimTitle;
   $("claimText").innerHTML = t.claimText;
@@ -1325,18 +2306,32 @@ function applyStaticTexts() {
 }
 async function setLanguage(next: Lang) {
   if (!(await loadLocale(next))) next = "es";
-  lang = next; L = LOCALES[lang]; t = L.ui;
-  textCache.clear(); invalidateEcon(); renderedPct = "force";
-  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  lang = next;
+  L = LOCALES[lang];
+  t = L.ui;
+  textCache.clear();
+  invalidateEcon();
+  renderedPct = "force";
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch (e) {}
   applyStaticTexts();
-  buildShop(); buildUpgrades(); render();
+  buildShop();
+  buildUpgrades();
+  render();
 }
-$("langEs").addEventListener("click", () => { void setLanguage("es"); });
-$("langEn").addEventListener("click", () => { void setLanguage("en"); });
+$("langEs").addEventListener("click", () => {
+  void setLanguage("es");
+});
+$("langEn").addEventListener("click", () => {
+  void setLanguage("en");
+});
 
 $("ladderHide").addEventListener("click", () => {
   ladderHidden = true;
-  try { localStorage.setItem("maldito-elon-ladder", "off"); } catch (e) {}
+  try {
+    localStorage.setItem("maldito-elon-ladder", "off");
+  } catch (e) {}
   renderLadder(evilBucket(evilScore()));
 });
 $("evilLadder").addEventListener("toggle", (ev: Event) => {
@@ -1362,38 +2357,106 @@ $("menuUpgrades").addEventListener("click", () => {
 });
 $("ladderShow").addEventListener("click", () => {
   ladderHidden = false;
-  try { localStorage.setItem("maldito-elon-ladder", "on"); } catch (e) {}
+  try {
+    localStorage.setItem("maldito-elon-ladder", "on");
+  } catch (e) {}
   renderLadder(evilBucket(evilScore()));
 });
-$("hellStay").addEventListener("click", () => { $("hell").classList.remove("show"); nextPostAt = Date.now() + 60000 + Math.random() * 60000; toast(t.hellStayToast); render(); });
+$("hellStay").addEventListener("click", () => {
+  $("hell").classList.remove("show");
+  nextPostAt = Date.now() + 60000 + Math.random() * 60000;
+  toast(t.hellStayToast);
+  render();
+});
 $("hellReset").addEventListener("click", doReset);
 $("hellBtn").addEventListener("click", () => {
   if (confirm(t.resetConfirm)) doReset();
 });
 function doReset() {
-  S = fresh(); save(); syncMilestonePointer(); syncForbesPtr(); forbesSig = "__reset__"; invalidateEcon(); textCache.clear(); renderedPct = "force";
-  frenzyUntil = 0; pactUntil = 0; chopUntil = 0; chopDurMs = CHOP_COOLDOWN_MS; chopTimes = []; Object.keys(buildInfo).forEach((k) => delete buildInfo[k]); debuffUntil = 0; debuffFactor = 1; sickUntil = 0; loanUntil = 0; sickDisabledUntil = 0; buffUntil = 0; fireUntil = 0; pendingReturns.length = 0; currentMundaneAmt = 0; goldenActive = false;
-  nextMundaneAt = Date.now() + 60000 + Math.random() * 60000; currentMundane = null;
-  nextPostAt = Date.now() + 90000 + Math.random() * 60000; currentPost = null;
-  lastCountedAt = 0; samePosStreak = 0; clickIntervals.length = 0; lastClickX = -9999; lastClickY = -9999; pressMap.clear();
+  S = fresh();
+  save();
+  syncMilestonePointer();
+  syncForbesPtr();
+  forbesSig = "__reset__";
+  invalidateEcon();
+  textCache.clear();
+  renderedPct = "force";
+  frenzyUntil = 0;
+  pactUntil = 0;
+  chopUntil = 0;
+  chopDurMs = CHOP_COOLDOWN_MS;
+  chopTimes = [];
+  Object.keys(buildInfo).forEach((k) => delete buildInfo[k]);
+  debuffUntil = 0;
+  debuffFactor = 1;
+  sickUntil = 0;
+  loanUntil = 0;
+  sickDisabledUntil = 0;
+  buffUntil = 0;
+  fireUntil = 0;
+  pendingReturns.length = 0;
+  currentMundaneAmt = 0;
+  goldenActive = false;
+  nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
+  currentMundane = null;
+  nextPostAt = Date.now() + 90000 + Math.random() * 60000;
+  currentPost = null;
+  lastCountedAt = 0;
+  samePosStreak = 0;
+  clickIntervals.length = 0;
+  lastClickX = -9999;
+  lastClickY = -9999;
+  pressMap.clear();
   nextGoldenClick = 40 + Math.floor(Math.random() * 80);
-  lastTrayTier = -1; unlockedSeen.clear(); unlocksPrimed = false; lastClickAt = Date.now(); lastStage = null; lastHateWhole = 0;
-  pileCoins.forEach((c) => c.remove()); pileCoins.length = 0;
-  ["offlineModal", "hell", "forbesModal", "pactModal", "dilemmaModal", "mundaneModal", "redeemModal", "postModal"].forEach((id) => $(id).classList.remove("show"));
-  buildShop(); buildUpgrades(); render(); renderHall(); refreshClaimUI();
+  lastTrayTier = -1;
+  unlockedSeen.clear();
+  unlocksPrimed = false;
+  lastClickAt = Date.now();
+  lastStage = null;
+  lastHateWhole = 0;
+  pileCoins.forEach((c) => c.remove());
+  pileCoins.length = 0;
+  [
+    "offlineModal",
+    "hell",
+    "forbesModal",
+    "pactModal",
+    "dilemmaModal",
+    "mundaneModal",
+    "redeemModal",
+    "postModal",
+  ].forEach((id) => $(id).classList.remove("show"));
+  buildShop();
+  buildUpgrades();
+  render();
+  renderHall();
+  refreshClaimUI();
   toast(t.resetToast);
 }
 
-if (lang === "en" && !(await loadLocale("en"))) { lang = "es"; L = LOCALES.es; t = L.ui; }
+if (lang === "en" && !(await loadLocale("en"))) {
+  lang = "es";
+  L = LOCALES.es;
+  t = L.ui;
+}
 if (window.innerWidth > 820) ($("upgradesBox") as HTMLDetailsElement).open = true;
 applyStaticTexts();
-buildShop(); buildUpgrades(); load(); rebuildPileFromProgress(); render(); refreshClaimUI();
+buildShop();
+buildUpgrades();
+load();
+rebuildPileFromProgress();
+render();
+refreshClaimUI();
 $("introBtn").addEventListener("click", () => {
   $("introModal").classList.remove("show");
-  try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+  try {
+    localStorage.setItem(INTRO_KEY, "1");
+  } catch (e) {}
 });
 $("introHelp").addEventListener("click", () => $("introModal").classList.add("show"));
-try { if (!localStorage.getItem(INTRO_KEY)) $("introModal").classList.add("show"); } catch (e) {}
+try {
+  if (!localStorage.getItem(INTRO_KEY)) $("introModal").classList.add("show");
+} catch (e) {}
 void fetchGlobalHall().then(() => renderHall());
 // Loop único de 250 ms: devenga por delta real de tiempo y render() solo
 // escribe al DOM si el valor cambió. Cero trabajo en reposo si no hay ingreso.
@@ -1415,24 +2478,66 @@ setInterval(() => {
   }
   const r = effPerSec();
   const sec = Math.floor(now / 1000);
-  if (r > 0 && dt > 0) { earn(r * dt); render(); }
+  if (r > 0 && dt > 0) {
+    earn(r * dt);
+    render();
+  }
   checkAchievements();
   if (now >= nextPactAt) {
-    if (document.hidden || now < pactUntil || $("pactModal").classList.contains("show") || $("hell").classList.contains("show")) nextPactAt = now + 30000;
-    else { nextPactAt = now + 600000 + Math.random() * 600000; openPact(); }
+    if (
+      document.hidden ||
+      now < pactUntil ||
+      $("pactModal").classList.contains("show") ||
+      $("hell").classList.contains("show")
+    )
+      nextPactAt = now + 30000;
+    else {
+      nextPactAt = now + 600000 + Math.random() * 600000;
+      openPact();
+    }
   }
   if (now >= nextDilemmaAt) {
-    const anyModal = ["dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal", "postModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal = [
+      "dilemmaModal",
+      "pactModal",
+      "hell",
+      "forbesModal",
+      "offlineModal",
+      "mundaneModal",
+      "postModal",
+    ].some((id) => $(id).classList.contains("show"));
     if (document.hidden || anyModal) nextDilemmaAt = now + 30000;
-    else { nextDilemmaAt = now + 240000 + Math.random() * 240000; openDilemma(); }
+    else {
+      nextDilemmaAt = now + 240000 + Math.random() * 240000;
+      openDilemma();
+    }
   }
   if (S.hellSeen && S.totalEarned >= ELON_GOAL && now >= nextPostAt) {
-    const anyModal3 = ["postModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "mundaneModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal3 = [
+      "postModal",
+      "dilemmaModal",
+      "pactModal",
+      "hell",
+      "forbesModal",
+      "offlineModal",
+      "mundaneModal",
+    ].some((id) => $(id).classList.contains("show"));
     if (document.hidden || anyModal3) nextPostAt = now + 30000;
-    else { nextPostAt = now + 90000 + Math.random() * 150000; openPostEvent(); }
+    else {
+      nextPostAt = now + 90000 + Math.random() * 150000;
+      openPostEvent();
+    }
   }
   if (now >= nextMundaneAt) {
-    const anyModal2 = ["mundaneModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "postModal"].some((id) => $(id).classList.contains("show"));
+    const anyModal2 = [
+      "mundaneModal",
+      "dilemmaModal",
+      "pactModal",
+      "hell",
+      "forbesModal",
+      "offlineModal",
+      "postModal",
+    ].some((id) => $(id).classList.contains("show"));
     if (S.totalEarned >= 1000000) {
       nextMundaneAt = now + 60000;
     } else if (document.hidden || anyModal2) {
@@ -1441,8 +2546,10 @@ setInterval(() => {
       nextMundaneAt = now + 90000 + Math.random() * 90000;
       openMundane();
     }
-  }
-  else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
+  } else if (sec !== lastSecRendered) render(); // mantiene el cronometro visible sin ingreso
   lastSecRendered = sec;
-  if (now - lastSave >= 5000) { lastSave = now; save(); }
+  if (now - lastSave >= 5000) {
+    lastSave = now;
+    save();
+  }
 }, 250);
