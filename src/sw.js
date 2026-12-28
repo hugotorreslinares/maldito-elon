@@ -13,21 +13,25 @@ const CACHE = "maldito-elon-" + hashStr(JSON.stringify(manifest));
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    // allSettled: que un archivo falle no tumba todo el precache.
-    await Promise.allSettled(
-      manifest.map((entry) => cache.add(entry.url.startsWith("/") ? entry.url : "/" + entry.url))
-    );
-  })());
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      // allSettled: que un archivo falle no tumba todo el precache.
+      await Promise.allSettled(
+        manifest.map((entry) => cache.add(entry.url.startsWith("/") ? entry.url : "/" + entry.url)),
+      );
+    })(),
+  );
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })(),
+  );
 });
 
 self.addEventListener("fetch", (event) => {
@@ -37,28 +41,32 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        if (fresh.ok) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(req);
+          if (fresh.ok) {
+            const cache = await caches.open(CACHE);
+            cache.put("/index.html", fresh.clone());
+          }
+          return fresh;
+        } catch (err) {
           const cache = await caches.open(CACHE);
-          cache.put("/index.html", fresh.clone());
+          return (await cache.match(req)) || (await cache.match("/index.html"));
         }
-        return fresh;
-      } catch (err) {
-        const cache = await caches.open(CACHE);
-        return (await cache.match(req)) || (await cache.match("/index.html"));
-      }
-    })());
+      })(),
+    );
     return;
   }
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(req);
-    if (hit) return hit;
-    const fresh = await fetch(req);
-    if (fresh.ok) cache.put(req, fresh.clone());
-    return fresh;
-  })());
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const fresh = await fetch(req);
+      if (fresh.ok) cache.put(req, fresh.clone());
+      return fresh;
+    })(),
+  );
 });
