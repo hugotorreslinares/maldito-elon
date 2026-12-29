@@ -1031,9 +1031,13 @@ function spawnGolden(zone: HTMLElement) {
   const b = document.createElement("div");
   b.className = "bill golden" + (REDUCED_MOTION ? " gentle" : "");
   b.textContent = "💰";
-  b.style.left = 20 + Math.random() * Math.max(40, zone.clientWidth - 90) + "px";
-  b.style.top = "6px";
-  b.style.animationDuration = "4s";
+  b.style.left = 20 + Math.random() * Math.max(40, zone.clientWidth - gSize - 10) + "px";
+  const gStage = uiStage();
+const gSize = gStage === "napkin" ? 48 : gStage === "elegant" ? 144 : gStage === "mega" ? 200 : 240;
+b.style.width = gSize + "px";
+b.style.height = gSize + "px";
+b.style.fontSize = Math.round(gSize * 0.75) + "px";  b.style.top = "6px";
+  b.style.animationDuration = (gStage === "napkin" ? 2.2 : gStage === "elegant" ? 4 : gStage === "mega" ? 4.5 : 5) + "s";
   let goldenDone = false;
   const finish = (caught: boolean) => {
     if (goldenDone) return;
