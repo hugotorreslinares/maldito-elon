@@ -1100,14 +1100,26 @@ function doCoinClick(e: MouseEvent) {
     setTimeout(fFinish, REDUCED_MOTION ? 700 : 1200);
     zone.appendChild(f);
   }
-  if (activeFx < 24) {
+  const billCount =
+    uiStage() === "napkin"
+      ? 1
+      : uiStage() === "elegant"
+        ? 5
+        : uiStage() === "mega"
+          ? 10
+          : 15;
+  for (let bi = 0; bi < billCount; bi++) {
+    if (activeFx >= 90) break;
     activeFx++;
     const b = moneyEl(fallingKind(), "bill");
     if (REDUCED_MOTION) b.classList.add("gentle");
-    b.style.left = x - 15 + Math.random() * 30 + "px";
-    b.style.top = y + "px";
+    b.style.left =
+      Math.max(4, Math.min(zone.clientWidth - 60, x - 15 + (Math.random() * 150 - 75))) + "px";
+    b.style.top = Math.max(0, y + Math.random() * 24 - 8) + "px";
     const dur = 0.9 + Math.random() * 0.9;
+    const delay = bi * 0.06;
     b.style.animationDuration = dur + "s";
+    b.style.animationDelay = delay + "s";
     let bDone = false;
     const bFinish = () => {
       if (bDone) return;
@@ -1115,10 +1127,10 @@ function doCoinClick(e: MouseEvent) {
       b.remove();
       activeFx--;
       settleCoin();
-      playCoin();
+      if (Math.random() < 0.35) playCoin();
     };
     b.addEventListener("animationend", bFinish, { once: true });
-    setTimeout(bFinish, dur * 1000 + 600);
+    setTimeout(bFinish, (dur + delay) * 1000 + 600);
     zone.appendChild(b);
   }
   render();
