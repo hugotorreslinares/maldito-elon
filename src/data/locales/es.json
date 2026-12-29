@@ -1,12 +1,28 @@
 {
   "numberLocale": "es-CO",
   "units": [
-    [" billón", " billones"],
-    [" mil millones", " mil millones"],
-    [" millón", " millones"],
-    [" mil", " mil"]
+    [
+      " billón",
+      " billones"
+    ],
+    [
+      " mil millones",
+      " mil millones"
+    ],
+    [
+      " millón",
+      " millones"
+    ],
+    [
+      " mil",
+      " mil"
+    ]
   ],
-  "timeUnits": ["s", "min", "h"],
+  "timeUnits": [
+    "s",
+    "min",
+    "h"
+  ],
   "milestones": [
     "💰 Millonario. Elon ya empezó a mirar feo.",
     "🚗 Primeros $10 M. Hora de comprar un carro ridículo.",
@@ -43,16 +59,46 @@
     "monedaMundial": "Moneda mundial única (borrador)"
   },
   "upgrades": {
-    "dedos": { "name": "Dedos de acero", "desc": "Tu clic vale ×2" },
-    "mouse": { "name": "Mouse gamer RGB", "desc": "Tu clic vale ×2" },
-    "guantes": { "name": "Guantes de oro macizo", "desc": "Tu clic vale ×3" },
-    "iaClick": { "name": "IA que clickea por ti (y te enseña)", "desc": "Tu clic vale ×5" },
-    "tweet": { "name": "Un tuit tuyo se vuelve viral", "desc": "Tu clic vale ×10" },
-    "dedoLaser": { "name": "Puntero láser del jefe", "desc": "Tu clic vale ×3" },
-    "cafeTriple": { "name": "Triple shot de espresso", "desc": "Tu clic vale ×4" },
-    "manosDiablo": { "name": "Manos que no duermen (pacto)", "desc": "Tu clic vale ×5" },
-    "ojoAmuleto": { "name": "Amuleto del ojo que todo lo ve", "desc": "Tu clic vale ×6" },
-    "estrellaFama": { "name": "Estrella en el Paseo de la Fama", "desc": "Tu clic vale ×8" }
+    "dedos": {
+      "name": "Dedos de acero",
+      "desc": "Tu clic vale ×2"
+    },
+    "mouse": {
+      "name": "Mouse gamer RGB",
+      "desc": "Tu clic vale ×2"
+    },
+    "guantes": {
+      "name": "Guantes de oro macizo",
+      "desc": "Tu clic vale ×3"
+    },
+    "iaClick": {
+      "name": "IA que clickea por ti (y te enseña)",
+      "desc": "Tu clic vale ×5"
+    },
+    "tweet": {
+      "name": "Un tuit tuyo se vuelve viral",
+      "desc": "Tu clic vale ×10"
+    },
+    "dedoLaser": {
+      "name": "Puntero láser del jefe",
+      "desc": "Tu clic vale ×3"
+    },
+    "cafeTriple": {
+      "name": "Triple shot de espresso",
+      "desc": "Tu clic vale ×4"
+    },
+    "manosDiablo": {
+      "name": "Manos que no duermen (pacto)",
+      "desc": "Tu clic vale ×5"
+    },
+    "ojoAmuleto": {
+      "name": "Amuleto del ojo que todo lo ve",
+      "desc": "Tu clic vale ×6"
+    },
+    "estrellaFama": {
+      "name": "Estrella en el Paseo de la Fama",
+      "desc": "Tu clic vale ×8"
+    }
   },
   "ui": {
     "title": "Maldito Elon — Clicker Idle",
@@ -105,7 +151,12 @@
     "hallTitle": "📜 Salón de la vergüenza: tiempos al billón",
     "hallEmpty": "Todavía nadie llegó en este dispositivo. El diablo está esperando…",
     "hallNote": "Del más rápido al más lento. Sin endpoint global, son los tiempos de este dispositivo. Llegar a un trillón de dólares tarda días de juego idle: en la economía real, eso solo pasa con trampa.",
-    "trayTiers": ["TU CAJITA", "TU COFRE", "TU BÓVEDA", "BANCO ELON"],
+    "trayTiers": [
+      "TU CAJITA",
+      "TU COFRE",
+      "TU BÓVEDA",
+      "BANCO ELON"
+    ],
     "tierUp": "🗳️ ¡Tu cajita evolucionó: ahora es {tier}!",
     "goldenToast": "💰 ¡Billete dorado atrapado! Clics ×7 por 30 s",
     "streakStat": "Racha 🔥{days} ×{mult}",
@@ -143,67 +194,100 @@
         "id": "demanda",
         "title": "⚖️ Demanda colectiva mundial",
         "text": "Miles de clientes te demandan a la vez. Tus abogados sudan: pagar todo ahora, o pelear en tribunales mientras la prensa te destroza.",
-        "choices": ["Pagar la indemnización ya", "Pelear en tribunales"]
+        "choices": [
+          "Pagar la indemnización ya",
+          "Pelear en tribunales"
+        ]
       },
       {
         "id": "guerraPrecios",
         "title": "📉 Guerra de precios",
         "text": "Un rival copia tus datacenters, tu red social y hasta tu risa. El mercado entra en pánico de descuentos.",
-        "choices": ["Bajar precios en todo", "Ignorar y perder mercado"]
+        "choices": [
+          "Bajar precios en todo",
+          "Ignorar y perder mercado"
+        ]
       },
       {
         "id": "escandaloGlobal",
         "title": "📰 Escándalo global en tu contra",
         "text": "Tus documentos secretos llegan a todas las portadas. El mundo entero te está mirando… y no con admiración.",
-        "choices": ["Disculpa pública forzada", "Negar todo en TV nacional"]
+        "choices": [
+          "Disculpa pública forzada",
+          "Negar todo en TV nacional"
+        ]
       },
       {
         "id": "desastreCohete",
         "title": "🚀 Explota tu cohete favorito",
         "text": "Tu cohete insignia se desintegra en vivo sobre el océano. Los memes ya superan a tu fortuna en velocidad.",
-        "choices": ["Reconstruir la flota ya", "Dejar la chatarra orbital"]
+        "choices": [
+          "Reconstruir la flota ya",
+          "Dejar la chatarra orbital"
+        ]
       },
       {
         "id": "odioViral",
         "title": "🔥 El odio se vuelve viral",
         "text": "Un video tuyo contando billetes en la selva talada supera mil millones de vistas. La gente no te quiere ni un poquito.",
-        "choices": ["Campaña de imagen carísima", "Ignorar las redes"]
+        "choices": [
+          "Campaña de imagen carísima",
+          "Ignorar las redes"
+        ]
       },
       {
         "id": "enfermedadGrave",
         "title": "🤒 Caíste gravemente enfermo",
         "text": "Los médicos dicen que tu cuerpo acumulado pidió vacaciones. El botón de dinero te espera… en cama.",
-        "choices": ["Tratamiento VIP experimental", "Aguantar enfermo en cama"]
+        "choices": [
+          "Tratamiento VIP experimental",
+          "Aguantar enfermo en cama"
+        ]
       },
       {
         "id": "divorcio",
         "title": "💔 Tu cónyuge pide el divorcio",
         "text": "Después de años de mansiones, pide la mitad de todo. Tu abogado sonríe… de puro nervio.",
-        "choices": ["Reparto justo: la mitad", "Pelear hasta el final"]
+        "choices": [
+          "Reparto justo: la mitad",
+          "Pelear hasta el final"
+        ]
       },
       {
         "id": "archivos",
         "title": "🗂️ Filtran tus archivos ocultos",
         "text": "Aparecen documentos tuyos que nadie debería ver jamás. Son tan peligrosos que ni tu sombra los quiere firmar.",
-        "choices": ["Comprar el silencio de todos", "Negarlo todo en vivo"]
+        "choices": [
+          "Comprar el silencio de todos",
+          "Negarlo todo en vivo"
+        ]
       },
       {
         "id": "secuestro",
         "title": "🦹 Secuestran a tu heredero",
         "text": "Una banda exige un rescate absurdo y pide anunciarlo en tu red social. La policía tiene otro plan.",
-        "choices": ["Pagar el rescate sin dudar", "Operativo policial en vivo"]
+        "choices": [
+          "Pagar el rescate sin dudar",
+          "Operativo policial en vivo"
+        ]
       },
       {
         "id": "rumorMuerte",
         "title": "⚰️ Corre el rumor de que moriste",
         "text": "Las redes confirman tu muerte con fotos equivocadas. Tus acciones caen antes de que puedas desmentirlo.",
-        "choices": ["Desmentido global carísimo", "Dejar que crean que moriste"]
+        "choices": [
+          "Desmentido global carísimo",
+          "Dejar que crean que moriste"
+        ]
       },
       {
         "id": "embargo",
         "title": "🔒 Te embargan media fortuna",
         "text": "Un juez firma el embargo de tus cuentas secretas. O pagas una multa histórica o tus negocios se quedan sin liquidez.",
-        "choices": ["Pagar la multa histórica", "Aguantar el embargo"]
+        "choices": [
+          "Pagar la multa histórica",
+          "Aguantar el embargo"
+        ]
       }
     ],
     "menuLadder": "📜 Escalera",
@@ -334,12 +418,18 @@
       "familiar": {
         "title": "🧑‍🤝‍🧑 Un familiar pide plata prestada",
         "text": "Un familiar necesita {amt} para un apuro urgente. Jura que paga en unas semanas, con intereses de gratitud.",
-        "choices": ["Prestarle la plata ({amt})", "Negarme: tengo mis metas"]
+        "choices": [
+          "Prestarle la plata ({amt})",
+          "Negarme: tengo mis metas"
+        ]
       },
       "prestamo": {
         "title": "🏦 El banco te ofrece un crédito",
         "text": "Plata YA para tu negocio, pero con interés de usura: durante 2 min ganarás 40 % menos. ¿Lo tomas?",
-        "choices": ["Tomar el préstamo (+{amt})", "Ni loco: mi pobreza digna"]
+        "choices": [
+          "Tomar el préstamo (+{amt})",
+          "Ni loco: mi pobreza digna"
+        ]
       },
       "terremoto": {
         "title": "🌋 Tembló feo",
@@ -350,6 +440,29 @@
         "title": "💡 Corte de luz",
         "text": "El recibo venció y cortaron la luz. Tus negocios trabajan a media máquina por 1 min.",
         "btn": "Pagaré mañana…"
+      },
+      "impuestosBiz": {
+        "title": "🧾 Impuestos de tu negocio",
+        "text": "Llegó la factura de impuestos de {biz}. Hacienda no conoce la palabra perdón: pagas {amt}.",
+        "btn": "Pagar"
+      },
+      "sancionBiz": {
+        "title": "🚨 Sanción a tu negocio",
+        "text": "{biz} recibió una sanción por una infracción que en papel se corrige rapidísimo. La multa es {amt}.",
+        "btn": "Pagar la multa"
+      },
+      "sueldoBiz": {
+        "title": "💼 Aumento de sueldo obligatorio",
+        "text": "Los trabajadores de {biz} exigieron —y ganaron— un aumento. Te toca pagar el retroactivo: {amt}.",
+        "btn": "Pagar el aumento"
+      },
+      "extorsionBiz": {
+        "title": "🧢 Te exigen extorsión",
+        "text": "Unos tipos con gorras nuevas visitaron {biz} y piden {amt} por 'seguridad'. Pagas o aguantas las consecuencias.",
+        "choices": [
+          "Pagar la extorsión ({amt})",
+          "Negarme y aguantar"
+        ]
       }
     },
     "karmaLbl": "Karma:",
@@ -371,7 +484,14 @@
       "Filantropo dona espejos para que lo vean brillar",
       "Agua embotellada local ahora 20% más cara"
     ],
-    "evilStates": ["Santo", "Bueno", "Neutro", "Malo", "Muy malo", "Diabólico"],
+    "evilStates": [
+      "Santo",
+      "Bueno",
+      "Neutro",
+      "Malo",
+      "Muy malo",
+      "Diabólico"
+    ],
     "evilRungNow": "Tu peldaño: #{n} de {total} — {name}",
     "evilYou": "TÚ",
     "evilLadderTitle": "Escalera de maldad",
@@ -386,7 +506,10 @@
         "name": "Niño que se come el chocolate antes de pagarlo",
         "desc": "Pecado de infancia, clásico."
       },
-      { "name": "Vecino que se cuelga de tu cable", "desc": "La luz ajena también alumbra." },
+      {
+        "name": "Vecino que se cuelga de tu cable",
+        "desc": "La luz ajena también alumbra."
+      },
       {
         "name": "Colega que firma tu idea como suya",
         "desc": "En la rendición de cuentas, brilló él."
@@ -463,7 +586,10 @@
         "name": "Megamillonario que compra elecciones como zapatos",
         "desc": "Una por temporada, para combinar."
       },
-      { "name": "Monopolista que decide quién come", "desc": "El pan dice su precio. Y su dueño." },
+      {
+        "name": "Monopolista que decide quién come",
+        "desc": "El pan dice su precio. Y su dueño."
+      },
       {
         "name": "Señor de la guerra con mansión y misiles",
         "desc": "Colecciona relojes. Ahora lanza misiles de colección."
@@ -499,175 +625,262 @@
         "id": "tuit",
         "title": "🐦 El tuit de las 3 a.m.",
         "text": "Tu tuit accidental movió el mercado. Puedes borrarlo y pedir disculpas, o dejar que el caos te haga rico.",
-        "choices": ["Borrarlo y disculparte", "Dejarlo: el caos paga"]
+        "choices": [
+          "Borrarlo y disculparte",
+          "Dejarlo: el caos paga"
+        ]
       },
       {
         "id": "filtracion",
         "title": "🔓 La filtración",
         "text": "Un empleado filtró que tu app lee mensajes privados. Hablar tú primero, o buscar un culpable.",
-        "choices": ["Confesarlo todo", "Culpar a un pasante"]
+        "choices": [
+          "Confesarlo todo",
+          "Culpar a un pasante"
+        ]
       },
       {
         "id": "soborno",
         "title": "💼 El sobre en efectivo",
         "text": "Un funcionario insinúa que tu licencia «podría acelerar» a cambio de un sobrecito.",
-        "choices": ["Denunciarlo", "Pagar y callar"]
+        "choices": [
+          "Denunciarlo",
+          "Pagar y callar"
+        ]
       },
       {
         "id": "ia",
         "title": "🤖 La IA que promete milagros",
         "text": "Tu IA promete curar, predecir y enamorar. En realidad no hace casi nada de eso.",
-        "choices": ["Lanzar la versión honesta", "Vender humo como siempre"]
+        "choices": [
+          "Lanzar la versión honesta",
+          "Vender humo como siempre"
+        ]
       },
       {
         "id": "salarios",
         "title": "🧑‍🏭 La fábrica sin ventanas",
         "text": "Tus trabajadores piden salarios dignos y algo de luz natural. Las ventanas cotizan aparte.",
-        "choices": ["Pagar salarios dignos", "Las ventanas son un lujo"]
+        "choices": [
+          "Pagar salarios dignos",
+          "Las ventanas son un lujo"
+        ]
       },
       {
         "id": "cohete",
         "title": "🌍 El cohete que contamina",
         "text": "Tu cohete favorito llena el cielo de humo. Los vecinos se quejan, y tienen razón.",
-        "choices": ["Compensar y cambiar combustible", "El planeta se arregla solo"]
+        "choices": [
+          "Compensar y cambiar combustible",
+          "El planeta se arregla solo"
+        ]
       },
       {
         "id": "partido",
         "title": "🐘 Afiliarte al partido rojo",
         "text": "Si te afilias y apoyas al partido, te bajan los impuestos 5 min. El termómetro de maldad también lo nota.",
-        "choices": ["Afiliarme: impuestos bajos", "Independiente y tranquilo"]
+        "choices": [
+          "Afiliarme: impuestos bajos",
+          "Independiente y tranquilo"
+        ]
       },
       {
         "id": "mansion",
         "title": "🌴 La mansión en la selva protegida",
         "text": "Ese lote en plena selva protegida es perfecto para tu mansión: plusvalía inmediata… y un ecosistema menos.",
-        "choices": ["Construir en la selva", "Comprar lote normal"]
+        "choices": [
+          "Construir en la selva",
+          "Comprar lote normal"
+        ]
       },
       {
         "id": "paraiso",
         "title": "🧾 Paraíso fiscal express",
         "text": "Una consultora te ofrece esconder tu plata en una isla con bandera bonita. Impuestos casi cero por 4 min.",
-        "choices": ["Mover mi plata a la isla", "Pagar impuestos como adulto"]
+        "choices": [
+          "Mover mi plata a la isla",
+          "Pagar impuestos como adulto"
+        ]
       },
       {
         "id": "medios",
         "title": "🎙️ Comprar un canal de TV",
         "text": "El canal critica tus negocios. Comprarlo cuesta una fortuna, pero sus noticias empezarían a adorarte (ventas +20 % por 5 min).",
-        "choices": ["Comprar el canal", "Que la prensa critique libre"]
+        "choices": [
+          "Comprar el canal",
+          "Que la prensa critique libre"
+        ]
       },
       {
         "id": "sindicatos",
         "title": "🏭 El sindicato molesta",
         "text": "Tus trabajadores quieren organizarse. Prohibirlo sube tu producción 4 min, pero no es exactamente un gesto noble.",
-        "choices": ["Prohibir el sindicato", "Firmar contrato colectivo"]
+        "choices": [
+          "Prohibir el sindicato",
+          "Firmar contrato colectivo"
+        ]
       },
       {
         "id": "agua",
         "title": "💧 ¿Privatizamos el agua del pueblo?",
         "text": "El pueblo vende su acueducto. Con tarifas nuevas, tu caja crece hoy mismo… y el pueblo paga más cada mes.",
-        "choices": ["Privatizar el agua", "El agua es de todos"]
+        "choices": [
+          "Privatizar el agua",
+          "El agua es de todos"
+        ]
       },
       {
         "id": "presidencia",
         "title": "🏛️ «¡Presidente! ¡Presidente!»",
         "text": "Multitudes en la plaza corean tu nombre con pancartas doradas. El trono está libre… y la banda municipal ya ensaya tu marcha.",
-        "choices": ["Rechazar: el poder corrompe", "Aceptar (y quedarme 40 años)"]
+        "choices": [
+          "Rechazar: el poder corrompe",
+          "Aceptar (y quedarme 40 años)"
+        ]
       },
       {
         "id": "museo",
         "title": "🗿 Te inauguran un museo a ti",
         "text": "Tu museo abrirá esta noche, pero para construirlo hay que desalojar tres barrios enteros. Tu estatua ya está pulida.",
-        "choices": ["Parar el desalojo y reubicar digno", "Que demuelan: yo merezco mi estatua"]
+        "choices": [
+          "Parar el desalojo y reubicar digno",
+          "Que demuelan: yo merezco mi estatua"
+        ]
       },
       {
         "id": "entrevista",
         "title": "🎙️ Entrevista en vivo desde la tala",
         "text": "La cámara te enfoca sonriendo mientras detrás de ti talan la última selva virgen de Latinoamérica en cadena nacional.",
-        "choices": ["Parar la tala en pleno vivo", "Sonreír: rating histórico"]
+        "choices": [
+          "Parar la tala en pleno vivo",
+          "Sonreír: rating histórico"
+        ]
       },
       {
         "id": "luna",
         "title": "🌕 Te venden la Luna",
         "text": "Una subasta orbital ofrece la Luna entera con escritura a tu nombre. Turismo lunar garantizado… si no explota el cohete.",
-        "choices": ["Rechazar esa locura", "Comprarla y ponerle mi apellido"]
+        "choices": [
+          "Rechazar esa locura",
+          "Comprarla y ponerle mi apellido"
+        ]
       },
       {
         "id": "ceoNvidia",
         "title": "💻 El CEO rival te desafía",
         "text": "El CEO de la empresa de chips anuncia una GPU que se ríe de la tuya en pleno keynote. Todo el sector mira.",
-        "choices": ["Innovar de verdad", "Copiar, espiar y demandar"]
+        "choices": [
+          "Innovar de verdad",
+          "Copiar, espiar y demandar"
+        ]
       },
       {
         "id": "caidaBolsa",
         "title": "📉 Se desploman las acciones",
         "text": "El índice cae en picada por rumores de guerra y recesión. Tu portafolio tiembla… o brinda.",
-        "choices": ["Comprar en la caída", "Vender antes que todos"]
+        "choices": [
+          "Comprar en la caída",
+          "Vender antes que todos"
+        ]
       },
       {
         "id": "guerraOriente",
         "title": "🛢️ Guerra en Oriente",
         "text": "El conflicto dispara el petróleo y las rutas marítimas. Tus plantas pueden ganar una fortuna… de las malas.",
-        "choices": ["Financiar ayuda humanitaria", "Petróleo de guerra a tope"]
+        "choices": [
+          "Financiar ayuda humanitaria",
+          "Petróleo de guerra a tope"
+        ]
       },
       {
         "id": "leyIA",
         "title": "⚖️ Nueva ley de IA",
         "text": "El Congreso debate regular tu inteligencia artificial. Cumplir cuesta. Enterrar la ley en lobby cuesta menos… al principio.",
-        "choices": ["Cumplir la ley a rajatabla", "Lobby para enterrarla"]
+        "choices": [
+          "Cumplir la ley a rajatabla",
+          "Lobby para enterrarla"
+        ]
       },
       {
         "id": "criptoColapso",
         "title": "🪙 Colapsa una criptomoneda meme",
         "text": "Millones de ahorristas pierden todo en una moneda con cara de perro. Tu exchange sonríe nerviosamente.",
-        "choices": ["Rescatar a los clientes", "Que se quemen solos"]
+        "choices": [
+          "Rescatar a los clientes",
+          "Que se quemen solos"
+        ]
       },
       {
         "id": "jetPrivado",
         "title": "✈️ Tu jet privado en todas las portadas",
         "text": "Un video de tu jet aterrizando «solo para almorzar» se vuelve viral en plena ola de calor. El hashtag lleva tu nombre.",
-        "choices": ["Compensar carbono de verdad", "El clima agradece mi sinceridad"]
+        "choices": [
+          "Compensar carbono de verdad",
+          "El clima agradece mi sinceridad"
+        ]
       },
       {
         "id": "olaCalor",
         "title": "🌡️ Ola de calor récord",
         "text": "La ciudad se derrite y tu empresa de energía controla la luz. Aire acondicionado gratis o tarifas por las nubes.",
-        "choices": ["Aire gratis en los barrios", "Subir la tarifa de luz"]
+        "choices": [
+          "Aire gratis en los barrios",
+          "Subir la tarifa de luz"
+        ]
       },
       {
         "id": "huelgaTech",
         "title": "🪧 Huelga en tus oficinas tech",
         "text": "Tus programadores paran por salarios y por el jefe. Negociar cuesta; romperlos rinde… hasta que no.",
-        "choices": ["Negociar y subir salarios", "Romper la huelga"]
+        "choices": [
+          "Negociar y subir salarios",
+          "Romper la huelga"
+        ]
       },
       {
         "id": "rivalChino",
         "title": "🚗 El rival chino baja los precios",
         "text": "Autos eléctricos chinos llegan a mitad de precio que los tuyos. El mercado quiere elegir, no protegerte.",
-        "choices": ["Competir innovando", "Pedir aranceles urgentes"]
+        "choices": [
+          "Competir innovando",
+          "Pedir aranceles urgentes"
+        ]
       },
       {
         "id": "memeViral",
         "title": "😂 Un meme tuyo se vuelve viral",
         "text": "El meme te muestra vendiendo la Luna por cuotas. El país entero se ríe… y tus acciones también (en caída).",
-        "choices": ["Reírme y patrocinar el meme", "Demandar al meme"]
+        "choices": [
+          "Reírme y patrocinar el meme",
+          "Demandar al meme"
+        ]
       },
       {
         "id": "vigilancia",
         "title": "📡 El ojo total, S.A.",
         "text": "Una startup quiere cámaras inteligentes que reconozcan rostros en toda la ciudad. Tu plata la haría realidad… y a todos los miraría, siempre.",
-        "choices": ["No financiar el ojo total", "Financiarla y vender los datos"]
+        "choices": [
+          "No financiar el ojo total",
+          "Financiarla y vender los datos"
+        ]
       },
       {
         "id": "mosquitos",
         "title": "🦟 Mosquitos genéticos con tu sello",
         "text": "Una fundación quiere liberar mosquitos estériles diseñados para acabar con la malaria. Salvar millones… o patentar hasta el último zancudo.",
-        "choices": ["Financiar la investigación abierta", "Patentar cada mosquito"]
+        "choices": [
+          "Financiar la investigación abierta",
+          "Patentar cada mosquito"
+        ]
       },
       {
         "id": "petroleo",
         "title": "🛢️ El petróleo del vecino",
         "text": "Un país petrolero está en crisis y hay quien quiere «ayudar» a cambiar su gobierno. Tu dinero podría empujar… y el petróleo pagaría de vuelta.",
-        "choices": ["No comprar esa guerra política", "Financiar el cambio de régimen"]
+        "choices": [
+          "No comprar esa guerra política",
+          "Financiar el cambio de régimen"
+        ]
       }
     ],
     "forbesTitle": "📈 Lista Forbes (foto {year})",
@@ -687,6 +900,30 @@
       "firstBuy": "🏅 Primera compra: ya eres negociante",
       "idle60": "🏅 1 minuto sin tocar nada: eso es ser rico",
       "trayBronze": "🏅 Tu cofre ya huele a billete"
-    }
+    },
+    "benefits": {
+      "exencion": {
+        "title": "🧾 ¡Exención de impuestos!",
+        "text": "Gracias a tus generosas donaciones a la campaña correcta, Hacienda te devuelve {amt} y te exime este mes.",
+        "btn": "¡Gracias!"
+      },
+      "extorsionCobrada": {
+        "title": "🧢 Cobraste las extorsiones",
+        "text": "Los negocios del barrio pagaron su 'seguridad'. Recibes {amt}. El barrio sonríe… con miedo.",
+        "btn": "¡Gracias!"
+      },
+      "perdon": {
+        "title": "🕊️ Te perdonaron la deuda fiscal",
+        "text": "Un perdón de deuda tributaria apareció como por arte de influencia. Ganas {amt} sin mover un dedo… bueno, casi.",
+        "btn": "¡Gracias!"
+      },
+      "subsidio": {
+        "title": "🏛️ Subsidio estatal aprobado",
+        "text": "El Estado premia tu 'aporte al desarrollo' con un subsidio directo a tu caja: {amt}.",
+        "btn": "¡Gracias!"
+      }
+    },
+    "bizPaidToast": "🧢 Pagaste la extorsión: {amt}. Amanecerá otro día… si pagas de nuevo.",
+    "bizRefusedToast": "🧢 Te negaste: tus negocios trabajan a media máquina (2 min)."
   }
 }

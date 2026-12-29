@@ -1606,13 +1606,23 @@ const MUNDANE = [
   { id: "familiar", icon: "🧑‍🤝‍🧑", kind: "choice" },
   { id: "terremoto", icon: "🌋", kind: "auto" },
   { id: "luz", icon: "💡", kind: "auto" },
+  { id: "impuestosBiz", icon: "🧾", kind: "auto" },
+  { id: "sancionBiz", icon: "🚨", kind: "auto" },
+  { id: "sueldoBiz", icon: "💼", kind: "auto" },
+  { id: "extorsionBiz", icon: "🧢", kind: "choice" },
 ];
+const WORKER_BILL_IDS = ["impuestosBiz", "sancionBiz", "sueldoBiz", "extorsionBiz"];
 let currentMundaneAmt = 0;
 let pendingReturns: Array<{ dueAt: number; amt: number }> = [];
 let nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
 let currentMundane: string | null = null;
 function openMundane() {
-  const ev = MUNDANE[Math.floor(Math.random() * MUNDANE.length)];
+  const pool = MUNDANE.filter(
+    (m) =>
+      !WORKER_BILL_IDS.includes(m.id) ||
+      GENERATORS.some((g) => g.tab === "workers" && (S.owned[g.id] || 0) > 0),
+  );
+  const ev = pool[Math.floor(Math.random() * pool.length)];
   const loc = (t.mundane || {})[ev.id] || { title: ev.id, text: "", btn: "OK", choices: ["", ""] };
   let text = loc.text;
   if (ev.id === "terremoto") {
@@ -1626,21 +1636,58 @@ function openMundane() {
   if (ev.id === "enfermedad") currentMundaneAmt = Math.max(150, Math.floor(S.money * 0.25));
   if (ev.id === "prestamo") currentMundaneAmt = Math.max(200, Math.floor(S.money * 1.5));
   if (ev.id === "familiar") currentMundaneAmt = Math.max(250, Math.floor(S.money * 0.3));
+  let bizName = "";
+  if (WORKER_BILL_IDS.includes(ev.id)) {
+    const ownedWorkers = GENERATORS.filter((g) => g.tab === "workers" && (S.owned[g.id] || 0) > 0);
+    const bg = ownedWorkers[Math.floor(Math.random() * ownedWorkers.length)];
+    bizName = genName(bg);
+    const rate = genRate(bg);
+    if (ev.id === "impuestosBiz") {
+      currentMundaneAmt = Math.min(S.money, Math.min(S.money * 0.25, Math.max(10, rate * 45)));
+      S.money -= currentMundaneAmt;
+    }
+    if (ev.id === "sancionBiz") {
+      currentMundaneAmt = Math.floor(S.money * 0.12);
+      S.money -= currentMundaneAmt;
+    }
+    if (ev.id === "sueldoBiz") {
+      currentMundaneAmt = Math.min(S.money, Math.min(S.money * 0.2, Math.max(10, rate * 60)));
+      S.money -= currentMundaneAmt;
+    }
+    if (ev.id === "extorsionBiz") {
+      currentMundaneAmt = Math.min(S.money, Math.max(20, rate * 60));
+    }
+  }
   if (ev.id === "luz") {
     debuffUntil = Date.now() + 60000;
     debuffFactor = 0.5;
   }
   $("mundaneIcon").textContent = ev.icon;
   $("mundaneTitle").textContent = loc.title;
-  $("mundaneText").innerHTML = tpl(text, { amt: currentMundaneAmt ? fmt(currentMundaneAmt) : "" });
+  $("mundaneText").innerHTML = tpl(text, {
+    amt: currentMundaneAmt ? fmt(currentMundaneAmt) : "",
+    biz: bizName,
+  });
   const btnB = $("mundaneB") as HTMLElement;
   if (ev.kind === "choice") {
     currentMundane = ev.id;
     const mp = t.mundanePrev || {};
     const prevA =
-      ev.id === "prestamo" ? mp.loanTake : ev.id === "enfermedad" ? mp.sickPay : mp.familyTake;
+      ev.id === "prestamo"
+        ? mp.loanTake
+        : ev.id === "enfermedad"
+          ? mp.sickPay
+          : ev.id === "extorsionBiz"
+            ? ""
+            : mp.familyTake;
     const prevB =
-      ev.id === "prestamo" ? mp.loanRefuse : ev.id === "enfermedad" ? mp.sickWait : mp.familyRefuse;
+      ev.id === "prestamo"
+        ? mp.loanRefuse
+        : ev.id === "enfermedad"
+          ? mp.sickWait
+          : ev.id === "extorsionBiz"
+            ? ""
+            : mp.familyRefuse;
     $("mundaneA").innerHTML =
       tpl(loc.choices[0], { amt: fmt(currentMundaneAmt) }) +
       '<small class="effPrev">' +
@@ -1684,6 +1731,17 @@ function chooseMundane(take: boolean) {
       S.karma = (S.karma || 0) - 2;
       toast(t.familyRefused);
     }
+  } else if (currentMundane === "extorsionBiz") {
+    if (take) {
+      const paid = Math.min(S.money, currentMundaneAmt);
+      S.money -= paid;
+      toast(tpl(t.bizPaidToast, { amt: fmt(paid) }));
+    } else {
+      debuffUntil = Date.now() + 120000;
+      debuffFactor = 0.5;
+      S.karma = (S.karma || 0) - 1;
+      toast(t.bizRefusedToast);
+    }
   } else if (currentMundane === "prestamo") {
     if (take) {
       const gain = Math.max(200, Math.floor(S.money * 1.5));
@@ -1709,6 +1767,46 @@ $("mundaneA").addEventListener("click", () => {
   }
 });
 $("mundaneB").addEventListener("click", () => chooseMundane(false));
+
+// ---------- Beneficios de rico: cuando eres millonario, la plata tambien entra sola ----------
+const BENEFITS = [
+  { id: "exencion", icon: "🧾" },
+  { id: "extorsionCobrada", icon: "🧢" },
+  { id: "perdon", icon: "🕊️" },
+  { id: "subsidio", icon: "🏛️" },
+];
+let nextBenefitAt = Date.now() + 120000 + Math.random() * 120000;
+function openBenefit() {
+  const b = BENEFITS[Math.floor(Math.random() * BENEFITS.length)];
+  const loc = (t.benefits || {})[b.id] || { title: b.id, text: "", btn: "OK" };
+  let amt = 0;
+  if (b.id === "exencion") {
+    amt = Math.max(Math.floor(effPerSec() * 120), Math.floor(S.money * 0.03));
+    S.karma = (S.karma || 0) - 1;
+  }
+  if (b.id === "extorsionCobrada") {
+    amt = Math.floor(S.money * 0.06) + Math.floor(effPerSec() * 30);
+    S.karma = (S.karma || 0) - 2;
+  }
+  if (b.id === "perdon") {
+    amt = Math.max(Math.floor(effPerSec() * 90), Math.floor(S.money * 0.08));
+    S.karma = (S.karma || 0) - 1;
+  }
+  if (b.id === "subsidio") {
+    amt = Math.floor(effPerSec() * 180);
+  }
+  S.money += amt;
+  currentMundane = null;
+  $("mundaneIcon").textContent = b.icon;
+  $("mundaneTitle").textContent = loc.title;
+  $("mundaneText").innerHTML = tpl(loc.text, { amt: fmt(amt) });
+  $("mundaneA").textContent = loc.btn || "OK";
+  ($("mundaneB") as HTMLElement).style.display = "none";
+  $("mundaneModal").classList.add("show");
+  buzz([30, 20, 30]);
+  save();
+  render();
+}
 
 // ---------- Escandalos aleatorios (perder dinero tambien es parte del juego) ----------
 interface DilemmaChoice {
@@ -2426,6 +2524,7 @@ function doReset() {
   goldenActive = false;
   nextMundaneAt = Date.now() + 60000 + Math.random() * 60000;
   currentMundane = null;
+  nextBenefitAt = Date.now() + 120000 + Math.random() * 120000;
   nextPostAt = Date.now() + 90000 + Math.random() * 60000;
   currentPost = null;
   lastCountedAt = 0;
@@ -2553,6 +2652,16 @@ setInterval(() => {
     else {
       nextPostAt = now + 90000 + Math.random() * 150000;
       openPostEvent();
+    }
+  }
+  if (S.totalEarned >= 1000000 && now >= nextBenefitAt) {
+    const anyModalB = ["mundaneModal", "dilemmaModal", "pactModal", "hell", "forbesModal", "offlineModal", "postModal"].some((id) =>
+      $(id).classList.contains("show"),
+    );
+    if (document.hidden || anyModalB) nextBenefitAt = now + 30000;
+    else {
+      nextBenefitAt = now + 120000 + Math.random() * 180000;
+      openBenefit();
     }
   }
   if (now >= nextMundaneAt) {
