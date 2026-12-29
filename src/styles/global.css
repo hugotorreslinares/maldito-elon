@@ -552,7 +552,7 @@ main {
   font-size: 19px;
   font-weight: 700;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-  animation: fallCoin linear forwards;
+  animation: fallCoin cubic-bezier(0.35, 0.15, 0.65, 1) both;
 }
 .noteFall {
   width: 54px;
@@ -567,11 +567,18 @@ main {
     inset 0 0 0 3px #e9e2cf,
     inset 0 0 0 4px rgba(109, 95, 53, 0.45),
     0 3px 8px rgba(0, 0, 0, 0.3);
-  animation: fallNote linear forwards;
+  animation: fallNote cubic-bezier(0.35, 0.15, 0.65, 1) both;
 }
 @keyframes fallCoin {
   0% {
     transform: translateY(0) rotateY(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
   }
   25% {
     transform: translateY(85px) translateX(7px) rotateY(180deg);
@@ -590,6 +597,13 @@ main {
 @keyframes fallNote {
   0% {
     transform: translateY(0) rotate(-10deg) rotateX(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
   }
   25% {
     transform: translateY(85px) translateX(9px) rotate(8deg) rotateX(35deg);
@@ -607,10 +621,14 @@ main {
 }
 .bill.gentle {
   animation-name: fallGentle;
+  animation-fill-mode: backwards;
 }
 @keyframes fallGentle {
   0% {
     transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
     opacity: 1;
   }
   100% {
@@ -641,6 +659,13 @@ main {
 @keyframes fallGolden {
   0% {
     transform: translateY(0) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
   }
   50% {
     transform: translateY(170px) translateX(10px) rotate(6deg);

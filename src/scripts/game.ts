@@ -1129,7 +1129,7 @@ function doCoinClick(e: MouseEvent) {
       Math.max(4, Math.min(zone.clientWidth - 60, x - 15 + (Math.random() * 150 - 75))) + "px";
     b.style.top = Math.max(0, y + Math.random() * 24 - 8) + "px";
     const dur = 0.9 + Math.random() * 0.9;
-    const delay = bi * 0.06;
+    const delay = bi * 0.015;
     b.style.animationDuration = dur + "s";
     b.style.animationDelay = delay + "s";
     let bDone = false;
