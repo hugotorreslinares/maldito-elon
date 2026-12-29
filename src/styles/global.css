@@ -2610,3 +2610,18 @@ body[data-stage="napkin"] #coin{border:2px dashed rgba(61,58,51,.45)}
   .item .buy{order:4;flex:1 1 150px}
   .item .buyX{order:5}
 }
+
+/* Panel de progreso unico: riel + cohete encima, % y ETA en una linea */
+.progressPanel{order:4;width:100%;margin-top:4px}
+#clickZone .barWrap{height:4px;border-radius:999px}
+#journey{margin-top:0;height:26px}
+#journeyRocket{top:-13px;font-size:16px}
+.jFlag{top:13px;font-size:9.5px;color:var(--mut)}
+.jFlag::before{top:-5px;height:5px}
+.progressMeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:2px}
+.progressMeta .barLbl{margin-top:0;text-align:left}
+.progressMeta .etaLbl{margin-top:0;text-align:right;white-space:nowrap}
+.barLbl b{font-size:20px;font-family:var(--serif)}
+#evilRung{color:var(--txt)}
+#evilBox{margin-top:18px}
+#hateBox{margin-top:14px}
