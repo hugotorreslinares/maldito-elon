@@ -1102,14 +1102,14 @@ function doCoinClick(e: MouseEvent) {
   }
   const billCount =
     uiStage() === "napkin"
-      ? 1
+      ? 3
       : uiStage() === "elegant"
-        ? 5
+        ? 15
         : uiStage() === "mega"
-          ? 10
-          : 15;
+          ? 30
+          : 45;
   for (let bi = 0; bi < billCount; bi++) {
-    if (activeFx >= 90) break;
+    if (activeFx >= 180) break;
     activeFx++;
     const b = moneyEl(fallingKind(), "bill");
     if (REDUCED_MOTION) b.classList.add("gentle");
@@ -1127,7 +1127,7 @@ function doCoinClick(e: MouseEvent) {
       b.remove();
       activeFx--;
       settleCoin();
-      if (Math.random() < 0.35) playCoin();
+      if (Math.random() < 1 / Math.max(1, billCount)) playCoin();
     };
     b.addEventListener("animationend", bFinish, { once: true });
     setTimeout(bFinish, (dur + delay) * 1000 + 600);
