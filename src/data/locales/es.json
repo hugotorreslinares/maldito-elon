@@ -650,6 +650,24 @@
         "title": "😂 Un meme tuyo se vuelve viral",
         "text": "El meme te muestra vendiendo la Luna por cuotas. El país entero se ríe… y tus acciones también (en caída).",
         "choices": ["Reírme y patrocinar el meme", "Demandar al meme"]
+      },
+      {
+        "id": "vigilancia",
+        "title": "📡 El ojo total, S.A.",
+        "text": "Una startup quiere cámaras inteligentes que reconozcan rostros en toda la ciudad. Tu plata la haría realidad… y a todos los miraría, siempre.",
+        "choices": ["No financiar el ojo total", "Financiarla y vender los datos"]
+      },
+      {
+        "id": "mosquitos",
+        "title": "🦟 Mosquitos genéticos con tu sello",
+        "text": "Una fundación quiere liberar mosquitos estériles diseñados para acabar con la malaria. Salvar millones… o patentar hasta el último zancudo.",
+        "choices": ["Financiar la investigación abierta", "Patentar cada mosquito"]
+      },
+      {
+        "id": "petroleo",
+        "title": "🛢️ El petróleo del vecino",
+        "text": "Un país petrolero está en crisis y hay quien quiere «ayudar» a cambiar su gobierno. Tu dinero podría empujar… y el petróleo pagaría de vuelta.",
+        "choices": ["No comprar esa guerra política", "Financiar el cambio de régimen"]
       }
     ],
     "forbesTitle": "📈 Lista Forbes (foto {year})",

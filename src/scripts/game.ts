@@ -1938,6 +1938,9 @@ const DILEMMAS: DilemmaDef[] = [
       { moneyPct: 0.04, karma: -4 },
     ],
   },
+  { id: "vigilancia", icon: "📡", choices: [{ moneyPct: 0, karma: 2 }, { moneyPct: -0.1, karma: -3, buffSecs: 300, buffFactor: 1.25 }] },
+  { id: "mosquitos", icon: "🦟", choices: [{ moneyPct: -0.08, karma: 3 }, { moneyPct: 0.1, karma: -4, buffSecs: 180, buffFactor: 1.2 }] },
+  { id: "petroleo", icon: "🛢️", choices: [{ moneyPct: 0, karma: 2 }, { moneyPct: 0.15, karma: -5, debuffSecs: 120, factor: 0.8 }] },
 ];
 let nextDilemmaAt = Date.now() + 120000 + Math.random() * 120000;
 let currentDilemma: DilemmaDef | null = null;

@@ -638,6 +638,24 @@
         "title": "😂 A meme of you goes viral",
         "text": "The meme shows you selling the Moon in installments. The whole country laughs… and your shares too (downward).",
         "choices": ["Laugh and sponsor the meme", "Sue the meme"]
+      },
+      {
+        "id": "vigilancia",
+        "title": "📡 The all-seeing eye, Inc.",
+        "text": "A startup wants smart cameras recognizing faces across the whole city. Your money would make it real… and watch everyone, always.",
+        "choices": ["Refuse to fund the total eye", "Fund it and sell the data"]
+      },
+      {
+        "id": "mosquitos",
+        "title": "🦟 Genetic mosquitoes with your seal",
+        "text": "A foundation wants to release sterile engineered mosquitoes to wipe out malaria. Save millions… or patent every last mosquito.",
+        "choices": ["Fund open research", "Patent every mosquito"]
+      },
+      {
+        "id": "petroleo",
+        "title": "🛢️ The neighbor's oil",
+        "text": "An oil-rich country is in crisis and some want to 'help' change its government. Your money could push… and the oil would pay back.",
+        "choices": ["Don't buy that political war", "Fund the regime change"]
       }
     ],
     "forbesTitle": "📈 Forbes List (snapshot {year})",
