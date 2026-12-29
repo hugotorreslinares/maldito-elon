@@ -2561,3 +2561,21 @@ body[data-stage="napkin"] .balance {
 body[data-stage="napkin"] .stats > span {
   border-color: rgba(51, 48, 42, 0.45);
 }
+
+/* Rediseno aprobado: esquina diablo desvanecida, tabs con icono, filas en dos pisos */
+header>*{position:relative;z-index:1}
+.cornerArt{position:absolute;top:0;left:0;width:min(210px,44vw);aspect-ratio:1;object-fit:cover;object-position:30% 18%;pointer-events:none;z-index:0;-webkit-mask-image:radial-gradient(ellipse at 34% 32%,#000 50%,transparent 76%);mask-image:radial-gradient(ellipse at 34% 32%,#000 50%,transparent 76%)}
+#lblKarma{display:none}
+#perSec::before{content:"⚡ "}
+#clicks::before{content:"🔘 "}
+.tabBtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;font-size:8.5px;line-height:1.15}
+.tabBtn .tic{font-size:16px}
+body[data-stage="napkin"] .item .info{background:rgba(248,244,233,.55);border-radius:10px;padding:5px 9px}
+body[data-stage="napkin"] #coin{border:2px dashed rgba(61,58,51,.45)}
+@media(max-width:1100px){
+  .item .ico{order:1}
+  .item .info{order:2;flex:1 1 190px}
+  .item .owned{order:3}
+  .item .buy{order:4;flex:1 1 150px}
+  .item .buyX{order:5}
+}

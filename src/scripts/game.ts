@@ -2281,9 +2281,9 @@ function applyStaticTexts() {
   $("menuLadder").textContent = t.menuLadder;
   $("menuRedeem").textContent = t.menuRedeem;
   $("menuUpgrades").textContent = t.menuUpgrades;
-  $("tab-workers").textContent = t.tabWorkers;
-  $("tab-millionaires").textContent = t.tabMillionaires;
-  $("tab-mega").textContent = t.tabMega;
+  $("tab-workers").innerHTML = '<span class="tic">👷</span>' + t.tabWorkers;
+  $("tab-millionaires").innerHTML = '<span class="tic">💼</span>' + t.tabMillionaires;
+  $("tab-mega").innerHTML = '<span class="tic">👑</span>' + t.tabMega;
   TAB_IDS.forEach((id) => {
     const b = $("tab-" + id);
     b.classList.toggle("active", id === activeTab);
