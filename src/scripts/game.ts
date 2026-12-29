@@ -902,7 +902,7 @@ function playCoin() {
     });
   } catch (e) {}
 }
-function playEvilLaugh() {
+function playEvilLaughSynth() {
   if (!soundOn) return;
   const ctx = ensureAudio();
   if (!ctx) return;
@@ -930,6 +930,18 @@ function playEvilLaugh() {
       o.stop(at + 0.14);
     }
   } catch (e) {}
+}
+const evilAudio = new Audio("/audio/risa-diabolica.mp3");
+evilAudio.preload = "auto";
+function playEvilLaugh() {
+  if (!soundOn) return;
+  try {
+    evilAudio.currentTime = 0;
+    const p = evilAudio.play();
+    if (p && typeof p.catch === "function") p.catch(() => playEvilLaughSynth());
+  } catch (e) {
+    playEvilLaughSynth();
+  }
 }
 function renderSoundBtn() {
   $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
@@ -1299,7 +1311,7 @@ function buyGenMax(g: GeneratorDef) {
   const durMax = Math.min(180000, (g.buildSecs || 3) * q.n * 1000);
   buildInfo[g.id] = { until: Date.now() + durMax, dur: durMax };
   invalidateEcon();
-  if ((g.evil || 0) >= 1) playEvilLaugh();
+  if (g.tab !== "workers") playEvilLaugh();
   const milestone = Math.floor((before + q.n) / 10);
   if (milestone > Math.floor(before / 10))
     toast(tpl(t.milestone2x, { name: genName(g), n: String(milestone * 10) }));
@@ -1316,7 +1328,7 @@ function buyGen(g: GeneratorDef) {
   const dur1 = (g.buildSecs || 3) * 1000;
   buildInfo[g.id] = { until: Date.now() + dur1, dur: dur1 };
   invalidateEcon();
-  if ((g.evil || 0) >= 1) playEvilLaugh();
+  if (g.tab !== "workers") playEvilLaugh();
   const n = S.owned[g.id];
   if (n % 10 === 0) toast(tpl(t.milestone2x, { name: genName(g), n: String(n) }));
   checkAchievements();
