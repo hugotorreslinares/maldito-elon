@@ -2625,3 +2625,6 @@ body[data-stage="napkin"] #coin{border:2px dashed rgba(61,58,51,.45)}
 #evilRung{color:var(--txt)}
 #evilBox{margin-top:18px}
 #hateBox{margin-top:14px}
+
+/* Escalera al final de la pagina, a todo el ancho en rejilla */
+#ladderZone{order:99;grid-column:1/-1;justify-self:center;width:min(560px,100%)}
