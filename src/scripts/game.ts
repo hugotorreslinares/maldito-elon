@@ -656,9 +656,7 @@ function render() {
     ($("bar") as HTMLElement).style.width = pctLog + "%";
     ($("journeyRocket") as HTMLElement).style.left = pctLog + "%";
   }
-  setText("balanceMini", fmt(Math.floor(S.money)));
-  setText("perSecMini", fmt(effPerSec()) + " " + t.perSecSuffix);
-  setText("pctMini", pctStr + "%");
+  // (barra movil retirada: balanceMini/perSecMini/pctMini ya no existen en el HTML)
   setHTML("barLbl", tpl(t.progress, { pct: pct.toFixed(2), goal: fmt(ELON_GOAL) }));
   const remaining = ELON_GOAL - S.totalEarned;
   if (remaining <= 0) {
