@@ -20,8 +20,9 @@ import "../styles/global.css";
     <h1>Maldito <span class="elon">Elon</span></h1>
     <div id="langSwitch"><button id="langEs" type="button">ES</button><button id="langEn" type="button">EN</button></div>
     <button id="introHelp" type="button" aria-label="">?</button>
-    <p class="sub"><span id="sub1"></span> <b>Elon Musk</b>: <b id="goalLbl"></b>.<br /><span id="sub2"></span></p>
-    <div class="ticker"><div class="tickerTrack" id="tickerTrack"></div></div>
+    <p class="sub" hidden><span id="sub1"></span> <b>Elon Musk</b>: <b id="goalLbl"></b>.<br /><span id="sub2"></span></p>
+    <div class="ticker" hidden><div class="tickerTrack" id="tickerTrack"></div></div>
+    <div id="gearWrap"><button id="gearBtn" type="button" aria-label="Ajustes">⚙️</button><button id="gearReset" type="button" hidden></button></div>
 </header>
 
   <div id="mobileBar">
@@ -33,7 +34,8 @@ import "../styles/global.css";
   <main>
     <section class="panel" id="clickZone">
       <div class="balance" id="balance">$0</div>
-      <div class="stats">
+      <button id="statsPill" type="button" aria-expanded="false">📊</button>
+      <div class="stats" id="statsBox" hidden>
         <span><span id="lblPerClick"></span> <b id="perClick">$1</b></span>
         <span><span id="lblPerSec"></span> <b id="perSec">$0</b></span>
         <span><span id="lblClicks"></span> <b id="clicks">0</b></span>
@@ -54,13 +56,15 @@ import "../styles/global.css";
       </div>
       <div class="progressMeta"><p class="barLbl" id="barLbl"></p><p class="etaLbl" id="etaLbl"></p></div>
     </div>
-    <div id="evilBox">
+    <button id="evilPill" type="button" aria-expanded="false">😈</button>
+    <div id="evilBox" hidden>
       <div class="evilTop"><span id="evilLbl"></span><span id="evilState"></span></div>
       <div class="evilTrack"><div id="evilMarker"></div></div>
       <div id="evilRung"></div>
       <button id="redeemBtn" type="button"></button>
     </div>
-    <div id="hateBox">
+    <button id="hatePill" type="button">🔥</button>
+    <div id="hateBox" hidden>
       <div class="evilTop"><span id="hateLbl"></span><span id="hateVal">0/10</span></div>
       <div class="hateTrack"><div id="hateFill"></div></div>
     </div>
@@ -110,7 +114,7 @@ import "../styles/global.css";
     <button id="menuUpgrades" type="button"></button>
   </nav>
   <footer id="footerTxt"></footer>
-  <button id="hellBtn"></button>
+  <button id="hellBtn" hidden></button>
 
   <div class="modal" id="offlineModal">
     <div class="card">

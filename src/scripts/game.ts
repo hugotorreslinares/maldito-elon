@@ -570,6 +570,9 @@ function render() {
   }
   const eIdx = evilStateIdx(evil);
   setText("evilState", (t.evilStates || [])[eIdx] || "");
+  const evilPill = $("evilPill");
+  const pillTxt = "😈 " + ((t.evilStates || [])[eIdx] || "");
+  if (evilPill.textContent !== pillTxt || evilPill.dataset.v !== String(evil)) { evilPill.dataset.v = String(evil); evilPill.textContent = pillTxt; }
   const hate = hateLevel();
   setText(
     "hateVal",
@@ -1593,6 +1596,7 @@ function openForbes() {
   $("forbesModal").classList.add("show");
 }
 $("forbesBox").addEventListener("click", openForbes);
+$("gearReset").addEventListener("click", () => { $("hellBtn").click(); });
 $("forbesBox").addEventListener("keydown", (e: KeyboardEvent) => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -2378,6 +2382,9 @@ function applyStaticTexts() {
   $("upgSub").textContent = t.clickUpgradesSub;
   $("footerTxt").textContent = t.footer;
   $("hellBtn").textContent = t.resetBtn;
+  $("gearReset").textContent = t.resetBtn;
+  $("statsPill").textContent = "📊";
+  $("hatePill").textContent = "🔥";
   $("offlineTitle").textContent = t.offlineTitle;
   $("offlineOk").textContent = t.offlineOk;
   $("hellTitle").textContent = t.hellTitle;
@@ -2499,6 +2506,10 @@ $("hellStay").addEventListener("click", () => {
   render();
 });
 $("hellReset").addEventListener("click", doReset);
+$("gearBtn").addEventListener("click", () => { const r = $("gearReset"); r.hidden = !r.hidden; });
+$("statsPill").addEventListener("click", () => { const b = $("statsBox"); b.hidden = !b.hidden; $("statsPill").setAttribute("aria-expanded", String(!b.hidden)); });
+$("evilPill").addEventListener("click", () => { const b = $("evilBox"); b.hidden = !b.hidden; const h = $("hateBox"); h.hidden = b.hidden; $("evilPill").setAttribute("aria-expanded", String(!b.hidden)); });
+$("hatePill").addEventListener("click", () => { const b = $("hateBox"); b.hidden = !b.hidden; });
 $("hellBtn").addEventListener("click", () => {
   if (confirm(t.resetConfirm)) doReset();
 });

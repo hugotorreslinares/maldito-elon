@@ -2595,6 +2595,12 @@ body[data-stage="napkin"] .stats > span {
 
 /* Rediseno aprobado: esquina diablo desvanecida, tabs con icono, filas en dos pisos */
 header>*{position:relative;z-index:1}
+#statsPill,#evilPill,#hatePill{display:inline-flex;align-items:center;gap:6px;margin:0 auto 8px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+#statsPill{margin-top:8px}
+#evilPill,#hatePill{margin-top:10px}
+#gearWrap{position:absolute;top:58px;left:18px;z-index:6}
+#gearBtn{width:34px;height:34px;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--mut);cursor:pointer;font-size:16px}
+#gearReset{position:absolute;top:40px;left:0;white-space:nowrap;background:var(--panel2);border:1px solid var(--goldSoft);color:var(--txt);border-radius:10px;padding:9px 12px;font-size:12px;cursor:pointer}
 .cornerArt{position:absolute;top:0;left:0;width:min(210px,44vw);aspect-ratio:1;object-fit:cover;object-position:30% 18%;pointer-events:none;z-index:0;-webkit-mask-image:radial-gradient(ellipse at 34% 32%,#000 50%,transparent 76%);mask-image:radial-gradient(ellipse at 34% 32%,#000 50%,transparent 76%)}
 #lblKarma{display:none}
 #perSec::before{content:"⚡ "}
