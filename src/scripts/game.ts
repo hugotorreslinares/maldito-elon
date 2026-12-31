@@ -553,12 +553,10 @@ function render() {
   );
   const sickOff = Date.now() < sickDisabledUntil;
   const coinEl = $("coin") as HTMLElement,
-    miniEl = $("miniCoin") as HTMLElement,
     chopEl3 = $("chopBtn") as HTMLElement;
   if (coinEl.dataset.sick !== String(sickOff)) {
     coinEl.dataset.sick = String(sickOff);
     coinEl.classList.toggle("sickOff", sickOff);
-    miniEl.classList.toggle("sickOff", sickOff);
     chopEl3.classList.toggle("sickOff", sickOff);
   }
   const evil = evilScore();
@@ -1281,7 +1279,6 @@ function attachHumanCoin(id: string, cb: (e: MouseEvent) => void = doCoinClick) 
   });
 }
 attachHumanCoin("coin");
-attachHumanCoin("miniCoin");
 attachHumanCoin("chopBtn", doChopClick);
 // Sin menu de clic derecho en la pagina (excepto campos de texto, para pegar el correo)
 addEventListener("contextmenu", (e: MouseEvent) => {
@@ -2374,7 +2371,6 @@ function applyStaticTexts() {
   renderHall();
   $("coinLbl").textContent = uiStage() === "napkin" ? t.clickWork : t.clickHere;
   ($("coin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
-  ($("miniCoin") as HTMLButtonElement).setAttribute("aria-label", t.clickAria);
   $("tagline").textContent = t.tagline;
   $("shopTitle").textContent = t.shopTitle;
   $("shopSub").textContent = t.shopSub;
@@ -2384,6 +2380,9 @@ function applyStaticTexts() {
   $("hellBtn").textContent = t.resetBtn;
   $("gearReset").textContent = t.resetBtn;
   $("statsPill").textContent = "📊";
+  $("statsPill").title = t.statsPillTitle;
+  $("gearBtn").setAttribute("aria-label", t.settingsAria);
+  $("gearBtn").title = t.settingsAria;
   $("hatePill").textContent = "🔥";
   $("offlineTitle").textContent = t.offlineTitle;
   $("offlineOk").textContent = t.offlineOk;

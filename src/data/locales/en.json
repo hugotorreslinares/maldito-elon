@@ -188,6 +188,8 @@
     "introBtn": "LET'S WORK!",
     "introAlt": "Satirical cartoon of evil magnates beside a mountain of coins, a private rocket, an oil pumpjack, servers and a cracked planet.",
     "introHelpAria": "View the game introduction",
+    "statsPillTitle": "View stats",
+    "settingsAria": "Settings",
     "postUnits": "units",
     "postEvents": [
       {
